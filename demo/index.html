@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atei Devops OS · live demo</title>
+<meta name="claude:search" content="A live demo, with sample data, of an AI content team and agency operating system for a digital agency. Each client gets a brain of brand knowledge that a strategist, scriptwriter, carousel builder and month planner read before writing; there is also a video review room with timestamped notes, a b-roll library that sorts clips into folders, a content calendar with funnel stages, and agency tools for clients, projects, tasks, invoices and a rate card. Light grey dotted workspace with white cards and black pill buttons, like a creator studio dashboard.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ececef,#0f0f12);--card:light-dark(#fff,#1b1b20);--ink:light-dark(#111114,#f2f2f4);--mute:light-dark(#6a6a75,#9d9da8);--line:light-dark(#e2e2e8,#2b2b32);--soft:light-dark(#f5f5f7,#24242a);--dot:light-dark(#d2d2d9,#25252c);--acc:#ff6a13;--tof:light-dark(#0e8a79,#52d2be);--tofb:light-dark(#dcf4ef,#132e2a);--mof:light-dark(#5b3fd9,#ab98ff);--mofb:light-dark(#ebe7ff,#231e3d);--bof:light-dark(#a8670f,#f2c46d);--bofb:light-dark(#fbefd9,#33291a);--red:light-dark(#c42a2a,#ff7d7d);--grn:light-dark(#137a3a,#5fd38d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg) radial-gradient(var(--dot) 1px,transparent 1.3px) 0 0/18px 18px;color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.05;letter-spacing:-.025em}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.scroll{overflow-x:auto}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<style>
+.demo{max-width:1280px;margin:10px auto 0;display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;background:#15110e;color:#fff;border-radius:14px;padding:10px 16px;font-size:14px}
+.app{display:grid;grid-template-columns:248px minmax(0,1fr);gap:16px;padding:14px;min-height:100vh}
+aside{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 12px;display:flex;flex-direction:column;gap:2px;position:sticky;top:14px;height:calc(100vh - 28px);overflow-y:auto}
+.logo{display:flex;align-items:center;gap:8px;font-weight:700;font-size:17px;padding:2px 8px 12px}
+.logo svg{flex:none}
+.newb{background:var(--ink);color:var(--card);border:0;border-radius:10px;min-height:38px;font-weight:600;font-size:14px;margin-bottom:8px;text-align:left;padding:0 12px}
+aside a{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:9px;color:var(--ink);text-decoration:none;font-size:14px;min-height:36px}
+aside a:hover{background:var(--soft)}
+aside a.on{background:var(--soft);font-weight:600;box-shadow:inset 0 0 0 1px var(--line)}
+aside a svg{flex:none;opacity:.75}
+aside a small{margin-left:auto;font-size:12px;color:var(--mute)}
+aside a .dotg{margin-left:auto;width:7px;height:7px;border-radius:50%;background:var(--grn)}
+.grp{font-size:12px;color:var(--mute);padding:14px 10px 4px}
+.who{margin-top:auto;border-top:1px solid var(--line);padding:12px 6px 0;display:flex;gap:10px;align-items:center;background:none;border-left:0;border-right:0;border-bottom:0;text-align:left;width:100%}
+.who b{display:block;font-size:14px}.who span{font-size:12px;color:var(--mute)}
+.av{display:inline-grid;place-items:center;border-radius:50%;color:#fff;font-weight:700;font-style:normal;flex:none;text-transform:uppercase}
+.sync{font-size:12px;color:var(--mute);padding:6px 10px 0}
+@media(max-width:860px){.app{grid-template-columns:1fr;padding:8px}aside{position:sticky;top:0;z-index:6;height:auto;flex-direction:row;overflow-x:auto;align-items:center;padding:8px;border-radius:14px}.logo{padding:0 6px;flex:none}.logo span,.grp,.sync,aside a svg{display:none}aside a{flex:none}.newb{margin:0;flex:none}.who{margin:0;border:0;padding:0 6px;width:auto;flex:none}.who div{display:none}}
+</style>
+<div class="app">
+<aside id="side">
+ <div class="logo"><svg width="30" height="18" viewBox="0 0 30 18" aria-hidden="true"><circle cx="8" cy="9" r="7" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="22" cy="9" r="7" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="10" cy="9" r="2.6" fill="currentColor"/><circle cx="24" cy="9" r="2.6" fill="currentColor"/></svg><span>atei os</span></div>
+ <button class="newb" data-a="newidea">+ New idea</button>
+ <a href="#home" data-i="home">Home</a>
+ <div class="grp">Your team</div>
+ <a href="#strategist" data-i="target">Strategist</a>
+ <a href="#scripts" data-i="pen">Scriptwriter</a>
+ <a href="#carousels" data-i="cards">Carousel builder</a>
+ <a href="#editor" data-i="film">Editor <small id="nEd"></small></a>
+ <a href="#calendar" data-i="cal">Social media manager</a>
+ <div class="grp">Agency</div>
+ <a href="#clients" data-i="users">Clients</a>
+ <a href="#projects" data-i="board">Projects</a>
+ <a href="#proposals" data-i="prop">Proposals</a>
+ <a href="#tasks" data-i="check">Tasks <small id="nTk"></small></a>
+ <a href="#invoices" data-i="doc">Invoices</a>
+ <a href="#profit" data-i="profit">Profit <small id="nPr"></small></a>
+ <a href="#reports" data-i="report">Client reports</a>
+ <a href="#rates" data-i="tag">Rate card</a>
+ <div class="grp">Your stuff</div>
+ <a href="#broll" data-i="folder">B-roll</a>
+ <a href="#brain" data-i="brain" style="margin-top:10px">Brain <small id="nBr"></small></a>
+ <div class="sync" id="stat">Connecting…</div>
+ <button class="who" data-a="switch" id="who"></button>
+</aside>
+<style>
+main{padding:10px clamp(4px,2vw,28px) 90px;max-width:1280px;width:100%;margin:0 auto}
+.head{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:flex-end;margin:14px 0 22px}
+.head h1{font-size:clamp(30px,4.4vw,44px);font-weight:700}
+.head h1 span{color:var(--mute);font-weight:600}
+.head p{margin:8px 0 0;color:var(--mute);max-width:70ch}
+.acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{background:var(--ink);color:var(--card);border:0;border-radius:999px;padding:0 18px;min-height:40px;font-weight:600;font-size:14px;display:inline-flex;align-items:center;gap:6px;text-decoration:none;white-space:nowrap}
+.btn.ghost{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.btn.sm{min-height:32px;padding:0 12px;font-size:13px}
+.btn:disabled{opacity:.55;cursor:progress}
+.lnk{background:none;border:0;padding:4px 0;font-size:13px;font-weight:600;text-decoration:underline;text-underline-offset:3px;color:var(--ink)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.card h2{font-size:17px;margin-bottom:12px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.mute{color:var(--mute)}
+.lbl{font-size:12px;color:var(--mute);display:block;margin-bottom:6px}
+.pill{display:inline-flex;align-items:center;gap:7px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 12px 4px 5px;font-size:13px;box-shadow:0 2px 8px #0000000a}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--soft);color:var(--mute);white-space:nowrap}
+.tag.TOFU{background:var(--tofb);color:var(--tof)}.tag.MOFU{background:var(--mofb);color:var(--mof)}.tag.BOFU{background:var(--bofb);color:var(--bof)}
+.tag.ok{background:light-dark(#e3f5ea,#183224);color:var(--grn)}.tag.warn{background:var(--bofb);color:var(--bof)}.tag.bad{background:light-dark(#fde5e5,#3a1c1c);color:var(--red)}
+input,select,textarea{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 12px;min-height:42px;font-size:16px;width:100%}
+textarea{resize:vertical;line-height:1.5}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:0 13px;min-height:34px;font-weight:500;font-size:13px}
+.chip.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;align-items:center}
+.tools input,.tools select{width:auto;flex:1 1 200px;max-width:320px}
+.empty{color:var(--mute);padding:12px 0;margin:0}
+.out{white-space:pre-wrap;font-size:14px;line-height:1.6;background:var(--soft);border-radius:12px;padding:14px;margin-top:10px}
+.late{color:var(--red)}
+.note{font-size:12px;color:var(--mute);margin:10px 0 0}
+</style>
+<div style="min-width:0"><div class="demo"><span><b>Live demo</b> · sample clients and numbers. Anything you change stays in your browser.</span><span class="acts"><button class="lnk" data-a="resetdemo" style="color:inherit">Reset demo</button><a class="btn sm" href="https://ateidevops.co.ke" target="_blank" rel="noopener" style="background:#ff6a13;color:#fff">Get this for your brand</a></span></div>
+<main id="main"><p class="empty">Loading your studio…</p></main></div>
+</div>
+
+<style>
+.hometop{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-top:8px}
+.greet{text-align:center;font-size:clamp(32px,4.8vw,50px);font-weight:700;margin:34px 0 30px}
+.greet span{color:var(--mute);font-weight:600}
+.ideas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;max-width:900px;margin:0 auto 26px}
+.idea{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px 8px 12px;text-align:left;box-shadow:0 10px 30px #0000000f;transition:transform .2s}
+.idea:nth-child(1){transform:rotate(-3deg)}.idea:nth-child(2){transform:rotate(1.5deg) translateY(-4px)}.idea:nth-child(3){transform:rotate(-1deg)}.idea:nth-child(4){transform:rotate(3deg)}
+.idea:hover{transform:none}
+.idea .ph{aspect-ratio:1/.9;border-radius:11px;display:grid;place-items:center;position:relative;margin-bottom:10px;padding:14px;font-weight:700;font-size:15px;line-height:1.25;text-align:center}
+.idea .ph .k{position:absolute;top:8px;left:8px;background:var(--card);color:var(--ink);font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px}
+.idea b{display:block;font-size:14px;line-height:1.3;padding:0 4px}
+.idea em{display:block;font-style:normal;font-size:12px;color:var(--mute);padding:4px 4px 0}
+@media(max-width:760px){.ideas{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ask{max-width:620px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;box-shadow:0 10px 30px #0000000d}
+.ask textarea{border:0;padding:4px;min-height:52px;background:transparent}
+.ask textarea:focus{outline:0}
+.askb{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.send{width:38px;height:38px;border-radius:50%;border:0;background:var(--ink);color:var(--card);font-size:18px;font-weight:700;flex:none}
+.cap{text-align:center;font-size:12px;color:var(--mute);margin:26px 0 10px}
+.steps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;max-width:1000px;margin:0 auto 14px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;text-align:left;font-size:13px;color:var(--ink);text-decoration:none}
+.step b{font-weight:600;display:block}.step b i{font-style:normal;display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--soft);font-size:11px;margin-right:6px}
+.step span{color:var(--mute);font-size:12px}
+@media(max-width:900px){.steps{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:480px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.wk{max-width:1000px;margin:0 auto}
+.wkr{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.wkr .mute{flex:1;font-size:13px}
+.sech{font-size:22px;margin:40px 0 14px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.kpi span{font-size:12px;color:var(--mute);display:block}
+.kpi b{display:block;font-size:clamp(22px,2.6vw,30px);font-weight:700;letter-spacing:-.02em;margin:2px 0}
+.kpi .up{color:var(--grn)}.kpi .dn{color:var(--red)}
+.cols2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px}
+@media(max-width:960px){.cols2{grid-template-columns:1fr}}
+.row{display:flex;gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.row .t{flex:1}.row .t b{font-weight:600;display:block;font-size:14px}.row .t em{font-style:normal;font-size:12px;color:var(--mute)}
+.due{font-size:13px;font-weight:600;white-space:nowrap}
+.chk{width:22px;height:22px;min-height:0;accent-color:var(--ink);flex:none}
+.bars .b{display:grid;grid-template-columns:100px minmax(0,1fr) 26px;gap:10px;align-items:center;margin:7px 0;font-size:13px}
+.bars .b div{height:10px;border-radius:5px;background:var(--soft)}.bars .b div i{display:block;height:100%;border-radius:5px;background:var(--ink)}
+</style>
+
+<style>
+.brain{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1fr) minmax(0,1.15fr);gap:16px;align-items:start}
+@media(max-width:1100px){.brain{grid-template-columns:1fr 1fr}.orb{grid-column:1/-1}}
+@media(max-width:700px){.brain{grid-template-columns:1fr}}
+.orb{text-align:center;display:grid;justify-items:center;gap:2px;padding:24px}
+.orb svg{width:100%;max-width:340px;height:auto}
+.orb .big{font-size:44px;font-weight:300;letter-spacing:-.03em;margin-top:10px}
+.orb .big small{font-size:13px;color:var(--mute);font-weight:400}
+.secs{display:grid;gap:8px}
+.sec{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 12px;text-align:left;width:100%}
+.sec.on{box-shadow:0 0 0 2px var(--mof);border-color:transparent}
+.sec span{flex:1}.sec b{display:block;font-size:13px;font-weight:600}.sec em{display:block;font-style:normal;font-size:11px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sec small{font-size:12px;color:var(--mute)}
+.ring{width:22px;height:22px;border-radius:50%;flex:none;background:conic-gradient(var(--ink) calc(var(--p)*1%),var(--line) 0);-webkit-mask:radial-gradient(circle,transparent 6px,#000 7px);mask:radial-gradient(circle,transparent 6px,#000 7px)}
+.secd h2{font-size:24px;margin:2px 0 6px}
+.secd textarea{min-height:300px;margin:12px 0;font-size:15px}
+</style>
+
+<style>
+.res3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media(max-width:1000px){.res3{grid-template-columns:1fr}}
+.res3 h2 i{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:8px}
+.it{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.it:first-of-type{border-top:0}
+.th{width:52px;height:68px;border-radius:9px;flex:none;display:grid;place-items:center;font-weight:800;font-size:13px}
+.th.TOFU{background:var(--tofb);color:var(--tof)}.th.MOFU{background:var(--mofb);color:var(--mof)}.th.BOFU{background:var(--bofb);color:var(--bof)}.th.x{background:var(--soft);color:var(--mute)}
+.it b{font-size:14px;font-weight:600;display:block}
+.it em{display:block;font-style:normal;font-size:12px;color:var(--mute);margin:2px 0}
+.ideasg{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.chat{display:grid;gap:10px;margin-bottom:10px}
+.msg{padding:10px 14px;border-radius:14px;white-space:pre-wrap;font-size:14px;max-width:85%}
+.msg.u{background:var(--ink);color:var(--card);justify-self:end}.msg.a{background:var(--soft)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:16px;align-items:start}
+@media(max-width:1050px){.split{grid-template-columns:1fr}}
+.g3{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-bottom:16px}
+.sc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;text-align:left;display:grid;gap:6px;align-content:start;width:100%}
+.sc.on{box-shadow:0 0 0 2px var(--ink)}
+.sc b{font-size:14px;font-weight:600;line-height:1.3}
+.sc em{font-style:normal;font-size:12px;color:var(--mute)}
+.side{position:sticky;top:14px;max-height:calc(100vh - 28px);overflow:auto}
+.side h2{font-size:22px;display:block;margin:6px 0 10px}
+.hooks{display:grid;gap:6px;margin:10px 0}
+.hk{border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px;text-align:left;background:var(--card)}
+.hk.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.fl{display:grid;gap:4px;margin-top:10px}
+.fl textarea{font-size:14px}
+.busy{display:flex;gap:10px;align-items:center;font-size:14px;color:var(--mute);padding:10px 0}
+.busy::before{content:"";width:14px;height:14px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--ink);animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+</style>
+
+<style>
+.slides{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(220px,300px);gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 2px 12px}
+.sl{scroll-snap-align:start;aspect-ratio:4/5;border-radius:14px;padding:0;cursor:pointer;border:0;text-align:left;overflow:hidden;display:block;width:100%}
+.sl>div{container-type:size;width:100%;height:100%}
+.sl>div>div{padding:8.9cqw;display:flex;flex-direction:column;height:100%}
+.sl .k{font:600 4.8cqw Caveat,cursive}
+.sl .h{font-weight:800;font-size:8.5cqw;line-height:1.05;letter-spacing:-.02em;margin-top:2cqw;white-space:pre-wrap}
+.sl.first .h{font-size:10.4cqw}
+.sl .b{font-size:4.1cqw;line-height:1.35;margin-top:3.7cqw;opacity:.82;white-space:pre-wrap}
+.sl .f{margin-top:auto;display:flex;justify-content:space-between;font-size:3.2cqw;opacity:.7}
+.sl.on{outline:3px solid var(--acc);outline-offset:2px}
+.vid{width:100%;max-height:62vh;background:#000;border-radius:14px;display:block}
+.notes{display:grid;gap:6px;margin:10px 0}
+.nt{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;font-size:14px}
+.nt button{border:0;background:var(--soft);border-radius:6px;font-size:12px;font-weight:700;padding:3px 7px;flex:none}
+.nt.done span{text-decoration:line-through;opacity:.55}
+.folders{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.fd h3{font-size:14px;display:flex;justify-content:space-between;margin-bottom:10px;font-weight:600;letter-spacing:0}
+.fd h3 small{background:var(--soft);border-radius:999px;padding:0 8px;font-weight:500;color:var(--mute)}
+.thumbs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+.thumbs button{padding:0;border:0;aspect-ratio:3/4;border-radius:5px;overflow:hidden;background:var(--soft)}
+.thumbs img,.thumbs video{width:100%;height:100%;object-fit:cover;display:block}
+.prog{height:6px;border-radius:3px;background:var(--soft);margin:10px 0 4px}.prog i{display:block;height:100%;border-radius:3px;background:var(--ink)}
+.tg{display:flex;justify-content:space-between;padding:7px 10px;background:var(--soft);border-radius:8px;font-size:13px;margin-bottom:6px}
+</style>
+
+<style>
+.calw{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:16px;align-items:start}
+@media(max-width:1100px){.calw{grid-template-columns:1fr}}
+.mg{display:grid;grid-template-columns:repeat(7,minmax(86px,1fr));gap:5px}
+.dw{font-size:11px;color:var(--mute);padding:0 4px}
+.dc{background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:118px;padding:6px;display:flex;flex-direction:column;gap:4px;cursor:pointer}
+.dc.out{opacity:.45}.dc.now{border:2px solid var(--ink)}.dc.over{background:var(--soft)}
+.dc>span{font-size:12px;font-weight:600}
+.pc{font-size:11px;line-height:1.25;padding:4px 6px;border-radius:6px;border-left:3px solid var(--tof);background:var(--tofb);cursor:grab;text-align:left}
+.pc.MOFU{border-color:var(--mof);background:var(--mofb)}.pc.BOFU{border-color:var(--bof);background:var(--bofb)}
+.pc small{display:block;font-size:10px;opacity:.7;text-transform:uppercase}
+.pc.Posted{opacity:.55}
+.mini{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.mini div{border:1px solid var(--line);border-radius:12px;padding:10px}.mini b{font-size:24px;display:block}.mini span{font-size:12px;color:var(--mute)}
+.nbm{border:1px solid var(--line);border-radius:12px;padding:12px;font-size:13px;margin-bottom:12px}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top;font-size:14px}
+th{font-size:12px;color:var(--mute);font-weight:500}
+tbody tr{cursor:pointer}tbody tr:hover{background:var(--soft)}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.board{display:grid;grid-template-columns:repeat(4,minmax(230px,1fr));gap:12px;padding-bottom:6px}
+.lane{background:light-dark(#e4e4e9,#17171b);border-radius:16px;padding:10px}
+.lane h3{font-size:14px;padding:4px 6px 10px;display:flex;justify-content:space-between;letter-spacing:0}
+.pcard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px;margin-bottom:8px}
+.pcard b{display:block;font-weight:600;cursor:pointer;font-size:14px}.pcard em{font-style:normal;font-size:12px;color:var(--mute);display:block;margin:2px 0 8px}
+.pcard .ft{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:12px}
+.mv{display:flex;gap:4px}.mv button{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--soft)}
+.rates{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.rate{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;cursor:pointer;text-align:left}
+.rate.feat{background:var(--ink);color:var(--card)}.rate.feat em,.rate.feat p{color:inherit;opacity:.7}
+.rate em{font-style:normal;font-size:12px;color:var(--mute)}.rate h3{font-size:17px;margin:4px 0 10px;letter-spacing:-.01em}.rate b{font-size:26px;font-weight:700}
+.rate p{font-size:13px;color:var(--mute);margin:10px 0 0;white-space:pre-line}
+.gh{font-size:14px;color:var(--mute);margin:24px 0 10px;font-weight:600}
+</style>
+
+<style>
+dialog{border:0;border-radius:18px;padding:0;width:min(680px,94vw);max-height:92vh;background:var(--card);color:var(--ink);box-shadow:0 30px 80px #0005}
+dialog::backdrop{background:#0a0a1080}
+dialog form{padding:22px}
+dialog h2{font-size:24px;margin-bottom:14px}
+.fg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:560px){.fg{grid-template-columns:1fr}}
+.fg label span{display:block;font-size:12px;color:var(--mute);margin-bottom:4px;font-weight:500}
+.fg .full{grid-column:1/-1}
+input[type=color]{padding:4px;height:42px}
+.dft{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+.dft .del{margin-right:auto;color:var(--red)}
+.items{display:grid;gap:8px;grid-column:1/-1}
+.li{display:grid;grid-template-columns:minmax(0,1fr) 64px 110px 38px;gap:6px}
+.li button{border:1px solid var(--line);background:var(--soft);border-radius:8px}
+.tot{grid-column:1/-1;text-align:right;font-weight:700}
+.invoice{background:#fff;color:#15171f;border-radius:12px;padding:24px;border:1px solid #e6e6ea}
+.invoice .top{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;border-bottom:3px solid #ff6a13;padding-bottom:14px;margin-bottom:16px}
+.invoice .top b{font-size:22px;font-weight:800}
+.invoice .top i{font:600 19px Caveat,cursive;color:#c94a00;font-style:normal;display:block}
+.invoice table{border:0;background:#fff}.invoice th,.invoice td{border-color:#eee;color:#15171f}
+.invoice .sum{margin-left:auto;width:min(280px,100%);margin-top:12px}
+.invoice .sum div{display:flex;justify-content:space-between;padding:4px 0}
+.invoice .sum div:last-child{font-weight:800;font-size:19px;border-top:2px solid #15171f;margin-top:4px;padding-top:8px}
+.cl{display:flex;gap:12px;align-items:center;width:100%;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--card);text-align:left;margin-bottom:6px}
+.cl.on{box-shadow:inset 0 0 0 2px var(--ink)}
+.cl span{flex:1}.cl b{display:block;font-size:14px}.cl em{font-style:normal;font-size:12px;color:var(--mute)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--card);padding:11px 16px;border-radius:12px;display:flex;gap:14px;align-items:center;z-index:50;font-weight:500;font-size:14px;max-width:92vw}
+.toast button{background:var(--card);color:var(--ink);border:0;border-radius:8px;padding:5px 12px;font-weight:700}
+</style>
+<style>
+.docw{overflow-x:auto;padding:4px 0 24px}
+.doc{width:794px;background:#fff;color:#15171f;font:14px/1.55 Inter,system-ui,sans-serif;padding:52px 58px;box-shadow:0 10px 40px rgba(0,0,0,.12);border-radius:4px;margin:0 auto}
+.doc h1{font-size:34px;letter-spacing:-.02em;margin:0 0 6px;color:#15171f}
+.doc h2{font-size:17px;margin:26px 0 10px;color:#15171f;letter-spacing:-.01em}
+.doc h3{font-size:14px;margin:14px 0 4px;color:#15171f;letter-spacing:0}
+.doc p{margin:0}
+.doc .dh{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;border-bottom:3px solid #ff6a13;padding-bottom:16px;margin-bottom:26px}
+.doc .dh b{font-size:20px;font-weight:800;color:#15171f}.doc .dh i{font:600 18px Caveat,cursive;color:#c94a00;font-style:normal;display:block}
+.doc .mu{color:#5d6170}
+.doc .k4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.doc .k4 div{border:1px solid #e6e2da;border-radius:10px;padding:12px;font-size:11px;color:#5d6170}
+.doc .k4 span{display:block}.doc .k4 b{font-size:24px;font-weight:800;display:block;color:#15171f;margin:2px 0}
+.doc .up{color:#137a3a;font-weight:600}.doc .dn{color:#c42a2a;font-weight:600}
+.doc table{border:0;border-radius:0;background:#fff;width:100%}.doc th,.doc td{color:#15171f;border-bottom:1px solid #eee;font-size:13px;padding:8px 10px;cursor:default;background:#fff}
+.doc th{color:#5d6170;font-size:11px}.doc tbody tr:hover{background:#fff}
+.doc ul{margin:0;padding-left:20px}.doc li{margin:4px 0}
+.doc .br{display:grid;grid-template-columns:120px 1fr 80px;gap:10px;align-items:center;font-size:13px;margin:6px 0}
+.doc .br div{height:10px;background:#f1ede5;border-radius:5px}.doc .br i{display:block;height:100%;border-radius:5px;background:#ff6a13}
+.doc .tot2{margin-left:auto;width:300px;margin-top:10px;font-size:14px}.doc .tot2 div{display:flex;justify-content:space-between;padding:4px 0}.doc .tot2 .g{font-weight:800;font-size:17px;border-top:2px solid #15171f;margin-top:4px;padding-top:8px}
+.doc .sig{display:grid;grid-template-columns:1fr 1fr;gap:30px;margin-top:14px;font-size:13px}.doc .sig div{border-top:1px solid #15171f;padding-top:8px;margin-top:40px}
+.doc .ft{margin-top:34px;border-top:1px solid #eee;padding-top:12px;font-size:11px;color:#5d6170;display:flex;justify-content:space-between}
+.rsplit{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:1500px){.rsplit{grid-template-columns:minmax(0,1fr) 340px}}
+.svc{display:grid;grid-template-columns:24px minmax(0,1fr) 64px 120px;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
+.svc input{min-height:36px;padding:4px 8px;font-size:14px}.svc em{font-style:normal;font-size:11px;color:var(--mute);display:block}
+.neg{color:var(--red);font-weight:600}
+.mbar{display:inline-block;width:70px;height:8px;border-radius:4px;background:var(--soft);vertical-align:middle;margin-right:8px;overflow:hidden}.mbar i{display:block;height:100%;background:var(--grn)}
+.tmr{font-size:32px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+</style>
+<dialog id="dlg"></dialog>
+<div id="toast" class="toast" hidden></div>
+<input type="file" id="up" hidden multiple accept="image/*,video/*">
+
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const pd=s=>{if(!s)return null;const[a,b,c]=String(s).split('-').map(Number);return new Date(a,b-1,c||1)};
+const addD=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ymd(d)};
+const TODAY=ymd(new Date());
+const ksh=n=>'KSh '+Math.round(+n||0).toLocaleString('en-KE');
+const fd=s=>{const d=pd(s);return d?d.toLocaleDateString('en-GB',{day:'numeric',month:'short'}):'—'};
+const fdw=s=>{const d=pd(s);return d?d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}):'—'};
+const fN=n=>{n=+n||0;return n>=1e6?(n/1e6).toFixed(2).replace(/\.?0+$/,'')+'M':n>=1e4?(n/1e3).toFixed(1).replace(/\.0$/,'')+'K':Math.round(n).toLocaleString('en-KE')};
+const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const byName=(a,b)=>String(a.name||'').localeCompare(b.name||'');
+const ago=ts=>{if(!ts)return'';const d=Math.floor((Date.now()-ts)/864e5);return d<1?'today':d===1?'1 d ago':d+' d ago'};
+const ftm=t=>{t=+t||0;const m=Math.floor(t/60),s=t-m*60;return m+':'+(s<10?'0':'')+s.toFixed(1)};
+const slug=s=>String(s||'file').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,50)||'file';
+
+const STAGES=['Brief','In production','Review','Delivered'];
+const TEAM=['Danmike','Telenexus','Freelancer'];
+const FUN=['TOFU','MOFU','BOFU'];
+const PST=['Idea','Scripted','Ready','Scheduled','Posted'];
+const FMT=['Reel','Carousel','Talking head','Flyer','Story','Text'];
+const PLAT=['Instagram','TikTok','Facebook','LinkedIn','X','WhatsApp'];
+const FOLDERS=['Best shots','People','Product','Work & office','Laptop & screens','Location','Talking head','City','Events','Details'];
+const SECS=[['brand','The brand','Who they are in one line, what they sell and where'],['page','Their pages','Handles, follower counts, which platforms matter'],['goals','Vision & goals','What winning looks like this quarter'],['offer','Offer & pricing','Products, packages, prices, promos running'],['audience','Audience','Who buys, what they worry about, where they are'],['stories','Story bank','Real moments, customer wins, founder stories, behind the scenes'],['voice','Voice & tone','How they sound; words they use and never use'],['pillars','Content pillars','The 3 to 5 themes every post comes from'],['works','What works','Posts and formats that performed, and why'],['visual','Visual & editing style','Colours, fonts, pacing, creators to copy the edit style of'],['avoid','Never do','Claims, topics, competitors or words to stay away from']];
+const S={
+ clients:{label:'Client',f:[['name','Name'],['sector','Sector',['ISP','Fintech','Real estate','Healthcare','Commodities','Retail','Tech','Manufacturing','Media','Education','Nonprofit','Agency','Other']],['status','Status',['Active','Lead','Paused','Past']],['color','Brand colour','color'],['contact','Contact person'],['phone','Phone'],['email','Email'],['site','Website / handle'],['services','Services'],['fee','Monthly retainer (KSh)','num'],['notes','Notes','area']]},
+ projects:{label:'Project',f:[['title','Project'],['client','Client','client'],['stage','Stage',STAGES],['due','Due','date'],['owner','Owner',TEAM],['value','Value (KSh)','num'],['notes','Notes','area']]},
+ tasks:{label:'Task',f:[['title','Task'],['client','Client','client'],['due','Due','date'],['owner','Owner',TEAM],['prio','Priority',['Normal','High','Low']],['notes','Notes','area']]},
+ posts:{label:'Post',f:[['title','Post'],['date','Date','date'],['client','Client','client'],['platform','Platform',PLAT],['format','Format',FMT],['funnel','Funnel',FUN],['status','Status',PST],['caption','Angle / caption','area']]},
+ rates:{label:'Service',f:[['name','Service'],['group','Group',['Social media','Web & apps','Brand & design','Growth']],['unit','Unit',['per month','per project','per item','per hour']],['price','Price (KSh, blank = on quote)','num'],['desc','Includes','area']]},
+ results:{label:'Post result',f:[['title','Post (hook or first line)'],['client','Client','client'],['date','Posted on','date'],['format','Format',FMT],['funnel','Funnel',FUN],['views','Views','num'],['followers','New followers','num'],['likes','Likes','num'],['comments','Comments','num'],['saves','Saves','num'],['shares','Shares','num'],['link','Link']]},
+ reviews:{label:'Edit',f:[['title','What is being edited'],['client','Client','client'],['owner','Editor',TEAM],['due','Due','date']]},
+ costs:{label:'Cost',f:[['client','Client','client'],['date','Date','date'],['kind','Type',['Hours','Freelancer','Ad spend','Tools','Other']],['hours','Hours','num'],['rate','Hourly rate, if not the usual (KSh)','num'],['amount','Amount (KSh, for anything but hours)','num'],['note','Note']]},
+ reports:{label:'Report'},proposals:{label:'Proposal'},settings:{label:'Settings'},
+ invoices:{label:'Invoice'},brains:{label:'Brain'},scripts:{label:'Script'},carousels:{label:'Carousel'},broll:{label:'Clip'}
+};
+const COLS=Object.keys(S);
+const D={};COLS.forEach(c=>D[c]=[]);
+let db=null,sample=null,assets=null,downloads=null,aiImg=false,aiWeb=false,mode='loading';
+let q='',flt='All',pClient='',imode='Reel',selSec='brand',per=30,selScript=null,selCar=null,selSlide=0,selRev=null,selVer=-1,mo=0,calAll=false,fbOpen=false;
+let rClient='',rMonth=TODAY.slice(0,7),selProp=null,propEdit=false,pPer='month',timer=null;try{timer=JSON.parse(localStorage.getItem('ateiTimer')||'null')}catch(e){}
+let homeStory='',busyMsg={},weekly='',trend=[],trendSrc=[],flop={},chat=[];
+let cid='';try{cid=localStorage.getItem('ateiDemoCid')||''}catch(e){}
+
+/* ---------- storage ---------- */
+const setStat=()=>{$('#stat').textContent={live:'Synced',local:'Saved in this browser only',loading:'Connecting…',slow:'Still connecting…',error:'Database unreachable'}[mode]+(sample?' · Claude on':'')};
+function loadLocal(){if(!localStorage.getItem('ateiDemo2')){seedDemo();return}try{const j=JSON.parse(localStorage.getItem('ateiDemo2')||'null');if(j)COLS.forEach(c=>D[c]=j[c]||[])}catch(e){}}
+function saveLocal(){try{localStorage.setItem('ateiDemo2',JSON.stringify(D))}catch(e){}}
+async function save(col,o){
+ const id=o.id||rid();const rec={...o};delete rec.id;rec.updated=Date.now();if(!rec.created)rec.created=rec.updated;
+ const i=D[col].findIndex(x=>x.id===id);const r={id,...rec};if(i>=0)D[col][i]=r;else D[col].push(r);
+ if(db&&mode!=='local'){try{await db.doc(col+'/'+id).set(rec)}catch(e){toast('Could not save — '+(e.message||e))}}
+ else saveLocal();
+ render();return id}
+async function del(col,id,undo=true){
+ const o=D[col].find(x=>x.id===id);if(!o)return;
+ D[col]=D[col].filter(x=>x.id!==id);
+ if(db&&mode!=='local'){try{await db.doc(col+'/'+id).delete()}catch(e){toast('Could not delete — '+(e.message||e));return}}else saveLocal();
+ render();if(undo)toast(S[col].label+' deleted',()=>save(col,o))}
+let tt;
+function toast(msg,undo){const t=$('#toast');t.innerHTML='<span></span>'+(undo?'<button type=button>Undo</button>':'');t.firstChild.textContent=msg;t.hidden=false;
+ if(undo)t.querySelector('button').onclick=()=>{undo();t.hidden=true};clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,6500)}
+
+
+function seedDemo(){const d=n=>addD(TODAY,n),N=Date.now(),S='Savannah Fibre',A='Atei Devops';
+ const data={clients:[{id:'savannah',name:S,status:'Active',sector:'ISP',site:'savannahfibre.example',color:'#0e8a79',fee:35000,contact:'Wanjiku (sample)'},{id:'atei',name:A,status:'Active',sector:'Agency',site:'ateidevops.co.ke',color:'#ff6a13'},{id:'kilele',name:'Kilele Homes',status:'Active',sector:'Real estate',color:'#1d43c9',fee:25000},{id:'mwanga',name:'Mwanga Clinic',status:'Lead',sector:'Healthcare',color:'#c42a6a'}],
+ brains:[{id:'savannah',client:S,sections:{brand:'- Savannah Fibre: home and business fibre internet in Nairobi and Kiambu\n- Known for same-week installs',page:'- Instagram and TikTok; Facebook for older customers',goals:'- 300 new home connections this quarter',offer:'- Home plans from KSh 2,500 a month\n- Free installation this month',audience:'- Young families and remote workers in Ruiru, Kasarani, Kiambu Road\n- Worried about outages and slow support',stories:'- Installed fibre for a nurse working night shifts so she could video-call her kids\n- Fixed a whole estate after a storm in under 6 hours\n- Technician Brian who knows every customer by name',voice:'- Warm, local, a bit playful\n- English with light Sheng\n- Never says "seamless" or "cutting-edge"',pillars:'- Real customer moments\n- Behind the install\n- Internet tips\n- Offers',works:'- Technician day-in-the-life reels\n- Before/after speed tests',visual:'- Teal and white, bold sans type, real street footage',avoid:'- Never knock competitors by name'}},{id:'atei',client:A,sections:{brand:'- Atei Devops: a digital agency in Nairobi, Kenya\n- Tagline: "We did it before"',offer:'- Social media management: KSh 25,000 / 35,000 / 75,000 a month'}}],
+ results:[{id:'r1',client:S,title:'POV: the technician who knows your whole estate',date:d(-4),format:'Reel',funnel:'TOFU',views:38400,followers:260,saves:910,shares:640,likes:2400,comments:130},{id:'r2',client:S,title:'Speed test: before vs after fibre',date:d(-8),format:'Reel',funnel:'MOFU',views:21500,followers:140,saves:520,shares:300,likes:1500,comments:70},{id:'r3',client:S,title:'Free installation ends Friday',date:d(-6),format:'Flyer',funnel:'BOFU',views:3100,followers:8,saves:20,shares:12,likes:150,comments:30},{id:'r4',client:S,title:'3 reasons your Wi-Fi drops at night',date:d(-12),format:'Carousel',funnel:'MOFU',views:11200,followers:90,saves:830,shares:210,likes:800,comments:44},{id:'r5',client:S,title:'Our new office',date:d(-15),format:'Story',funnel:'TOFU',views:1500,followers:1,saves:1,shares:0,likes:60,comments:2},{id:'r6',client:S,title:'Storm night: fixing an estate in 6 hours',date:d(-20),format:'Reel',funnel:'TOFU',views:17600,followers:180,saves:400,shares:350,likes:1300,comments:90},{id:'r7',client:S,title:'Older post',date:d(-45),format:'Reel',funnel:'TOFU',views:30000,followers:200,saves:300,shares:200,likes:1500,comments:40},{id:'r8',client:S,title:'Older carousel',date:d(-52),format:'Carousel',funnel:'MOFU',views:21000,followers:150,saves:400,shares:90,likes:900,comments:20}],
+ scripts:[{id:'s1',client:S,title:'The nurse who needed to call home',funnel:'TOFU',format:'Reel',status:'Scripted',created:N-2*864e5,hooks:['She works nights. Her kids wake up at 6. This is why fibre matters.','Every morning at 6 am, one video call. It used to keep dropping.','We installed internet for a nurse. Here is what changed.','Not every install is about Netflix.','The 6 am call that never drops anymore.'],hook:'She works nights. Her kids wake up at 6. This is why fibre matters.',structure:'Hook → her routine → the problem → the install → the 6 am call → CTA',body:'HOOK (0-3s)\nShe works nights. Her kids wake up at 6. This is why fibre matters.\n[On screen: hospital corridor at dawn]\n\nHER ROUTINE (3-8s)\nNight shift ends at 5:30. The call home is at 6.\n\nTHE PROBLEM (8-13s)\nMobile data froze every single morning.\n\nTHE INSTALL (13-22s)\n[Brian the technician at her door, quick cuts of the install]\n\nTHE CALL (22-27s)\n[Clear video call, kids waving]\n\nCTA (27-30s)\nInstalled this week. Free this month. Link in bio.',cta:'Free installation this month. Link in bio.',caption:'Some calls just can\'t drop. 💚'},{id:'s2',client:S,title:'3 signs your router is the problem',funnel:'MOFU',format:'Carousel',status:'Draft',created:N-864e5,hooks:['It\'s not always the internet. Sometimes it\'s the router.'],hook:'It\'s not always the internet. Sometimes it\'s the router.',body:'',cta:'',caption:''},{id:'s3',client:S,title:'A day with Brian the technician',funnel:'TOFU',format:'Reel',status:'Draft',created:N-3*864e5,hooks:['He has installed internet in 900 homes. He remembers all of them.'],hook:'He has installed internet in 900 homes. He remembers all of them.',body:'',cta:'',caption:''}],
+ carousels:[{id:'c1',client:S,title:'Why your Wi-Fi drops at night',caption:'Save this for the next time your Wi-Fi gives up on you.',theme:'brand',created:N,slides:[{kicker:'real talk',headline:'Why your Wi-Fi drops every night at 9 pm',body:''},{kicker:'',headline:'1. Everyone is online at once',body:'9 pm is peak time on shared mobile networks. Fibre isn\'t shared the same way.'},{kicker:'',headline:'2. Your router is in a cupboard',body:'Walls and metal kill signal. Put it high and central.'},{kicker:'',headline:'3. Too many devices on 2.4 GHz',body:'Move phones and TVs to 5 GHz where you can.'},{kicker:'we fix this',headline:'Free installation this month',body:'savannahfibre.example'}]}],
+ posts:[{id:'p1',client:S,title:'Technician POV',date:d(-4),format:'Reel',funnel:'TOFU',status:'Posted'},{id:'p2',client:S,title:'Free installation ends Friday',date:d(-6),format:'Flyer',funnel:'BOFU',status:'Posted'},{id:'p3',client:S,title:'The nurse who needed to call home',date:d(1),format:'Reel',funnel:'TOFU',status:'Scripted'},{id:'p4',client:S,title:'Why your Wi-Fi drops at night',date:d(2),format:'Carousel',funnel:'MOFU',status:'Ready'},{id:'p5',client:S,title:'A day with Brian',date:d(3),format:'Reel',funnel:'TOFU',status:'Idea'},{id:'p6',client:S,title:'3 signs your router is the problem',date:d(5),format:'Carousel',funnel:'MOFU',status:'Idea'},{id:'p7',client:S,title:'New year, faster home',date:d(7),format:'Flyer',funnel:'BOFU',status:'Idea'},{id:'p8',client:S,title:'Customer shout-out',date:d(9),format:'Talking head',funnel:'MOFU',status:'Idea'}],
+ reviews:[{id:'v1',client:S,title:'Nurse story reel',owner:'Freelancer',status:'Editing',versions:[],notes:[]}],broll:[],
+ tasks:[{id:'t1',title:'Get Savannah Fibre to approve the January plan',client:S,due:d(0),owner:'Danmike',prio:'High',done:false},{id:'t2',title:'Film Brian day-in-the-life',client:S,due:d(2),owner:'Danmike',prio:'Normal',done:false},{id:'t3',title:'Kilele Homes site visit shoot',client:'Kilele Homes',due:d(4),owner:'Danmike',prio:'Normal',done:false}],
+ projects:[{id:'pr1',title:'Website refresh',client:'Kilele Homes',stage:'In production',due:d(10),owner:'Telenexus',value:120000},{id:'pr2',title:'Clinic launch campaign',client:'Mwanga Clinic',stage:'Brief',owner:'Danmike'},{id:'pr3',title:'January content calendar',client:S,stage:'Review',due:d(5),owner:'Danmike'}],
+ invoices:[{id:'i1',no:'AD-2026-001',client:S,date:d(-2),due:d(12),status:'Sent',items:[{d:'Social media — Growth, monthly',q:1,r:35000}]},{id:'i2',no:'AD-2026-002',client:'Kilele Homes',date:d(-20),due:d(-6),status:'Paid',items:[{d:'Social media — Starter, monthly',q:1,r:25000}]}],
+ rates:[{id:'ra1',name:'Social media — Starter',group:'Social media',unit:'per month',price:25000},{id:'ra2',name:'Social media — Growth',group:'Social media',unit:'per month',price:35000},{id:'ra3',name:'Social media — Premium',group:'Social media',unit:'per month',price:75000},{id:'ra4',name:'Website development',group:'Web & apps',unit:'per project'},{id:'ra5',name:'Branding & identity',group:'Brand & design',unit:'per project'},{id:'ra6',name:'Performance marketing',group:'Growth',unit:'per month'}]};
+
+ data.costs=[{id:'k1',client:S,date:d(-6),kind:'Hours',hours:14,note:'Shoot day + edits'},{id:'k2',client:S,date:d(-3),kind:'Freelancer',amount:6000,note:'Video editor'},{id:'k3',client:S,date:d(-2),kind:'Tools',amount:1500,note:'Canva Pro share'},{id:'k4',client:'Kilele Homes',date:d(-5),kind:'Hours',hours:22,note:'Site visits'},{id:'k5',client:'Kilele Homes',date:d(-4),kind:'Ad spend',amount:9000,note:'Boosted listings'}];
+ data.invoices.push({id:'i3',no:'AD-2026-003',client:'Kilele Homes',date:d(-4),due:d(10),status:'Sent',items:[{d:'Social media — Starter, monthly',q:1,r:25000}]});
+ data.settings=[{id:'main',rate:1500}];
+ data.reports=[{id:'savannah-'+TODAY.slice(0,7),client:S,month:TODAY.slice(0,7),summary:'Reach more than doubled this month, led by the technician reels, which brought in most of the new followers. The free installation flyer reached few people; offers work better inside a story than on their own.',learned:['Real people beat graphics: technician reels got about 3x the usual views','Tips carousels get saved, which keeps them showing up for weeks','Stand-alone offer flyers reach few people'],next:['Two technician or customer reels a week','Put the free installation offer at the end of story reels','One tips carousel a week, built for saves']}];
+ data.proposals=[{id:'pp1',no:'PR-2026-001',client:'Mwanga Clinic',contact:'Dr Achieng (sample)',date:d(-1),valid:d(29),status:'Sent',vat:true,items:[{d:'Social media — Growth',q:1,r:35000,unit:'per month'},{d:'Website development',q:1,r:120000,unit:'per project'}],brief:'New clinic wants bookings from Instagram and a website',content:{title:'Getting Mwanga Clinic booked out from Instagram',intro:'You have a new clinic and a community that does not know you yet. This proposal covers the website and the monthly content that turns followers into bookings.',understanding:'Mwanga Clinic opens in a busy neighbourhood and needs patients to find it, trust it and book. Today there is no website and an Instagram page with few posts.',approach:[{heading:'Learn the clinic first',body:'We build a brand brain: your doctors, services, prices and the questions patients ask most.'},{heading:'Content that answers real questions',body:'Short videos and carousels with your team answering what patients worry about, posted five times a week.'},{heading:'A website that books',body:'A fast site with services, prices and a WhatsApp booking button on every page.'}],deliverables:['20 posts a month: reels, carousels and stories','Monthly report with what worked and the next plan','Five-page website with WhatsApp booking'],timeline:[{phase:'Onboarding and brand brain',when:'Week 1'},{phase:'Website build and first month of content',when:'Weeks 2 to 4'},{phase:'Launch and first report',when:'Week 5'}],why:'We have built websites and run content for Kenyan businesses in fintech, internet, real estate and healthcare. We did it before.',next:['Reply to accept','Kick-off call this week','First invoice and onboarding form']}}];
+ COLS.forEach(k=>D[k]=(data[k]||[]).map(o=>({created:N,updated:N,...o})));saveLocal()}
+function resetDemo(){try{localStorage.removeItem('ateiDemo2')}catch(e){}seedDemo();cid='savannah';selScript=selCar=selRev=null;trend=[];chat=[];weekly='';flop={};render();toast('Demo reset')}
+
+/* ---------- clients & brain ---------- */
+const PAL=['#ff6a13','#1d43c9','#0e8a79','#5b3fd9','#c42a6a','#a8670f','#2b7bd6','#111114'];
+const col=c=>/^#[0-9a-f]{6}$/i.test(c?.color||'')?c.color:PAL[[...String(c?.name||'x')].reduce((a,ch)=>a+ch.charCodeAt(0),0)%PAL.length];
+const ini=n=>String(n||'?').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('');
+const av=(c,s=28)=>`<i class="av" style="width:${s}px;height:${s}px;font-size:${Math.round(s*.4)}px;background:${col(c)}">${esc(ini(c?.name))}</i>`;
+function C(){const l=D.clients;return l.find(c=>c.id===cid)||l.find(c=>c.id==='savannah')||l.find(c=>c.status==='Active')||l[0]||{id:'none',name:'your first client'}}
+const brainOf=c=>(D.brains.find(b=>b.id===c.id)||{}).sections||{};
+const sScore=t=>!t||!String(t).trim()?0:String(t).trim().length<60?50:100;
+const pct=c=>{const b=brainOf(c);return Math.round(SECS.reduce((a,[k])=>a+sScore(b[k]),0)/SECS.length)};
+function ctx(c){const b=brainOf(c);const s=SECS.map(([k,l])=>b[k]?`## ${l}\n${b[k]}`:'').filter(Boolean).join('\n\n');
+ const r=D.results.filter(x=>x.client===c.name).sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,25).map(x=>`- ${x.date} ${x.format||''} "${x.title}": ${x.views||0} views, +${x.followers||0} followers, ${x.saves||0} saves, ${x.shares||0} shares`).join('\n');
+ return `CLIENT: ${c.name} (${c.sector||''}${c.site?', '+c.site:''}). Market: Kenya. Agency: Atei Devops, Nairobi.\n\nBRAIN — everything we know about this brand:\n${s||'(nothing yet — keep it generic but on-market for Kenya)'}\n\nRECENT POST RESULTS:\n${r||'(none logged)'}`}
+
+/* ---------- AI ---------- */
+const aiErr=e=>new Error(e&&e.code==='rate_limited'?'Claude is busy — try again in a minute':e&&e.code==='not_granted'?'Claude access was not allowed on this page':(e&&e.message)||String(e));
+async function aij(p,o={}){if(!sample)throw new Error('Claude is not available in this view');try{return await sample.json(p,{modelTier:'default',...o})}catch(e){throw aiErr(e)}}
+async function ait(p,o={}){if(!sample)throw new Error('Claude is not available in this view');try{return await sample(p,{modelTier:'default',...o})}catch(e){throw aiErr(e)}}
+async function run(key,msg,fn){if(busyMsg[key])return;busyMsg[key]=msg;render();try{await fn()}catch(e){toast(e.message||String(e))}finally{delete busyMsg[key];render()}}
+const busy=k=>busyMsg[k]?`<div class="busy">${esc(busyMsg[k])}</div>`:'';
+const VOICE='Write like a sharp Kenyan social media strategist: plain, specific, human, no corporate filler, no emoji spam, no hashtags walls. Use English unless the brain says the brand mixes in Sheng or Swahili.';
+const SCRIPT_SHAPE='{"scripts":[{"title":"short working title","funnel":"TOFU|MOFU|BOFU","format":"Reel|Talking head|Carousel|Story","hooks":["5 different opening lines, each under 15 words"],"structure":"one line: the beats in order","body":"the full script, split into labelled beats with rough timings like HOOK (0-3s), what is said and what is on screen","cta":"the call to action","caption":"the post caption"}]}';
+async function genScripts(c,task,n=3){
+ location.hash='scripts';
+ await run('scripts',`Writing ${n} script${n>1?'s':''} for ${c.name}…`,async()=>{
+  const r=await aij(`You are the scriptwriter at Atei Devops writing short-form video scripts for a client. Sound exactly like the client's voice in the brain. ${VOICE}\n\n${ctx(c)}\n\nTASK: ${task}\n\nWrite ${n} script${n>1?'s':''}, each a different angle, balanced across the funnel unless the task says otherwise. Return only JSON shaped like ${SCRIPT_SHAPE}`,{modelTier:'complex'});
+  const list=(r&&r.scripts)||[];let first=null;
+  for(const s of list){const id=await save('scripts',{client:c.name,title:s.title||'Untitled',funnel:FUN.includes(s.funnel)?s.funnel:'TOFU',format:s.format||'Reel',hooks:(s.hooks||[]).slice(0,6),hook:(s.hooks||[])[0]||'',structure:s.structure||'',body:s.body||'',cta:s.cta||'',caption:s.caption||'',status:'Draft'});first=first||id}
+  if(first)selScript=first;toast(list.length+' new script'+(list.length===1?'':'s'))})}
+async function genCarousel(c,idea){
+ location.hash='carousels';
+ await run('car',`Building a carousel for ${c.name}…`,async()=>{
+  const r=await aij(`You are the carousel builder at Atei Devops. Turn the idea below into an Instagram carousel for the client, in their voice. ${VOICE}\n\n${ctx(c)}\n\nIDEA OR SCRIPT:\n${idea}\n\nMake 7 to 9 slides. Slide 1 is a scroll-stopping hook (headline under 9 words). Middle slides teach or tell one point each (headline under 10 words, body under 30 words). Last slide is a clear call to action. Each slide may have a short handwritten-style kicker (under 6 words) or an empty string. Return only JSON: {"title":"...","caption":"post caption","slides":[{"kicker":"","headline":"","body":""}]}`,{modelTier:'complex'});
+  const id=await save('carousels',{client:c.name,title:r.title||'Carousel',caption:r.caption||'',slides:(r.slides||[]).slice(0,12),theme:'dark'});selCar=id;selSlide=0;toast('Carousel ready')})}
+
+/* ---------- helpers ---------- */
+const late=d=>d&&d<TODAY;
+const dueTxt=d=>!d?'':d===TODAY?'Today':d===addD(TODAY,1)?'Tomorrow':fd(d);
+const opt=(arr,v,blank)=>(blank!=null?'<option value="">'+esc(blank)+'</option>':'')+arr.map(x=>`<option ${x==v?'selected':''}>${esc(x)}</option>`).join('');
+const clientNames=()=>D.clients.slice().sort(byName).map(c=>c.name);
+const match=o=>!q||JSON.stringify(o).toLowerCase().includes(q.toLowerCase());
+const empty=t=>`<p class="empty">${t}</p>`;
+const head=(t,sub,acts='')=>`<div class="head"><div><h1>${t}</h1>${sub?`<p>${esc(sub)}</p>`:''}</div><div class="acts">${acts}</div></div>`;
+const pst=s=>({Designing:'Scripted',Approved:'Ready'}[s]||s||'Idea');
+const invTotal=o=>{const s=(o.items||[]).reduce((a,i)=>a+(+i.q||0)*(+i.r||0),0);return{s,v:o.vat?s*.16:0,t:s*(o.vat?1.16:1)}};
+const med=a=>{const s=a.filter(x=>x>0).sort((x,y)=>x-y);return s.length?s[Math.floor(s.length/2)]:0};
+const eng=r=>(+r.likes||0)+(+r.comments||0)+(+r.saves||0)+(+r.shares||0);
+function stats(c,days){const res=D.results.filter(r=>r.client===c.name);const a=addD(TODAY,-days+1),b=addD(TODAY,-2*days+1);
+ const cur=res.filter(r=>r.date>=a&&r.date<=TODAY),prv=res.filter(r=>r.date>=b&&r.date<a);
+ const sum=(l,k)=>l.reduce((x,r)=>x+(+r[k]||0),0);
+ const f=l=>({views:sum(l,'views'),fol:sum(l,'followers'),eng:sum(l,'views')?l.reduce((x,r)=>x+eng(r),0)/sum(l,'views')*100:0,n:l.length});
+ return{cur,res,c:f(cur),p:f(prv),usual:med(res.filter(r=>r.date>=addD(TODAY,-90)).map(r=>+r.views))}}
+const delta=(a,b,u='%')=>{if(!b)return'<span class="mute">no earlier data</span>';const d=u==='pt'?a-b:(a-b)/b*100;return`<span class="${d>=0?'up':'dn'}">${d>=0?'+':''}${d.toFixed(1)}${u==='pt'?' pts':'%'}</span> <span class="mute">vs the ${per} days before</span>`};
+
+/* ---------- views ---------- */
+const V={},L={};
+V.home=()=>{const c=C();const h=new Date().getHours();const gr=h<12?'Morning':h<17?'Afternoon':'Evening';
+ const nRes=D.results.filter(r=>r.client===c.name).length;
+ const sc=D.scripts.filter(s=>s.client===c.name&&s.status!=='Filmed').sort((a,b)=>(b.updated||0)-(a.updated||0))[0];
+ const st=stats(c,30);const top=st.cur.slice().sort((a,b)=>(+b.views||0)-(+a.views||0))[0];
+ const stories=String(brainOf(c).stories||'').split(/\n+/).map(s=>s.replace(/^[-•*\d.)\s]+/,'').trim()).filter(s=>s.length>12);
+ const story=stories.length?stories[new Date().getDate()%stories.length]:'';homeStory=story;
+ const nx=D.posts.filter(p=>p.client===c.name&&p.date>=TODAY&&pst(p.status)!=='Posted').sort((a,b)=>a.date.localeCompare(b.date))[0];
+ const cards=[
+  ['Carry on',sc?sc.title:'No script in progress',sc?'Next: film it':'Tell the scriptwriter what happened',sc?`script:${sc.id}`:'go:scripts','var(--mofb)','var(--mof)'],
+  ['Double down',top?top.title:'Log your first results',top?`${fN(top.views)} views · make another`:'Strategist learns from them',top?`like:${top.id}`:'go:strategist','var(--tofb)','var(--tof)'],
+  ['From the story bank',story||'Story bank is empty',story?'The team takes it from here':'Teach the brain a story',story?'story':'go:brain','var(--bofb)','var(--bof)'],
+  ['Next in the plan',nx?nx.title:'Nothing planned yet',nx?`${fdw(nx.date)} · ${pst(nx.status)}`:'Plan the month',nx?`edit:posts:${nx.id}`:'go:calendar','var(--soft)','var(--ink)']];
+ const mStart=TODAY.slice(0,8)+'01',mEnd=TODAY.slice(0,8)+'31';
+ const mp=D.posts.filter(p=>p.client===c.name&&p.date>=mStart&&p.date<=mEnd);
+ const br=D.broll.filter(b=>b.client===c.name);
+ const steps=[['Strategy',`${mp.filter(p=>pst(p.status)==='Idea').length} ideas planned`,'strategist'],['Script or slides',`${D.scripts.filter(s=>s.client===c.name&&s.status==='Scripted').length} ready to film · ${D.carousels.filter(x=>x.client===c.name).length} carousels`,'scripts'],['B-roll',`${br.filter(b=>b.folder).length} of ${br.length} clips sorted`,'broll'],['Edit',`${D.reviews.filter(r=>r.client===c.name&&r.status!=='Approved').length} waiting for your yes`,'editor'],['Schedule',`${D.posts.filter(p=>p.client===c.name&&p.date>=TODAY&&pst(p.status)==='Scheduled').length} scheduled ahead`,'calendar'],['Results',`${D.results.filter(r=>r.client===c.name&&r.date>=addD(TODAY,-7)).length} posts logged this week`,'strategist']];
+ const act=D.clients.filter(x=>x.status==='Active');const mrr=act.reduce((a,x)=>a+(+x.fee||0),0);
+ const out=D.invoices.filter(i=>i.status==='Sent').reduce((a,i)=>a+invTotal(i).t,0);
+ const open=D.tasks.filter(t=>!t.done);const od=open.filter(t=>late(t.due)).length;
+ const wkEnd=addD(TODAY,7);const live=D.projects.filter(p=>p.stage!=='Delivered');
+ const soon=[...open.filter(t=>t.due&&t.due<=wkEnd).map(t=>({k:'t',...t})),...live.filter(p=>p.due&&p.due<=wkEnd).map(p=>({k:'p',...p}))].sort((a,b)=>a.due.localeCompare(b.due));
+ return `<div class="hometop"><span class="pill">${av(c,22)} Atei knows <b>${pct(c)}%</b> of ${esc(c.name)} · ${nRes} posts logged</span><span class="pill" style="padding-left:12px">${new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}</span></div>
+ <h1 class="greet">${gr}, Danmike.<br><span>What's the idea for ${esc(c.name)} today?</span></h1>
+ <div class="ideas">${cards.map(([k,t,s,a,bg,fg])=>`<button class="idea" data-a="${esc(a)}"><div class="ph" style="background:${bg};color:${fg}"><span class="k">${k}</span>${esc(t.length>70?t.slice(0,68)+'…':t)}</div><b>${esc(t.length>48?t.slice(0,46)+'…':t)}</b><em>${esc(s)}</em></button>`).join('')}</div>
+ <form class="ask" id="ideaF"><textarea name="t" id="ideaT" rows="2" placeholder="Say it messy. A moment from today, a client win, a reel you saw…" aria-label="Your idea"></textarea><div class="askb"><span class="acts">${['Reel','Slides','Not sure'].map(m=>`<button type="button" class="chip ${imode===m?'on':''}" data-a="imode:${m}">${m}</button>`).join('')}</span><button class="send" aria-label="Send to the team">↑</button></div></form>
+ ${!sample?'<p class="note" style="text-align:center">In this demo the writing team works when you open it on claude.ai while signed in and allow Claude. Everything else works anywhere.</p>':''}
+ <p class="cap">Every post takes the same six steps. The team walks it through them.</p>
+ <div class="steps">${steps.map(([t,s,v],i)=>`<a class="step" href="#${v}"><b><i>${i+1}</i>${t}</b><span>${esc(s)}</span></a>`).join('')}</div>
+ <section class="card wk"><div class="wkr"><b>Weekly review</b><span class="mute">Week of ${fd(addD(TODAY,-((new Date().getDay()+6)%7)))} · ${esc(c.name)}'s last 7 days and the week ahead</span><button class="lnk" data-a="weekly">Run it now</button></div>${busy('weekly')}${weekly?`<div class="out" id="wkOut">${esc(weekly)}</div>`:''}</section>
+ <h2 class="sech">Agency today</h2>
+ <div class="kpis"><div class="kpi"><span>Retainers a month</span><b>${ksh(mrr)}</b><span>${act.length} active clients</span></div><div class="kpi"><span>Awaiting payment</span><b>${ksh(out)}</b><span>${D.invoices.filter(i=>i.status==='Sent').length} invoices sent</span></div><div class="kpi"><span>Open tasks</span><b>${open.length}</b><span class="${od?'late':''}">${od} overdue</span></div><div class="kpi"><span>Margin this month</span><b>${(pr=>pr.rev?Math.round(pr.margin)+'%':'—')(profitTotals('month'))}</b><span><a class="lnk" href="#profit" style="font-size:12px">Profit per client</a></span></div></div>
+ <div class="cols2"><section class="card"><h2>Due in the next 7 days <a class="btn ghost sm" href="#tasks">All tasks</a></h2>
+ ${soon.length?soon.map(x=>x.k==='t'?`<div class="row"><input type="checkbox" class="chk" data-a="done:${esc(x.id)}" aria-label="Mark done"><div class="t"><b>${esc(x.title)}</b><em>${esc(x.client||'Internal')} · ${esc(x.owner||'')}</em></div><span class="due ${late(x.due)?'late':''}">${dueTxt(x.due)}</span></div>`:`<div class="row" data-a="edit:projects:${esc(x.id)}" style="cursor:pointer"><span class="tag">${esc(x.stage)}</span><div class="t"><b>${esc(x.title)}</b><em>${esc(x.client||'')}</em></div><span class="due ${late(x.due)?'late':''}">${dueTxt(x.due)}</span></div>`).join(''):empty('Nothing due this week.')}
+ <form class="acts" id="qa" style="margin-top:12px;flex-wrap:nowrap"><input name="t" placeholder="Quick task" aria-label="Quick task"><input name="d" type="date" value="${TODAY}" style="width:150px;flex:none" aria-label="Due"><button class="btn">Add</button></form></section>
+ <section class="card"><h2>Delivery pipeline <a class="btn ghost sm" href="#projects">Board</a></h2><div class="bars">${STAGES.map(s=>{const n=D.projects.filter(p=>p.stage===s).length;const mx=Math.max(1,...STAGES.map(z=>D.projects.filter(p=>p.stage===z).length));return`<div class="b"><span>${s}</span><div><i style="width:${n/mx*100}%"></i></div><b>${n}</b></div>`}).join('')}</div></section></div>`};
+
+function sphere(c){let d='';const N=520,g=Math.PI*(3-Math.sqrt(5));
+ for(let i=0;i<N;i++){const y=1-i/(N-1)*2,r=Math.sqrt(1-y*y),t=g*i,x=Math.cos(t)*r,z=Math.sin(t)*r;if(z<-.15)continue;const w=1+.12*Math.sin(i*1.7);const px=170+x*140*w,py=170+y*140*w;const s=1.1+z*1.6;d+=`<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${s.toFixed(2)}" fill="${i%9===0?'#7b61ff':'currentColor'}" opacity="${(.35+z*.6).toFixed(2)}"/>`}
+ return `<svg viewBox="0 0 340 340" role="img" aria-label="${esc(c.name)} brain">${d}<circle cx="170" cy="170" r="62" fill="${col(c)}"/><text x="170" y="186" text-anchor="middle" fill="#fff" font-size="46" font-weight="700" font-family="Inter">${esc(ini(c.name).toUpperCase())}</text></svg>`}
+V.brain=()=>{const c=C(),b=brainOf(c),cur=SECS.find(s=>s[0]===selSec)||SECS[0];
+ return head(`${esc(c.name)} <span>brain</span>`,`Everything the team knows about ${c.name}. Every script, carousel, plan and review reads this first.`,`<button class="btn ghost" data-a="readall">Read everything it knows</button><button class="btn" data-a="teach">✦ Teach it more</button>`)
+ +busy('teach')+`<div class="brain"><div class="card orb">${sphere(c)}<b style="font-size:17px;margin-top:6px">${esc(c.name)}</b><span class="mute" style="font-size:13px">${esc(c.site||c.sector||'')}</span><div class="big">${pct(c)}%<small> known</small></div></div>
+ <div class="secs">${SECS.map(([k,l,h])=>`<button class="sec ${selSec===k?'on':''}" data-a="sec:${k}"><i class="ring" style="--p:${sScore(b[k])}"></i><span><b>${l}</b><em>${esc(String(b[k]||h).slice(0,60))}</em></span><small>${sScore(b[k])}%</small></button>`).join('')}</div>
+ <div class="card secd"><span class="lbl">What Atei knows</span><h2>${cur[1]}</h2><p class="mute" style="margin:0;font-size:13px">${cur[2]}</p><textarea id="secT" aria-label="${cur[1]}" placeholder="Write it the way you'd brief a new hire. Bullet points are fine.">${esc(b[cur[0]]||'')}</textarea><div class="acts"><button class="btn" data-a="savesec">Save</button><button class="btn ghost" data-a="teach">Teach from notes</button></div></div></div>`};
+
+V.strategist=()=>{const c=C(),st=stats(c,per),u=st.usual||1;
+ const dd=st.cur.slice().sort((a,b)=>(+b.views||0)-(+a.views||0)).slice(0,3);
+ const mf=st.cur.filter(r=>+r.views>0&&+r.followers>0).sort((a,b)=>b.followers/b.views-a.followers/a.views).slice(0,3);
+ const dm=st.cur.filter(r=>+r.views&&+r.views<u*.5).sort((a,b)=>a.views-b.views).slice(0,3);
+ const it=(r,kind)=>`<div class="it"><div class="th ${esc(r.funnel||'x')}">${esc((r.format||'Post').slice(0,4))}</div><div style="flex:1"><b>${esc(r.title)}</b><em>${fN(r.views)} views · ${fdw(r.date)}</em><em>${kind==='f'?`${(r.followers/r.views*1000).toFixed(1)} new followers per 1,000 views · +${fN(r.followers)}`:kind==='d'?`${(r.views/u).toFixed(1)}x your usual · ${fN(r.saves)} saves · ${fN(r.shares)} shares`:`${Math.round(r.views/u*100)}% of your usual · ${fN(r.shares)} shares`}</em>
+  ${kind==='x'?`<button class="lnk" data-a="flop:${esc(r.id)}">Why did it flop?</button>${flop[r.id]?`<div class="out">${esc(flop[r.id])}</div>`:''}`:`<button class="lnk" data-a="like:${esc(r.id)}">Make another like this</button>`} <button class="lnk mute" data-a="edit:results:${esc(r.id)}" style="margin-left:10px;color:var(--mute)">Edit</button></div></div>`;
+ return head(`Strategist`,`${c.name} · last ${per} days: ${fN(st.c.views)} views and ${fN(st.c.fol)} new followers. Here's what's working, what brought people in, and what not to make again.`,`<button class="btn ghost" data-a="new:results">Log a post</button><button class="btn ghost" data-a="paste">Paste from Insights</button><button class="btn" data-a="trend">Find what's trending</button>`)
+ +`<div class="tools">${[7,30,90].map(d=>`<button class="chip ${per===d?'on':''}" data-a="per:${d}">${d} days</button>`).join('')}</div>
+ <div class="kpis"><div class="kpi"><span>Views</span><b>${fN(st.c.views)}</b><span>${delta(st.c.views,st.p.views)}</span></div><div class="kpi"><span>New followers</span><b>+${fN(st.c.fol)}</b><span>${delta(st.c.fol,st.p.fol)}</span></div><div class="kpi"><span>Engagement</span><b>${st.c.eng.toFixed(1)}%</b><span>${st.p.views?delta(st.c.eng,st.p.eng,'pt'):'<span class="mute">likes, comments, saves, shares per view</span>'}</span></div><div class="kpi"><span>Posts</span><b>${st.c.n}</b><span class="mute">${st.p.n} the ${per} days before</span></div></div>
+ ${busy('paste')}${st.cur.length?`<div class="res3"><section class="card"><h2><span><i style="background:var(--grn)"></i>Double down</span><small class="mute">most views</small></h2>${dd.map(r=>it(r,'d')).join('')}</section><section class="card"><h2><span><i style="background:var(--mof)"></i>Brought the most followers</span><small class="mute">per 1,000 views</small></h2>${mf.map(r=>it(r,'f')).join('')||empty('Log new followers per post to see this.')}</section><section class="card"><h2><span><i style="background:var(--red)"></i>Don't make again</span><small class="mute">under half your usual</small></h2>${dm.map(r=>it(r,'x')).join('')||empty('Nothing flopped. Nice.')}</section></div>`
+ :`<section class="card">${empty(`No results logged for ${esc(c.name)} in the last ${per} days. Copy the numbers from Instagram or TikTok Insights and press "Paste from Insights", or log posts one by one.`)}</section>`}
+ <h2 class="sech">What's taking off in ${esc(c.name)}'s niche</h2>${busy('trend')}
+ ${trend.length?`<div class="ideasg">${trend.map((t,i)=>`<div class="card"><span class="tag ${esc(t.funnel)}">${esc(t.funnel||'')}</span> <span class="tag">${esc(t.format||'')}</span><h3 style="font-size:16px;margin:10px 0 6px;letter-spacing:-.01em">${esc(t.title)}</h3><p style="font-size:13px;margin:0 0 8px" class="mute">${esc(t.why)}</p><p style="font-size:13px;margin:0 0 10px"><b>Hook:</b> ${esc(t.hook)}</p>${/^https:\/\//.test(t.source_url||'')?`<a class="lnk" style="font-size:12px;color:var(--mute)" href="${esc(t.source_url)}" target="_blank" rel="noopener">${esc(t.source_title||'Source')}</a><br>`:''}<div class="acts" style="margin-top:10px"><button class="btn sm" data-a="tscript:${i}">Script it</button><button class="btn ghost sm" data-a="tplan:${i}">Add to calendar</button></div></div>`).join('')}</div>`:`<p class="mute" style="font-size:14px">Press "Find what's trending" and the strategist searches the web for what's working in ${esc(c.name)}'s niche right now and matches it to their pillars.</p>`}
+ <h2 class="sech">Strategist chat</h2><section class="card"><div class="chat" id="chatBox">${chat.map(m=>`<div class="msg ${m.role==='user'?'u':'a'}">${esc(m.show||m.content)}</div>`).join('')}</div>
+ <form id="chatF" class="acts" style="flex-wrap:nowrap"><input name="t" placeholder="Ask about ${esc(c.name)}'s content: what to post next week, why reach dropped…" aria-label="Ask the strategist"><button class="btn">Ask</button></form></section>
+ <details style="margin-top:20px"><summary class="lnk" style="cursor:pointer">All logged posts for ${esc(c.name)} (${st.res.length})</summary><div class="scroll" style="margin-top:10px">${st.res.length?`<table class="stack"><thead><tr><th>Post</th><th>Date</th><th>Format</th><th style="text-align:right">Views</th><th style="text-align:right">Followers</th><th style="text-align:right">Saves</th><th style="text-align:right">Shares</th></tr></thead><tbody>${st.res.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')).map(r=>`<tr data-a="edit:results:${esc(r.id)}"><td>${esc(r.title)}</td><td>${fd(r.date)}</td><td>${esc(r.format||'')}</td><td class="n">${fN(r.views)}</td><td class="n">${fN(r.followers)}</td><td class="n">${fN(r.saves)}</td><td class="n">${fN(r.shares)}</td></tr>`).join('')}</tbody></table>`:empty('None yet.')}</div></details>`};
+
+V.scripts=()=>{const c=C();const list=D.scripts.filter(s=>s.client===c.name).sort((a,b)=>(b.created||0)-(a.created||0));const s=list.find(x=>x.id===selScript);
+ return head(`Scriptwriter`,`Tell it what happened this week for ${c.name}. It turns the dump into scripts in their voice, with hooks to pick from.`,`<button class="btn ghost" data-a="new:scriptblank">Blank script</button>`)
+ +`<div class="split"><div>${busy('scripts')}<span class="lbl">${esc(c.name)}'s scripts · ${list.length}</span><div class="g3">${list.map(x=>`<button class="sc ${x.id===selScript?'on':''}" data-a="script:${esc(x.id)}"><span><span class="tag ${esc(x.funnel)}">${esc((x.funnel||'').replace('U',''))}</span> <span class="tag ${x.status==='Scripted'?'ok':''}">${esc(x.status)}</span></span><b>${esc(x.title)}</b><em>"${esc((x.hook||'').slice(0,80))}"</em><em>${ago(x.created)}</em></button>`).join('')||empty('No scripts yet. Dump the week below.')}</div>
+ <form class="ask" id="dumpF" style="max-width:none"><textarea name="t" rows="4" placeholder="What happened this week for ${esc(c.name)}? Launches, client wins, customer questions, a funny moment in the office…" aria-label="Weekly dump"></textarea><div class="askb"><span class="mute" style="font-size:12px">Writes 3 scripts with 5 hooks each</span><button class="send" aria-label="Write scripts">↑</button></div></form></div>
+ ${s?`<section class="card side"><div class="acts" style="justify-content:space-between"><span class="lbl" style="margin:0">Script · ${fd(ymd(new Date(s.created||Date.now())))}</span><button class="lnk" data-a="closescript">Close</button></div><h2>${esc(s.title)}</h2>
+ <div class="acts"><span class="tag ${esc(s.funnel)}">${esc(s.funnel)}</span><select id="sSt" style="width:auto;min-height:32px;padding:2px 8px;font-size:13px" aria-label="Status">${opt(['Draft','Scripted','Filmed'],s.status)}</select></div>
+ <div class="acts" style="margin-top:10px"><button class="btn sm" data-a="fb">Keep working on it</button><button class="btn ghost sm" data-a="copyscript">Copy</button><button class="btn ghost sm" data-a="hooks">5 new hooks</button><button class="btn ghost sm" data-a="s2car">Make a carousel</button></div>
+ ${fbOpen?`<form id="fbF" class="acts" style="margin-top:10px;flex-wrap:nowrap"><input name="t" placeholder="What should change? e.g. shorter, more Sheng, stronger CTA" aria-label="Feedback"><button class="btn sm">Rewrite</button></form>`:''}${busy('sedit')}
+ <span class="lbl" style="margin-top:14px">Pick a hook</span><div class="hooks">${(s.hooks||[]).map((h,i)=>`<button class="hk ${h===s.hook?'on':''}" data-a="hook:${i}">${esc(h)}</button>`).join('')}</div>
+ ${s.structure?`<p style="font-size:13px" class="mute"><b>Structure:</b> ${esc(s.structure)}</p>`:''}
+ <div class="fl"><span class="lbl">Script</span><textarea id="sBody" rows="12">${esc(s.body)}</textarea></div><div class="fl"><span class="lbl">Call to action</span><textarea id="sCta" rows="2">${esc(s.cta)}</textarea></div><div class="fl"><span class="lbl">Caption</span><textarea id="sCap" rows="4">${esc(s.caption)}</textarea></div>
+ <div class="acts" style="margin-top:12px"><button class="btn" data-a="savescript">Save changes</button><input type="date" id="sDate" value="${addD(TODAY,1)}" style="width:150px" aria-label="Post date"><button class="btn ghost" data-a="schedscript">Add to calendar</button><button class="lnk" style="color:var(--red);margin-left:auto" data-a="delscript">Delete</button></div></section>`:''}</div>`};
+
+const THEMES={dark:{bg:'#0c0c0e',ink:'#ffffff',acc:'#ffd84d'},light:{bg:'#f6f3ec',ink:'#111114',acc:null},brand:{bg:null,ink:null,acc:null}};
+function theme(car,c){const t=car.theme||'dark';const b=col(c);const lum=h=>{const n=parseInt(h.slice(1),16);return(.299*(n>>16)+.587*(n>>8&255)+.114*(n&255))/255};
+ if(t==='dark')return THEMES.dark;if(t==='light')return{bg:'#f6f3ec',ink:'#111114',acc:b};const dk=lum(b)<.6;return{bg:b,ink:dk?'#ffffff':'#111114',acc:dk?'#ffd84d':'#111114'}}
+V.carousels=()=>{const c=C();const list=D.carousels.filter(x=>x.client===c.name).sort((a,b)=>(b.created||0)-(a.created||0));const car=list.find(x=>x.id===selCar);const sc=D.scripts.filter(s=>s.client===c.name);
+ let det='';if(car){const th=theme(car,c),n=(car.slides||[]).length,sl=(car.slides||[])[selSlide]||{};
+  det=`<section class="card" style="margin-top:16px"><div class="acts" style="justify-content:space-between"><h2 style="margin:0">${esc(car.title)}</h2><div class="acts">${['dark','light','brand'].map(t=>`<button class="chip ${(car.theme||'dark')===t?'on':''}" data-a="cth:${t}">${t[0].toUpperCase()+t.slice(1)}</button>`).join('')}</div></div>
+  <div class="slides">${(car.slides||[]).map((s,i)=>`<button class="sl ${i===0?'first':''} ${i===selSlide?'on':''}" data-a="slide:${i}" style="background:${th.bg};color:${th.ink}"><div><div>${s.kicker?`<span class="k" style="color:${th.acc}">${esc(s.kicker)}</span>`:''}<span class="h">${esc(s.headline)}</span>${s.body?`<span class="b">${esc(s.body)}</span>`:''}<span class="f"><span>${esc(c.site||c.name)}</span><span>${i===0?'swipe →':`${i+1}/${n}`}</span></span></div></div></button>`).join('')}</div>
+  <div class="fg" style="margin-top:6px"><label><span>Slide ${selSlide+1} kicker</span><input id="slK" value="${esc(sl.kicker)}"></label><label><span>Headline</span><input id="slH" value="${esc(sl.headline)}"></label><label class="full"><span>Body</span><textarea id="slB" rows="2">${esc(sl.body)}</textarea></label><label class="full"><span>Caption</span><textarea id="cCap" rows="4">${esc(car.caption)}</textarea></label></div>
+  <div class="acts" style="margin-top:12px"><button class="btn" data-a="saveslide">Save</button><button class="btn ghost" data-a="addslide">Add slide</button><button class="btn ghost" data-a="rmslide">Remove slide</button><button class="btn ghost" data-a="dlcar">Download PNGs</button><button class="btn ghost" data-a="copycap">Copy caption</button><button class="lnk" style="color:var(--red);margin-left:auto" data-a="delcar">Delete</button></div>${busy('dl')}</section>`}
+ return head(`Carousel builder`,`Takes an idea or a script and turns it into a ${c.name} carousel, ready to download as PNGs.`)
+ +`<div class="split" style="grid-template-columns:minmax(0,1fr) minmax(0,380px)"><div>${busy('car')}<div class="g3">${list.map(x=>`<button class="sc ${x.id===selCar?'on':''}" data-a="car:${esc(x.id)}"><b>${esc(x.title)}</b><em>${(x.slides||[]).length} slides · ${ago(x.created)}</em></button>`).join('')||empty('No carousels yet.')}</div></div>
+ <form class="card" id="carF"><h2>New carousel</h2><textarea name="t" rows="4" placeholder="The idea, a list of tips, or paste a caption…" aria-label="Carousel idea"></textarea><span class="lbl" style="margin-top:10px">or start from a script</span><select name="s" aria-label="From script">${'<option value="">—</option>'+sc.map(s=>`<option value="${esc(s.id)}">${esc(s.title)}</option>`).join('')}</select><button class="btn" style="margin-top:12px">Build it</button></form></div>${det}`};
+
+V.editor=()=>{const c=C();const list=D.reviews.filter(r=>r.client===c.name).sort((a,b)=>(b.updated||0)-(a.updated||0));const r=list.find(x=>x.id===selRev);
+ const stTag=s=>`<span class="tag ${s==='Approved'?'ok':s==='Needs changes'?'bad':'warn'}">${esc(s||'Editing')}</span>`;
+ let det='';if(r){const vs=r.versions||[];const vi=selVer<0||selVer>=vs.length?vs.length-1:selVer;const v=vs[vi];const ns=(r.notes||[]).filter(n=>n.v===vi);
+  det=`<div class="split" style="margin-top:16px"><section class="card"><div class="acts" style="justify-content:space-between;margin-bottom:10px"><div class="acts"><select id="verS" style="width:auto;min-height:34px;font-size:13px" aria-label="Version">${vs.map((x,i)=>`<option value="${i}" ${i===vi?'selected':''}>v${i+1}${i===vs.length-1?' · newest':''}</option>`).join('')}</select><b>${esc(r.title)}</b></div><button class="lnk" data-a="closerev">Close</button></div>
+  ${v?`<video class="vid" id="vid" src="/_blob/${esc(v.asset)}" controls playsinline preload="metadata"></video><form id="noteF" class="acts" style="margin-top:10px;flex-wrap:nowrap"><input name="t" id="noteT" placeholder="Pause anywhere, type what should change, press Enter" aria-label="Note"><button class="btn">Add</button></form>`:empty('No cut uploaded yet. Upload the first version.')}
+  <div class="acts" style="margin-top:10px"><button class="btn ghost sm" data-a="upver" ${assets?'':'disabled'}>Upload ${vs.length?'new version':'first cut'}</button>${!assets?'<span class="note" style="margin:0">Uploads need editor access to this page.</span>':''}</div>${busy('upv')}</section>
+  <section class="card side"><h2 style="font-size:18px">Your notes</h2><p class="mute" style="font-size:13px;margin:0">${ns.length?'':'No notes on this version yet. '}When you're done, send them all at once.</p><div class="notes">${ns.sort((a,b)=>a.t-b.t).map(n=>`<div class="nt ${n.done?'done':''}"><button data-a="seek:${n.t}">${ftm(n.t)}</button><span style="flex:1">${esc(n.text)}</span><input type="checkbox" class="chk" ${n.done?'checked':''} data-a="ndone:${esc(n.id)}" aria-label="Resolved"></div>`).join('')}</div>
+  <button class="btn" style="width:100%;justify-content:center" data-a="sendback" ${ns.filter(n=>!n.done).length?'':'disabled'}>Send back to editor</button>
+  <div class="card" style="margin-top:12px;display:flex;gap:12px;align-items:center;padding:12px"><button class="btn sm" data-a="approve">Approve</button><span class="mute" style="font-size:12px">${stTag(r.status)} Nothing posts on its own.</span></div>
+  <p class="note">Editor: ${esc(r.owner||'—')}${r.due?' · due '+fd(r.due):''} · <button class="lnk" data-a="edit:reviews:${esc(r.id)}">Edit details</button></p></section></div>`}
+ return head(`Editor`,`Upload each cut, pause anywhere and leave notes on the frame, send them back as one batch, approve when it's right.`,`<button class="btn" data-a="new:reviews">New edit</button>`)
+ +`<div class="g3">${list.map(x=>`<button class="sc ${x.id===selRev?'on':''}" data-a="rev:${esc(x.id)}"><span>${stTag(x.status)}</span><b>${esc(x.title)}</b><em>${(x.versions||[]).length} version${(x.versions||[]).length===1?'':'s'} · ${(x.notes||[]).filter(n=>!n.done).length} open notes</em><em>${esc(x.owner||'')}${x.due?' · due '+fd(x.due):''}</em></button>`).join('')||empty(`No edits for ${esc(c.name)} yet.`)}</div>${det}`};
+
+V.broll=()=>{const c=C();const all=D.broll.filter(b=>b.client===c.name);const sorted=all.filter(b=>b.folder);
+ const fold={};sorted.forEach(b=>(fold[b.folder]=fold[b.folder]||[]).push(b));const un=all.filter(b=>!b.folder);
+ const tags={};all.forEach(b=>(b.tags||[]).forEach(t=>tags[t]=(tags[t]||0)+1));const tt=Object.entries(tags).sort((a,b)=>b[1]-a[1]).slice(0,10);
+ const th=b=>`<button data-a="clip:${esc(b.id)}" aria-label="${esc(b.name||'clip')}">${b.kind==='video'?`<video src="/_blob/${esc(b.asset)}#t=0.5" muted preload="metadata"></video>`:`<img src="/_blob/${esc(b.asset)}" alt="" loading="lazy">`}</button>`;
+ const box=(n,l)=>`<section class="card fd"><h3><span>${esc(n)}</span><small>${l.length}</small></h3><div class="thumbs">${l.slice(0,18).map(th).join('')}</div></section>`;
+ return head(`Sorting ${esc(c.name)}'s <span>b-roll</span>`,`${all.length} clips, ${sorted.length} sorted. Upload photos and videos; Claude looks at each one and files it.`,`<button class="btn ghost" data-a="upload" ${assets?'':'disabled'}>Upload clips</button><button class="btn" data-a="sortb" ${un.length?'':'disabled'}>Sort my b-roll</button>`)
+ +(!assets?'<p class="note">Uploads work in the full workspace, not in this demo.</p>':'')+busy('up')+busy('sort')
+ +`<div class="calw" style="grid-template-columns:minmax(0,1fr) 280px"><div class="folders">${un.length?box('Not sorted yet',un):''}${Object.entries(fold).sort((a,b)=>b[1].length-a[1].length).map(([n,l])=>box(n,l)).join('')}${!all.length?`<section class="card">${empty('No clips yet. Upload the shoot.')}</section>`:''}</div>
+ <section class="card side"><span class="lbl">B-roll</span><h2 style="font-size:28px;margin:0">${all.length} clips</h2><div class="prog"><i style="width:${all.length?sorted.length/all.length*100:0}%"></i></div><span class="mute" style="font-size:12px">${sorted.length} of ${all.length} sorted</span><span class="lbl" style="margin-top:16px">Most used tags</span>${tt.map(([t,n])=>`<div class="tg"><span>${esc(t)}</span><span class="mute">${n}</span></div>`).join('')||'<p class="mute" style="font-size:13px">Tags appear after sorting.</p>'}
+ <div class="nbm" style="margin-top:12px"><b>Next best move</b><br>${un.length?`${un.length} clips are waiting in the pile. Press Sort my b-roll.`:'Everything is sorted. New uploads wait in the pile until you sort again.'}</div></section></div>`};
+
+V.calendar=()=>{const c=C();const base=new Date();base.setDate(1);base.setMonth(base.getMonth()+mo);const ym=ymd(base).slice(0,7);
+ const first=new Date(base);first.setDate(1-((base.getDay()+6)%7));const days=[];for(let i=0;i<42;i++){const d=new Date(first);d.setDate(d.getDate()+i);days.push(ymd(d))}
+ while(days.length>35&&days.slice(-7).every(d=>!d.startsWith(ym)))days.splice(-7);
+ const ps=D.posts.filter(p=>calAll||p.client===c.name);const inM=ps.filter(p=>(p.date||'').startsWith(ym));
+ const cnt=s=>inM.filter(p=>pst(p.status)===s).length;
+ const up=ps.filter(p=>p.date>=TODAY&&pst(p.status)!=='Posted').sort((a,b)=>a.date.localeCompare(b.date));
+ const nb=up.find(p=>['Idea','Scripted'].includes(pst(p.status)));
+ return head(`Calendar <span>${base.toLocaleDateString('en-GB',{month:'long'}).toLowerCase()}</span>`,`When each post goes out. Drag a post to another day to move it. Click a day to add one.`,`<button class="btn" data-a="plan">✦ Plan my month</button>`)
+ +`<div class="tools"><button class="chip" data-a="mo:-1" aria-label="Previous month">‹</button><b style="min-width:130px;text-align:center">${base.toLocaleDateString('en-GB',{month:'long',year:'numeric'})}</b><button class="chip" data-a="mo:1" aria-label="Next month">›</button><button class="chip" data-a="mo:0">Today</button><span style="width:10px"></span><button class="chip ${!calAll?'on':''}" data-a="cal:0">${esc(c.name)}</button><button class="chip ${calAll?'on':''}" data-a="cal:1">All clients</button><span style="width:10px"></span><span class="tag TOFU">TOF reach</span><span class="tag MOFU">MOF series</span><span class="tag BOFU">BOF converts</span><span class="mute" style="font-size:12px">idea → scripted → ready → scheduled → posted</span></div>${busy('plan')}
+ <div class="calw"><div class="scroll"><div class="mg">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<span class="dw">${d}</span>`).join('')}${days.map(d=>`<div class="dc ${d.startsWith(ym)?'':'out'} ${d===TODAY?'now':''}" data-day="${d}" data-a="newpost:${d}"><span>${+d.slice(8)}</span>${ps.filter(p=>p.date===d).map(p=>`<div class="pc ${esc(p.funnel)} ${esc(pst(p.status))}" draggable="true" data-id="${esc(p.id)}" data-a="edit:posts:${esc(p.id)}"><small>${esc(p.format||'')} · ${esc(pst(p.status))}${calAll?' · '+esc(p.client||''):''}</small>${esc((p.title||p.caption||'').slice(0,60))}</div>`).join('')}</div>`).join('')}</div></div>
+ <section class="card side"><span class="lbl">This month</span><h2 style="font-size:24px;margin:0">${(k=>k+(k===1?' post':' posts'))(inM.filter(p=>p.date>=TODAY&&pst(p.status)!=='Posted').length)} coming up</h2><div class="mini"><div><b>${cnt('Idea')}</b><span>ideas to script</span></div><div><b>${cnt('Scripted')}</b><span>scripted, to film</span></div><div><b>${cnt('Ready')+cnt('Scheduled')}</b><span>ready or scheduled</span></div><div><b>${cnt('Posted')}</b><span>posted</span></div></div>
+ <div class="nbm"><b>Next best move</b><br>${nb?`${pst(nb.status)==='Idea'?'Script':'Film'} <b>${esc(nb.title||nb.caption)}</b> (${fd(nb.date)}).${pst(nb.status)==='Idea'?` <button class="lnk" data-a="pscript:${esc(nb.id)}">Script it now</button>`:''}`:'Nothing waiting. Plan the month.'}</div>
+ <span class="lbl">Next 7 posts</span>${up.slice(0,7).map(p=>`<div class="row" data-a="edit:posts:${esc(p.id)}" style="cursor:pointer"><span class="tag ${esc(p.funnel)}">${esc((p.funnel||'').replace('U',''))}</span><div class="t"><b style="font-size:13px">${esc(p.title||p.caption)}</b>${calAll?`<em>${esc(p.client)}</em>`:''}</div><span class="due mute" style="font-weight:500">${fd(p.date)}</span></div>`).join('')||empty('None.')}</section></div>`};
+
+V.clients=()=>head(`Clients`,'',`<button class="btn" data-a="new:clients">Add client</button>`)+`<div class="tools"><input id="q" placeholder="Search clients" value="${esc(q)}" aria-label="Search">${['All','Active','Lead','Paused','Past'].map(s=>`<button class="chip ${flt===s?'on':''}" data-a="flt:${s}">${s}</button>`).join('')}</div><div id="list"></div>`;
+L.clients=()=>{const rows=D.clients.filter(c=>(flt==='All'||c.status===flt)&&match(c)).sort(byName);
+ return rows.length?`<table class="stack"><thead><tr><th>Client</th><th>Status</th><th>Brain</th><th>Open projects</th><th>Contact</th><th style="text-align:right">Retainer</th></tr></thead><tbody>${rows.map(c=>`<tr data-a="edit:clients:${esc(c.id)}"><td><span style="display:flex;gap:10px;align-items:center">${av(c,30)}<span><b>${esc(c.name)}</b><br><span class="mute" style="font-size:12px">${esc(c.sector||'')}${c.site?' · '+esc(c.site):''}</span></span></span></td><td><span class="tag ${c.status==='Active'?'ok':c.status==='Lead'?'warn':''}">${esc(c.status)}</span></td><td>${pct(c)}%</td><td>${D.projects.filter(p=>p.client===c.name&&p.stage!=='Delivered').length}</td><td>${esc(c.contact||'')}${c.phone?'<br>'+esc(c.phone):''}</td><td class="n">${c.fee?ksh(c.fee):''}</td></tr>`).join('')}</tbody></table>`:empty('No clients match.')};
+
+V.projects=()=>head(`Projects`,'',`<button class="btn" data-a="new:projects">New project</button>`)+`<div class="tools"><input id="q" placeholder="Search projects" value="${esc(q)}" aria-label="Search"><select id="pc" aria-label="Filter by client">${opt(clientNames(),pClient,'All clients')}</select></div><div id="list"></div>`;
+L.projects=()=>{const ps=D.projects.filter(p=>match(p)&&(!pClient||p.client===pClient));
+ return `<div class="scroll"><div class="board">${STAGES.map((s,si)=>{const it=ps.filter(p=>(p.stage||'Brief')===s).sort((a,b)=>(a.due||'9').localeCompare(b.due||'9'));
+ return`<div class="lane"><h3>${s}<span class="mute">${it.length}</span></h3>${it.map(p=>`<div class="pcard"><b data-a="edit:projects:${esc(p.id)}">${esc(p.title)}</b><em>${esc(p.client||'Internal')}${p.value?' · '+ksh(p.value):''}</em><div class="ft"><span class="due ${late(p.due)&&s!=='Delivered'?'late':''}">${p.due?dueTxt(p.due):'No date'} · ${esc(p.owner||'')}</span><span class="mv">${si>0?`<button data-a="mv:${esc(p.id)}:-1" aria-label="Move back">←</button>`:''}${si<3?`<button data-a="mv:${esc(p.id)}:1" aria-label="Move forward">→</button>`:''}</span></div></div>`).join('')||'<p class="empty" style="padding:6px">Empty</p>'}</div>`}).join('')}</div></div>`};
+
+V.tasks=()=>head(`Tasks`,'',`<button class="btn" data-a="new:tasks">New task</button>`)+`<div class="tools"><input id="q" placeholder="Search tasks" value="${esc(q)}" aria-label="Search"></div><div id="list"></div>`;
+L.tasks=()=>{const ts=D.tasks.filter(match);const open=ts.filter(t=>!t.done);
+ const g=[['Overdue',open.filter(t=>late(t.due))],['Today',open.filter(t=>t.due===TODAY)],['Upcoming',open.filter(t=>t.due>TODAY)],['No date',open.filter(t=>!t.due)],['Done',ts.filter(t=>t.done).sort((a,b)=>(b.updated||0)-(a.updated||0)).slice(0,12)]];
+ return`<div style="display:grid;gap:14px">${g.filter(x=>x[1].length).map(([n,a])=>`<section class="card"><h2>${n} <span class="tag ${n==='Overdue'?'bad':''}">${a.length}</span></h2>${a.sort((x,y)=>(x.due||'').localeCompare(y.due||'')).map(t=>`<div class="row"><input type="checkbox" class="chk" ${t.done?'checked':''} data-a="done:${esc(t.id)}" aria-label="Done"><div class="t" data-a="edit:tasks:${esc(t.id)}" style="cursor:pointer"><b style="${t.done?'text-decoration:line-through;opacity:.6':''}">${esc(t.title)}</b><em>${esc(t.client||'Internal')} · ${esc(t.owner||'')}</em></div>${t.prio==='High'?'<span class="tag bad">High</span>':''}<span class="due ${!t.done&&late(t.due)?'late':''}">${dueTxt(t.due)}</span></div>`).join('')}</section>`).join('')||empty('No tasks yet.')}</div>`};
+
+V.invoices=()=>{const sum=s=>D.invoices.filter(i=>i.status===s).reduce((a,i)=>a+invTotal(i).t,0);
+ return head(`Invoices`,'',`<button class="btn" data-a="new:invoices">New invoice</button>`)+`<div class="kpis"><div class="kpi"><span>Drafts</span><b>${ksh(sum('Draft'))}</b></div><div class="kpi"><span>Sent, unpaid</span><b>${ksh(sum('Sent'))}</b></div><div class="kpi"><span>Paid</span><b>${ksh(sum('Paid'))}</b></div></div><div class="tools"><input id="q" placeholder="Search invoices" value="${esc(q)}" aria-label="Search"></div><div id="list"></div>`};
+L.invoices=()=>{const rows=D.invoices.filter(match).sort((a,b)=>(b.no||'').localeCompare(a.no||''));
+ return rows.length?`<table class="stack"><thead><tr><th>Invoice</th><th>Client</th><th>Issued</th><th>Due</th><th>Status</th><th style="text-align:right">Total</th></tr></thead><tbody>${rows.map(i=>{const st=i.status==='Sent'&&late(i.due)?'Overdue':i.status;return`<tr data-a="view:${esc(i.id)}"><td><b>${esc(i.no)}</b></td><td>${esc(i.client)}</td><td>${fd(i.date)}</td><td>${fd(i.due)}</td><td><span class="tag ${st==='Paid'?'ok':st==='Overdue'?'bad':st==='Sent'?'warn':''}">${esc(st)}</span></td><td class="n">${ksh(invTotal(i).t)}</td></tr>`}).join('')}</tbody></table>`:empty('No invoices yet.')};
+
+V.rates=()=>{const gs=['Social media','Web & apps','Brand & design','Growth'];
+ return head(`Rate card`,'',`<button class="btn" data-a="new:rates">Add service</button>`)+(gs.map(g=>{const r=D.rates.filter(x=>(x.group||'Growth')===g).sort((a,b)=>(+a.price||1e9)-(+b.price||1e9));return r.length?`<h2 class="gh">${g}</h2><div class="rates">${r.map(x=>`<button class="rate ${+x.price>=75000?'feat':''}" data-a="edit:rates:${esc(x.id)}"><em>${esc(x.unit||'')}</em><h3>${esc(x.name)}</h3><b>${x.price?ksh(x.price):'On quote'}</b>${x.desc?`<p>${esc(x.desc)}</p>`:''}</button>`).join('')}</div>`:''}).join('')||empty('No services yet.'))};
+
+
+/* ---------- months & pdf ---------- */
+const ymOf=s=>String(s||'').slice(0,7);
+const mName=ym=>pd(ym+'-01').toLocaleDateString('en-GB',{month:'long',year:'numeric'});
+const prevYm=ym=>{const d=pd(ym+'-01');d.setMonth(d.getMonth()-1);return ymd(d).slice(0,7)};
+const nextYm=ym=>{const d=pd(ym+'-01');d.setMonth(d.getMonth()+1);return ymd(d).slice(0,7)};
+const DOCHEAD=(l,r)=>`<div class="dh" data-blk><div><b>Atei Devops</b><i>We did it before</i></div><div style="text-align:right" class="mu">${l}<br><b style="font-size:15px">${r}</b></div></div>`;
+const DOCFOOT=r=>`<div class="ft" data-blk><span>Atei Devops · ateidevops.co.ke · 0795203468 · danmikeatei952@gmail.com</span><span>${r}</span></div>`;
+function loadJs(src,ok){return ok()?Promise.resolve():new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('Could not load the PDF tool'));document.head.appendChild(s)})}
+async function pdfOf(id,filename,key){if(!downloads)return toast('Downloads aren\'t available in this view');
+ await run(key,'Making the PDF…',async()=>{
+  await loadJs('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',()=>window.html2canvas);
+  await loadJs('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',()=>window.jspdf);
+  await document.fonts.ready;const node=document.getElementById(id);if(!node)throw new Error('Nothing to export');
+  const W=node.offsetWidth,H=node.scrollHeight,top=node.getBoundingClientRect().top;
+  const blks=[...node.querySelectorAll('[data-blk]')].map(b=>{const q=b.getBoundingClientRect();return[q.top-top,q.bottom-top]});
+  const cv=await window.html2canvas(node,{scale:2,backgroundColor:'#ffffff',windowWidth:1400});const s=cv.width/W;
+  const pdf=new window.jspdf.jsPDF({unit:'pt',format:'a4'});const pw=pdf.internal.pageSize.getWidth(),ph=pdf.internal.pageSize.getHeight();
+  let st=0,first=true;
+  while(st<H-4){const mt=first?0:34;const cap=(ph-mt-(first?0:20))*W/pw;let en=Math.min(H,st+cap);
+   if(en<H){const cut=blks.filter(([t,bm])=>t>st+60&&t<en&&bm>en).map(x=>x[0]);if(cut.length)en=Math.max(...cut)-6}
+   const sc=document.createElement('canvas');sc.width=cv.width;sc.height=Math.max(1,Math.ceil((en-st)*s));const g=sc.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,sc.width,sc.height);g.drawImage(cv,0,-Math.round(st*s));
+   if(!first)pdf.addPage();pdf.addImage(sc.toDataURL('image/jpeg',.92),'JPEG',0,mt,pw,(en-st)*pw/W);first=false;st=en}
+  try{await downloads.save({filename,data:pdf.output('blob')})}catch(e){if(e.code!=='declined')throw new Error(e.message||e.code)}})}
+
+/* ---------- reports ---------- */
+function mstats(c,ym){const l=D.results.filter(r=>r.client===c.name&&ymOf(r.date)===ym);const sm=k=>l.reduce((a,r)=>a+(+r[k]||0),0);const v=sm('views');return{l,views:v,fol:sm('followers'),ss:sm('saves')+sm('shares'),eng:v?l.reduce((a,r)=>a+eng(r),0)/v*100:0,n:l.length}}
+const chg=(a,b,pt)=>!b?'<span class="mu">first month logged</span>':(d=>`<span class="${d>=0?'up':'dn'}">${d>=0?'▲':'▼'} ${Math.abs(d).toFixed(pt?1:0)}${pt?' pts':'%'}</span> vs last month`)(pt?a-b:(a-b)/b*100);
+V.reports=()=>{const c=D.clients.find(x=>x.name===rClient)||C();rClient=c.name;const ym=rMonth,m=mstats(c,ym),p=mstats(c,prevYm(ym));
+ const rep=D.reports.find(x=>x.id===slug(c.id+'-'+ym))||{};
+ const months=[...Array(12)].map((_,i)=>{const d=pd(TODAY.slice(0,7)+'-01');d.setMonth(d.getMonth()-i);return ymd(d).slice(0,7)});
+ const top=m.l.slice().sort((a,b)=>(+b.views||0)-(+a.views||0));
+ const fm={};m.l.forEach(r=>{const f=r.format||'Other';(fm[f]=fm[f]||[]).push(+r.views||0)});const fa=Object.entries(fm).map(([f,a])=>[f,a.reduce((x,y)=>x+y,0)/a.length]).sort((a,b)=>b[1]-a[1]);const fmax=Math.max(1,...fa.map(x=>x[1]));
+ const fun=[['Awareness','TOFU'],['Consideration','MOFU'],['Conversion','BOFU']].map(([l,f])=>[l,m.l.filter(r=>r.funnel===f).length]);
+ const nx=D.posts.filter(x=>x.client===c.name&&ymOf(x.date)===nextYm(ym)).sort((a,b)=>a.date.localeCompare(b.date));
+ const li=a=>(a||[]).filter(Boolean).map(x=>`<li>${esc(x)}</li>`).join('');
+ const row=r=>`<tr><td>${esc(r.title)}</td><td>${fd(r.date)}</td><td>${esc(r.format||'')}</td><td class="n">${fN(r.views)}</td><td class="n">${fN(r.followers)}</td><td class="n">${fN((+r.saves||0)+(+r.shares||0))}</td></tr>`;
+ const th='<thead><tr><th>Post</th><th>Date</th><th>Format</th><th style="text-align:right">Views</th><th style="text-align:right">Followers</th><th style="text-align:right">Saves + shares</th></tr></thead>';
+ return head('Client reports','A branded monthly report built from the strategist\'s numbers. Claude writes the words; you can change any of them before it goes out.',`<button class="btn ghost" data-a="rpdf" ${m.n?'':'disabled'}>Download PDF</button><button class="btn" data-a="rgen" ${m.n?'':'disabled'}>✦ ${rep.summary?'Rewrite':'Write'} the summary</button>`)
+ +`<div class="tools"><select id="repC" aria-label="Client">${opt(clientNames(),c.name)}</select><select id="repM" aria-label="Month">${months.map(x=>`<option value="${x}" ${x===ym?'selected':''}>${mName(x)}</option>`).join('')}</select></div>${busy('rep')}`
+ +(!m.n?`<section class="card">${empty(`No post results logged for ${esc(c.name)} in ${mName(ym)}. Log them in the strategist ("Paste from Insights" is fastest), then come back here.`)}</section>`:
+ `<div class="rsplit"><div class="docw"><div class="doc" id="doc">${DOCHEAD('Monthly social media report',mName(ym))}
+ <div data-blk><h1>${esc(c.name)}</h1><p class="mu" style="margin-bottom:22px">${m.n} posts · prepared ${fd(TODAY)}</p></div>
+ <div class="k4" data-blk><div><span>Views</span><b>${fN(m.views)}</b>${chg(m.views,p.views)}</div><div><span>New followers</span><b>+${fN(m.fol)}</b>${chg(m.fol,p.fol)}</div><div><span>Engagement</span><b>${m.eng.toFixed(1)}%</b>${chg(m.eng,p.n?p.eng:0,1)}</div><div><span>Saves + shares</span><b>${fN(m.ss)}</b>${chg(m.ss,p.ss)}</div></div>
+ <div data-blk><h2>In short</h2><p style="white-space:pre-wrap">${rep.summary?esc(rep.summary):'<span class="mu">Press "Write the summary" and Claude writes this from the numbers.</span>'}</p></div>
+ <div data-blk><h2>Best posts</h2><table>${th}<tbody>${top.slice(0,3).map(row).join('')}</tbody></table></div>
+ ${m.n>=5?`<div data-blk><h2>What didn't land</h2><table>${th}<tbody>${top.slice(-2).reverse().map(row).join('')}</tbody></table></div>`:''}
+ <div data-blk><h2>Average views by format</h2>${fa.map(([f,v])=>`<div class="br"><span>${esc(f)}</span><div><i style="width:${v/fmax*100}%"></i></div><span style="text-align:right">${fN(v)}</span></div>`).join('')}</div>
+ <div data-blk><h2>Funnel mix</h2>${fun.map(([l,n])=>`<div class="br"><span>${l}</span><div><i style="width:${n/m.n*100}%;background:#1d43c9"></i></div><span style="text-align:right">${n} post${n===1?'':'s'}</span></div>`).join('')}<p class="mu" style="font-size:12px;margin-top:6px">We aim for about half awareness, 40% consideration and 10% conversion posts.</p></div>
+ ${(rep.learned||[]).length?`<div data-blk><h2>What we learned</h2><ul>${li(rep.learned)}</ul></div>`:''}
+ ${(rep.next||[]).length||nx.length?`<div data-blk><h2>Next month</h2>${(rep.next||[]).length?`<ul>${li(rep.next)}</ul>`:''}${nx.length?`<p class="mu" style="margin:12px 0 6px">Already planned for ${mName(nextYm(ym))}:</p><ul>${nx.slice(0,12).map(x=>`<li>${fd(x.date)} · ${esc(x.format||'')} · ${esc(x.title||x.caption)}</li>`).join('')}</ul>`:''}</div>`:''}
+ ${DOCFOOT(esc(c.name)+' · '+mName(ym))}</div></div>
+ <section class="card side"><h2 style="font-size:18px">Edit the words</h2><div class="fl"><span class="lbl">In short</span><textarea id="rS" rows="6">${esc(rep.summary||'')}</textarea></div><div class="fl"><span class="lbl">What we learned, one per line</span><textarea id="rL" rows="5">${esc((rep.learned||[]).join('\n'))}</textarea></div><div class="fl"><span class="lbl">Next month, one per line</span><textarea id="rN" rows="5">${esc((rep.next||[]).join('\n'))}</textarea></div><button class="btn" style="margin-top:12px" data-a="rsave">Save changes</button><p class="note">Numbers come straight from the posts logged in the strategist.</p></section></div>`)};
+async function genReport(){const c=D.clients.find(x=>x.name===rClient)||C(),ym=rMonth,m=mstats(c,ym),p=mstats(c,prevYm(ym));
+ await run('rep','Writing the summary…',async()=>{
+  const posts=m.l.map(r=>`- ${r.date} ${r.format||''} ${r.funnel||''}: "${r.title}" ${r.views||0} views, +${r.followers||0} followers, ${r.saves||0} saves, ${r.shares||0} shares`).join('\n');
+  const nx=D.posts.filter(x=>x.client===c.name&&ymOf(x.date)===nextYm(ym)).map(x=>`- ${x.date} ${x.format}: ${x.title||x.caption}`).join('\n');
+  const r=await aij(`You are the account lead at Atei Devops, a Nairobi digital agency, writing the monthly social media report for a client's business owner. Plain, specific and confident; honest about what didn't work; no jargon or hype; use the real numbers below and invent none.\n\n${ctx(c)}\n\nMONTH: ${mName(ym)}\nTOTALS: ${m.views} views, ${m.fol} new followers, ${m.eng.toFixed(1)}% engagement, ${m.n} posts.\nLAST MONTH: ${p.n?`${p.views} views, ${p.fol} new followers, ${p.eng.toFixed(1)}% engagement, ${p.n} posts`:'no data'}\nPOSTS:\n${posts}\nPLANNED NEXT MONTH:\n${nx||'(none yet)'}\n\nReturn only JSON: {"summary":"3 to 4 sentences","learned":["3 short lessons"],"next":["3 or 4 concrete actions for next month"]}`,{modelTier:'complex'});
+  await save('reports',{id:slug(c.id+'-'+ym),client:c.name,month:ym,summary:r.summary||'',learned:r.learned||[],next:r.next||[]})})}
+
+/* ---------- proposals ---------- */
+const propTot=p=>{let m=0,o=0;(p.items||[]).forEach(i=>{const a=(+i.q||0)*(+i.r||0);if(i.unit==='per month')m+=a;else o+=a});const f=p.vat?1.16:1;return{m:m*f,o:o*f,mx:m,ox:o}};
+const propSum=p=>{const t=propTot(p);return[t.m?ksh(t.m)+' a month':'',t.o?ksh(t.o)+' one-off':''].filter(Boolean).join(' + ')||'No prices'};
+function nextPropNo(){const y=TODAY.slice(0,4);const n=D.proposals.filter(i=>(i.no||'').startsWith('PR-'+y)).map(i=>+i.no.split('-')[2]||0);return`PR-${y}-${String(Math.max(0,...n)+1).padStart(3,'0')}`}
+V.proposals=()=>{const list=D.proposals.slice().sort((a,b)=>(b.no||'').localeCompare(a.no||''));const p=list.find(x=>x.id===selProp);
+ const st=s=>`<span class="tag ${s==='Accepted'?'ok':s==='Declined'?'bad':s==='Sent'?'warn':''}">${esc(s||'Draft')}</span>`;
+ return head('Proposals','Tick services from the rate card and add the brief. Claude writes the proposal in Atei\'s voice. An accepted proposal becomes a project and a draft invoice in one click.',`<button class="btn" data-a="newprop">New proposal</button>`)+busy('prop')
+ +`<div class="g3">${list.map(x=>`<button class="sc ${x.id===selProp?'on':''}" data-a="prop:${esc(x.id)}"><span>${st(x.status)}</span><b>${esc((x.content&&x.content.title)||x.client)}</b><em>${esc(x.no)} · ${esc(x.client)}</em><em>${esc(propSum(x))}</em></button>`).join('')||empty('No proposals yet.')}</div>${p?propDetail(p,st):''}`};
+function propDetail(p,st){const c=p.content||{},t=propTot(p);const li=a=>(a||[]).filter(Boolean).map(x=>`<li>${esc(x)}</li>`).join('');
+ const bar=`<section class="card" style="margin-bottom:14px"><div class="acts" style="justify-content:space-between"><div class="acts">${st(p.status)}<b>${esc(p.no)}</b><span class="mute" style="font-size:13px">for ${esc(p.client)} · valid until ${fd(p.valid)}</span></div><button class="lnk" data-a="closeprop">Close</button></div>
+ <div class="acts" style="margin-top:12px"><button class="btn sm" data-a="ppdf">Download PDF</button><button class="btn ghost sm" data-a="pcopy">Copy text</button><button class="btn ghost sm" data-a="pedit">${propEdit?'Back to the proposal':'Edit wording'}</button><button class="btn ghost sm" data-a="pgen">✦ Rewrite</button>${p.status==='Draft'?'<button class="btn ghost sm" data-a="pstat:Sent">Mark sent</button>':''}${p.status!=='Accepted'?'<button class="btn sm" style="background:var(--grn)" data-a="paccept">Accepted → project + invoice</button>':''}${p.status!=='Declined'&&p.status!=='Accepted'?'<button class="btn ghost sm" data-a="pstat:Declined">Declined</button>':''}<button class="lnk" style="color:var(--red);margin-left:auto" data-a="pdel">Delete</button></div>
+ ${p.status==='Accepted'?`<p class="note">Accepted ${fd(p.acceptedOn)}. <a class="lnk" href="#projects" style="font-size:12px">Project</a> and a draft <a class="lnk" href="#invoices" style="font-size:12px">invoice</a> were created.</p>`:''}${busy('prop')}</section>`;
+ if(propEdit)return bar+`<section class="card"><div class="fg"><label class="full"><span>Title</span><input id="pT" value="${esc(c.title)}"></label><label class="full"><span>Intro</span><textarea id="pI" rows="3">${esc(c.intro)}</textarea></label><label class="full"><span>What we heard</span><textarea id="pU" rows="4">${esc(c.understanding)}</textarea></label><label class="full"><span>Our approach: a heading line, then its text; a blank line between sections</span><textarea id="pA" rows="8">${esc((c.approach||[]).map(a=>a.heading+'\n'+a.body).join('\n\n'))}</textarea></label><label class="full"><span>What you get, one per line</span><textarea id="pD" rows="5">${esc((c.deliverables||[]).join('\n'))}</textarea></label><label class="full"><span>Timeline, one per line as "Phase — when"</span><textarea id="pL" rows="4">${esc((c.timeline||[]).map(x=>x.phase+' — '+x.when).join('\n'))}</textarea></label><label class="full"><span>Why Atei Devops</span><textarea id="pW" rows="3">${esc(c.why)}</textarea></label><label class="full"><span>Next steps, one per line</span><textarea id="pN" rows="3">${esc((c.next||[]).join('\n'))}</textarea></label></div><button class="btn" style="margin-top:12px" data-a="psave">Save wording</button></section>`;
+ return bar+`<div class="docw"><div class="doc" id="doc">${DOCHEAD('Proposal '+esc(p.no),fd(p.date))}
+ <div data-blk><h1>${esc(c.title||'Proposal')}</h1><p class="mu" style="margin-bottom:18px">Prepared for <b style="color:#15171f">${esc(p.client)}</b>${p.contact?' · '+esc(p.contact):''} · valid until ${fd(p.valid)}</p>${c.intro?`<p>${esc(c.intro)}</p>`:''}</div>
+ ${c.understanding?`<div data-blk><h2>What we heard</h2><p>${esc(c.understanding)}</p></div>`:''}
+ ${(c.approach||[]).length?`<div data-blk><h2>Our approach</h2></div>${c.approach.map(a=>`<div data-blk><h3>${esc(a.heading)}</h3><p>${esc(a.body)}</p></div>`).join('')}`:''}
+ ${(c.deliverables||[]).length?`<div data-blk><h2>What you get</h2><ul>${li(c.deliverables)}</ul></div>`:''}
+ <div data-blk><h2>Investment</h2><table><thead><tr><th>Service</th><th style="text-align:right">Qty</th><th style="text-align:right">Price</th><th style="text-align:right">Amount</th></tr></thead><tbody>${(p.items||[]).map(i=>`<tr><td>${esc(i.d)}${i.unit==='per month'?' <span class="mu">(monthly)</span>':''}</td><td class="n">${esc(i.q)}</td><td class="n">${ksh(i.r)}</td><td class="n">${ksh((+i.q||0)*(+i.r||0))}</td></tr>`).join('')}</tbody></table>
+ <div class="tot2">${t.mx?`<div><span>Monthly</span><span>${ksh(t.mx)}</span></div>`:''}${t.ox?`<div><span>One-off</span><span>${ksh(t.ox)}</span></div>`:''}${p.vat?`<div><span>VAT 16%</span><span>${ksh((t.mx+t.ox)*.16)}</span></div>`:''}<div class="g"><span>Total${t.m&&t.o?' first month':''}</span><span>${ksh(t.m+t.o)}</span></div>${t.m&&t.o?`<div class="mu" style="font-size:12px"><span>Then each month</span><span>${ksh(t.m)}</span></div>`:''}</div></div>
+ ${(c.timeline||[]).length?`<div data-blk><h2>Timeline</h2><table><tbody>${c.timeline.map(x=>`<tr><td style="width:40%"><b>${esc(x.when)}</b></td><td>${esc(x.phase)}</td></tr>`).join('')}</tbody></table></div>`:''}
+ ${c.why?`<div data-blk><h2>Why Atei Devops</h2><p>${esc(c.why)}</p></div>`:''}
+ ${(c.next||[]).length?`<div data-blk><h2>Next steps</h2><ul>${li(c.next)}</ul></div>`:''}
+ <div data-blk><h2>Acceptance</h2><div class="sig"><div>For ${esc(p.client)}: name, signature, date</div><div>For Atei Devops: Danmike</div></div></div>
+ ${DOCFOOT(esc(p.no))}</div></div>`}
+function newProp(){const rs=D.rates.slice().sort((a,b)=>(a.group||'').localeCompare(b.group||'')||(+a.price||0)-(+b.price||0));
+ dlg.innerHTML=`<form id="npf"><h2>New proposal</h2><div class="fg"><label><span>Client or prospect</span><input name="client" list="cln" required placeholder="Type a name"><datalist id="cln">${clientNames().map(n=>`<option value="${esc(n)}"></option>`).join('')}</datalist></label><label><span>Contact person (optional)</span><input name="contact"></label>
+ <div class="full"><span class="lbl">Services</span>${rs.map(x=>`<div class="svc"><input type="checkbox" class="chk" name="s" value="${esc(x.id)}" aria-label="${esc(x.name)}"><span>${esc(x.name)}<em>${esc(x.unit||'')}</em></span><input type="number" min="1" value="1" data-q="${esc(x.id)}" aria-label="Quantity"><input type="number" placeholder="Price" value="${esc(x.price)}" data-r="${esc(x.id)}" aria-label="Price"></div>`).join('')}
+ <div class="svc"><span></span><input name="xd" placeholder="Anything else (optional)"><select name="xu" style="min-height:36px;padding:4px;font-size:13px"><option>per project</option><option>per month</option></select><input type="number" name="xr" placeholder="Price"></div></div>
+ <label class="full"><span>The brief: what they want, goals, deadlines, anything they said</span><textarea name="brief" rows="5" required></textarea></label>
+ <label><span>Valid for</span><select name="days"><option value="14">14 days</option><option value="30" selected>30 days</option></select></label><label style="display:flex;gap:8px;align-items:center;margin-top:22px"><input type="checkbox" name="vat" style="width:20px;min-height:20px"> Add VAT 16%</label></div>
+ <div class="dft"><button type="button" class="btn ghost" id="cx">Cancel</button><button class="btn">✦ Write the proposal</button></div></form>`;dlg.showModal();
+ $('#cx').onclick=()=>dlg.close();
+ $('#npf').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);const items=[];
+  for(const id of f.getAll('s')){const x=D.rates.find(y=>y.id===id);const q=+$(`[data-q="${CSS.escape(id)}"]`).value||1,rr=+$(`[data-r="${CSS.escape(id)}"]`).value;if(!rr)return toast(`Add a price for ${x.name}`);items.push({d:x.name,q,r:rr,unit:x.unit||'per project'})}
+  if(String(f.get('xd')||'').trim()){if(!+f.get('xr'))return toast('Add a price for the extra line');items.push({d:f.get('xd'),q:1,r:+f.get('xr'),unit:f.get('xu')})}
+  if(!items.length)return toast('Pick at least one service');
+  dlg.close();genProposal({no:nextPropNo(),client:String(f.get('client')).trim(),contact:f.get('contact'),date:TODAY,valid:addD(TODAY,+f.get('days')),status:'Draft',items,vat:!!f.get('vat'),brief:f.get('brief')})}}
+async function genProposal(meta){location.hash='proposals';
+ await run('prop',`Writing the proposal for ${meta.client}…`,async()=>{
+  const atei=D.clients.find(x=>x.id==='atei')||{id:'atei',name:'Atei Devops',sector:'Agency',site:'ateidevops.co.ke'};const cl=D.clients.find(x=>x.name===meta.client);
+  const lines=meta.items.map(i=>`- ${i.d}: ${i.q} x KSh ${i.r} ${i.unit}`).join('\n');
+  const r=await aij(`You write proposals for Atei Devops, a digital agency in Nairobi (tagline "We did it before"). Write in Atei's voice: confident, warm, plain English, specific to this client, no fluff. Never invent case studies, clients, results or numbers: mention only past work that appears in the agency brain below.\n\nAGENCY:\n${ctx(atei)}\n\n${cl?'CLIENT WE ALREADY KNOW:\n'+ctx(cl):'NEW PROSPECT: '+meta.client}\n\nTHE BRIEF:\n${meta.brief}\n\nSERVICES QUOTED (prices are fixed and shown in a table; don't repeat them):\n${lines}\n\nReturn only JSON: {"title":"proposal title","intro":"2 to 3 sentences","understanding":"what we heard: their situation and goals, 3 to 4 sentences","approach":[{"heading":"","body":"2 to 3 sentences"}],"deliverables":["concrete deliverables that match the services"],"timeline":[{"phase":"","when":"e.g. Week 1"}],"why":"why Atei Devops, 2 to 3 sentences, only real facts from the agency brain","next":["2 or 3 next steps"]}`,{modelTier:'complex'});
+  const id=await save('proposals',{...meta,content:r});selProp=id;propEdit=false;toast('Proposal ready')})}
+function savePropText(){const p=D.proposals.find(x=>x.id===selProp);if(!p)return;const L=v=>v.split('\n').map(x=>x.trim()).filter(Boolean);
+ const ap=$('#pA').value.split(/\n\s*\n/).map(b=>b.trim()).filter(Boolean).map(b=>{const[h,...rest]=b.split('\n');return{heading:h.trim(),body:rest.join(' ').trim()}});
+ const tl=L($('#pL').value).map(x=>{const[a,...b]=x.split(/\s+[—-]\s+/);return{phase:a.trim(),when:b.join(' - ').trim()}});
+ save('proposals',{...p,content:{...(p.content||{}),title:$('#pT').value,intro:$('#pI').value,understanding:$('#pU').value,approach:ap,deliverables:L($('#pD').value),timeline:tl,why:$('#pW').value,next:L($('#pN').value)}});propEdit=false;toast('Wording saved')}
+function propText(p){const c=p.content||{},t=propTot(p);return[`ATEI DEVOPS — PROPOSAL ${p.no}`,`${c.title||''}`,`For ${p.client} · valid until ${fd(p.valid)}`,'',c.intro,'','WHAT WE HEARD',c.understanding,'','OUR APPROACH',...(c.approach||[]).map(a=>`${a.heading}: ${a.body}`),'','WHAT YOU GET',...(c.deliverables||[]).map(x=>'- '+x),'','INVESTMENT',...(p.items||[]).map(i=>`- ${i.d}: ${i.q} x ${ksh(i.r)}${i.unit==='per month'?' a month':''}`),`Total: ${propSum(p)}${p.vat?' (incl. VAT)':''}`,'','TIMELINE',...(c.timeline||[]).map(x=>`- ${x.when}: ${x.phase}`),'','WHY ATEI DEVOPS',c.why,'','NEXT STEPS',...(c.next||[]).map(x=>'- '+x),'','Atei Devops · ateidevops.co.ke · 0795203468'].filter(x=>x!=null).join('\n')}
+async function acceptProp(p){let cl=D.clients.find(x=>x.name===p.client);const t=propTot(p);
+ if(!cl)await save('clients',{name:p.client,status:'Active',sector:'Other',contact:p.contact||'',fee:t.mx||''});else if(cl.status!=='Active'||(!cl.fee&&t.mx))await save('clients',{...cl,status:'Active',fee:cl.fee||t.mx||''});
+ const pid=await save('projects',{title:(p.content&&p.content.title)||('Proposal '+p.no),client:p.client,stage:'Brief',owner:'Danmike',value:t.mx+t.ox,notes:'From proposal '+p.no});
+ const iid=await save('invoices',{no:nextNo(),client:p.client,date:TODAY,due:addD(TODAY,14),status:'Draft',vat:!!p.vat,items:(p.items||[]).map(i=>({d:i.d+(i.unit==='per month'?' — first month':''),q:i.q,r:i.r})),notes:'As agreed in proposal '+p.no});
+ await save('proposals',{...p,status:'Accepted',acceptedOn:TODAY,project:pid,invoice:iid});toast('Accepted: project and draft invoice created')}
+
+/* ---------- profit ---------- */
+const PER={month:'This month',last:'Last month',q:'Last 3 months',year:'This year'};
+function prange(k){const ym=TODAY.slice(0,7);if(k==='last'){const p=prevYm(ym);return[p+'-01',p+'-31']}if(k==='q'){const d=pd(ym+'-01');d.setMonth(d.getMonth()-2);return[ymd(d),TODAY]}if(k==='year')return[TODAY.slice(0,4)+'-01-01',TODAY];return[ym+'-01',TODAY]}
+const rate0=()=>+((D.settings.find(x=>x.id==='main')||{}).rate)||1500;
+const costAmt=x=>x.kind==='Hours'?(+x.hours||0)*(+x.rate||rate0()):(+x.amount||0);
+function profitRows(k){const[a,b]=prange(k);const inR=s=>s&&s>=a&&s<=b;
+ return D.clients.map(c=>{const rev=D.invoices.filter(i=>i.client===c.name&&i.status!=='Draft'&&inR(i.date)).reduce((x,i)=>x+invTotal(i).s,0);
+  const cs=D.costs.filter(x=>x.client===c.name&&inR(x.date));const by=(...ks)=>cs.filter(x=>ks.includes(x.kind)).reduce((s,x)=>s+costAmt(x),0);
+  const hrs=cs.filter(x=>x.kind==='Hours').reduce((s,x)=>s+(+x.hours||0),0);const team=by('Hours'),cost=cs.reduce((s,x)=>s+costAmt(x),0);
+  return{c,rev,hrs,team,free:by('Freelancer'),ads:by('Ad spend'),other:by('Tools','Other'),cost,profit:rev-cost,margin:rev?(rev-cost)/rev*100:null,eff:hrs?(rev-(cost-team))/hrs:null}}).filter(r=>r.rev||r.cost).sort((x,y)=>y.profit-x.profit)}
+function profitTotals(k){const rs=profitRows(k);const rev=rs.reduce((a,r)=>a+r.rev,0),cost=rs.reduce((a,r)=>a+r.cost,0);return{rev,cost,profit:rev-cost,margin:rev?(rev-cost)/rev*100:0}}
+function quickCost(f){const d=new FormData(f);const cl=d.get('c'),k=d.get('k'),v=+d.get('v');if(!cl||!v)return toast('Pick a client and enter hours or an amount');save('costs',{client:cl,kind:k,date:d.get('d')||TODAY,note:d.get('n')||'',...(k==='Hours'?{hours:v}:{amount:v})});f.reset();toast('Logged')}
+const hms=ms=>{const s=Math.floor(ms/1000);return`${Math.floor(s/3600)}:${pad(Math.floor(s/60)%60)}:${pad(s%60)}`};
+setInterval(()=>{const e=$('#tmr');if(e&&timer)e.textContent=hms(Date.now()-timer.start)},1000);
+V.profit=()=>{const rs=profitRows(pPer),tt=profitTotals(pPer);const[a]=prange(pPer);const recent=D.costs.filter(x=>x.date>=a).sort((x,y)=>(y.date||'').localeCompare(x.date||'')||(y.created||0)-(x.created||0)).slice(0,15);
+ const kc=(l,v,cls='')=>`<div class="kpi"><span>${l}</span><b class="${cls}">${v}</b></div>`;
+ return head('Profit per client','Revenue is invoices sent or paid in the period, before VAT. Costs are your team\'s hours at your internal rate, plus freelancers, ad spend and tools.',`<button class="btn" data-a="new:costs">Log time or cost</button>`)
+ +`<div class="tools">${Object.entries(PER).map(([k,l])=>`<button class="chip ${pPer===k?'on':''}" data-a="pper:${k}">${l}</button>`).join('')}</div>
+ <div class="kpis">${kc('Revenue',ksh(tt.rev))}${kc('Costs',ksh(tt.cost))}${kc('Profit',ksh(tt.profit),tt.profit<0?'neg':'')}${kc('Margin',tt.rev?Math.round(tt.margin)+'%':'—',tt.margin<0?'neg':'')}</div>
+ <div class="cols2" style="grid-template-columns:minmax(0,1fr)"><section class="card" style="padding:0;overflow:hidden">${rs.length?`<div class="scroll"><table style="border:0;border-radius:0;min-width:900px"><thead><tr><th>Client</th><th style="text-align:right">Revenue</th><th style="text-align:right">Hours</th><th style="text-align:right">Team</th><th style="text-align:right">Freelancers</th><th style="text-align:right">Ad spend</th><th style="text-align:right">Other</th><th style="text-align:right">Profit</th><th>Margin</th><th style="text-align:right">Earned per hour</th></tr></thead><tbody>${rs.map(r=>`<tr style="cursor:default"><td><span style="display:flex;gap:8px;align-items:center">${av(r.c,24)}<b>${esc(r.c.name)}</b></span></td><td class="n">${ksh(r.rev)}</td><td class="n">${r.hrs?r.hrs.toFixed(1):'—'}</td><td class="n">${r.team?ksh(r.team):'—'}</td><td class="n">${r.free?ksh(r.free):'—'}</td><td class="n">${r.ads?ksh(r.ads):'—'}</td><td class="n">${r.other?ksh(r.other):'—'}</td><td class="n ${r.profit<0?'neg':''}">${ksh(r.profit)}</td><td style="white-space:nowrap">${r.margin==null?'<span class="tag bad">No revenue</span>':r.margin<0?'<span class="tag bad">Losing money</span>':`<span class="mbar"><i style="width:${Math.min(100,r.margin)}%"></i></span>${Math.round(r.margin)}%`}</td><td class="n">${r.eff==null?'—':ksh(r.eff)}</td></tr>`).join('')}</tbody></table></div>`:`<div style="padding:18px">${empty(`Nothing logged for ${PER[pPer].toLowerCase()} yet. Log hours and costs below, and send invoices, to see each client's profit.`)}</div>`}</section></div>
+ <div class="cols2" style="margin-top:16px"><section class="card"><h2>Quick log</h2><form id="costF" class="fg"><label><span>Client</span><select name="c">${opt(clientNames(),'','Choose…')}</select></label><label><span>Type</span><select name="k">${opt(['Hours','Freelancer','Ad spend','Tools','Other'],'Hours')}</select></label><label><span>Hours, or amount in KSh</span><input name="v" type="number" step="0.25" min="0"></label><label><span>Date</span><input name="d" type="date" value="${TODAY}"></label><label class="full"><span>Note</span><input name="n" placeholder="e.g. shoot day, Canva Pro, boosted post"></label><button class="btn" style="justify-self:start">Log it</button></form>
+ <h2 style="margin-top:22px">Logged ${PER[pPer].toLowerCase()}</h2>${recent.map(x=>`<div class="row" data-a="edit:costs:${esc(x.id)}" style="cursor:pointer"><span class="tag">${esc(x.kind)}</span><div class="t"><b>${esc(x.client)}</b><em>${fd(x.date)}${x.note?' · '+esc(x.note):''}</em></div><span class="due">${x.kind==='Hours'?(+x.hours||0)+' h · ':''}${ksh(costAmt(x))}</span></div>`).join('')||empty('Nothing yet.')}</section>
+ <div style="display:grid;gap:16px;align-content:start"><section class="card"><h2>Timer</h2>${timer?`<p class="mute" style="margin:0">Working on <b style="color:var(--ink)">${esc(timer.client)}</b></p><div class="tmr" id="tmr">${hms(Date.now()-timer.start)}</div><button class="btn" style="margin-top:10px" data-a="tstop">Stop and log</button>`:`<div class="acts" style="flex-wrap:nowrap"><select id="tC" aria-label="Client">${opt(clientNames(),'','Choose a client')}</select><button class="btn" data-a="tstart">Start</button></div><p class="note">Keeps running if you close the page, on this device.</p>`}</section>
+ <section class="card"><h2>Your internal hourly rate</h2><p class="mute" style="font-size:13px;margin:0 0 10px">What an hour of your team's time costs you, in KSh. Hours are costed at this rate unless an entry says otherwise.</p><div class="acts" style="flex-wrap:nowrap"><input id="rateI" type="number" value="${rate0()}" aria-label="Internal hourly rate"><button class="btn" data-a="srate">Save</button></div></section></div></div>`};
+
+/* ---------- render ---------- */
+const ICONS={home:'M3 11l9-8 9 8v10h-6v-6H9v6H3z',target:'M12 3a9 9 0 100 18 9 9 0 000-18zm0 4a5 5 0 100 10 5 5 0 000-10zm0 4a1 1 0 100 2 1 1 0 000-2z',pen:'M4 20l4-1 11-11-3-3L5 16zM14 6l3 3',cards:'M4 6h11v13H4zM8 3h12v13',film:'M3 5h18v14H3zM7 5v14M17 5v14M3 9h4M3 15h4M17 9h4M17 15h4',cal:'M4 5h16v15H4zM4 10h16M9 3v4M15 3v4',users:'M9 11a4 4 0 100-8 4 4 0 000 8zM2 21a7 7 0 0114 0M17 11a3 3 0 000-6M22 21a6 6 0 00-5-6',board:'M4 4h5v16H4zM10 4h5v10h-5zM16 4h4v7h-4z',check:'M4 12l5 5L20 6',doc:'M6 3h9l4 4v14H6zM9 12h7M9 16h7',tag:'M3 12V3h9l9 9-9 9z',folder:'M3 6h7l2 2h9v11H3z',prop:'M5 3h10l4 4v14H5zM9 10h6M9 14h6M9 18h3',profit:'M4 20h16M7 17v-6M12 17V7M17 17v-9',report:'M4 4h16v16H4zM8 16v-3M12 16V9M16 16v-6',brain:'M12 3a9 9 0 100 18 9 9 0 000-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18'};
+$$('aside a[data-i]').forEach(a=>a.insertAdjacentHTML('afterbegin',`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICONS[a.dataset.i]}"/></svg>`));
+const view=()=>V[location.hash.slice(1)]?location.hash.slice(1):'home';
+let lastV='',pending=false;
+const typing=()=>{const a=document.activeElement;return a&&$('#main').contains(a)&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&!['checkbox','date','color'].includes(a.type)&&a.id!=='noteT'};
+function render(){
+ const v=view();if(v!==lastV){q='';lastV=v}
+ $$('aside a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));
+ const c=C();$('#who').innerHTML=`${av(c,34)}<div><b>${esc(c.name)}</b><span>Switch client</span></div>`;
+ $('#nBr').textContent=D.clients.length?pct(c)+'%':'';
+ const n=D.tasks.filter(t=>!t.done&&t.due&&t.due<=TODAY).length;$('#nTk').textContent=n||'';
+ const e=D.reviews.filter(r=>r.status&&r.status!=='Approved').length;$('#nEd').textContent=e||'';$('#nPr').textContent=timer?'timer on':'';
+ if(mode==='loading')return;
+ const ae=document.activeElement;
+ if(ae&&ae.id==='q'&&L[v]){$('#list').innerHTML=L[v]();return}
+ if(typing()){pending=true;return}
+ pending=false;
+ const vv=$('#vid'),vt=vv&&{src:vv.getAttribute('src'),t:vv.currentTime},nf=ae&&ae.id==='noteT';
+ const sy=scrollY;$('#main').innerHTML=V[v]();if(L[v])$('#list').innerHTML=L[v]();scrollTo(0,sy);
+ const nv=$('#vid');if(vt&&nv&&nv.getAttribute('src')===vt.src&&vt.t){nv.addEventListener('loadedmetadata',()=>{nv.currentTime=vt.t},{once:true})}
+ if(nf){const n=$('#noteT');if(n)n.focus({preventScroll:true})}
+ const cb=$('#chatBox');if(cb)cb.scrollTop=cb.scrollHeight;
+}
+document.addEventListener('focusin',e=>{if(e.target.id==='noteT'){const v=$('#vid');if(v)v.pause()}});
+document.addEventListener('focusout',()=>setTimeout(()=>{if(pending&&!typing())render()},0));
+addEventListener('hashchange',()=>{render();scrollTo(0,0)});
+document.addEventListener('input',e=>{if(e.target.id==='q'){q=e.target.value;$('#list').innerHTML=L[view()]()}});
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.id==='pc'){pClient=t.value;$('#list').innerHTML=L.projects()}
+ if(t.id==='verS'){selVer=+t.value;render()}
+ if(t.id==='repC'){rClient=t.value;render()}
+ if(t.id==='repM'){rMonth=t.value;render()}
+ if(t.id==='sSt'){const s=D.scripts.find(x=>x.id===selScript);if(s)save('scripts',{...s,status:t.value})}
+});
+
+/* ---------- forms submit ---------- */
+document.addEventListener('submit',e=>{const f=e.target;const id=f.id;if(id==='costF'){e.preventDefault();quickCost(f);return}
+ if(!['qa','ideaF','dumpF','chatF','fbF','carF','noteF'].includes(id))return;e.preventDefault();const t=String(new FormData(f).get('t')||'').trim();const c=C();
+ if(id==='qa'){if(t)save('tasks',{title:t,due:new FormData(f).get('d')||'',owner:'Danmike',prio:'Normal',done:false});f.reset()}
+ if(id==='ideaF'){if(!t)return;if(imode==='Slides')genCarousel(c,t);else genScripts(c,`Turn this idea into ${imode==='Reel'?'reel scripts':'whatever fits best (reel or talking head)'}: ${t}`)}
+ if(id==='dumpF'){if(!t)return;genScripts(c,`Here is what happened this week. Find the 3 best content moments in it and script them:\n${t}`)}
+ if(id==='carF'){const sid=new FormData(f).get('s');const s=D.scripts.find(x=>x.id===sid);const src=t||(s?`${s.title}\n${s.hook}\n${s.body}\n${s.cta}`:'');if(!src)return toast('Write an idea or pick a script');genCarousel(c,src)}
+ if(id==='chatF'){if(!t)return;askChat(c,t)}
+ if(id==='fbF'){if(!t)return;reviseScript(c,t)}
+ if(id==='noteF'){if(!t)return;const r=D.reviews.find(x=>x.id===selRev);const v=$('#vid');if(!r)return;const vi=selVer<0?(r.versions||[]).length-1:selVer;save('reviews',{...r,status:'Editing',notes:[...(r.notes||[]),{id:rid(),v:vi,t:v?+v.currentTime.toFixed(1):0,text:t,done:false}]});f.reset();setTimeout(()=>{const n=$('#noteT');if(n)n.focus()},0)}
+});
+
+async function askChat(c,t){chat.push({role:'user',content:t,show:t});chat.push({role:'assistant',content:'Thinking…'});render();
+ const msgs=chat.slice(0,-1).map((m,i)=>({role:m.role,content:i===0?`You are the content strategist at Atei Devops, a Nairobi digital agency, advising on one client. Be specific and practical; use the numbers. ${VOICE}\n\n${ctx(c)}\n\nQUESTION: ${m.content}`:m.content}));
+ try{const r=await ait(msgs,{cache:false,onText:({text})=>{chat[chat.length-1].content=text;const b=$('#chatBox');if(b&&b.lastElementChild){b.lastElementChild.textContent=text;b.scrollTop=b.scrollHeight}}});chat[chat.length-1].content=r.text}catch(e){chat[chat.length-1].content=e.message}render()}
+async function reviseScript(c,fb){const s=D.scripts.find(x=>x.id===selScript);if(!s)return;
+ await run('sedit','Rewriting…',async()=>{const r=await aij(`You are the scriptwriter at Atei Devops. Revise this script for the client following the feedback. Keep what works. ${VOICE}\n\n${ctx(c)}\n\nCURRENT SCRIPT:\n${JSON.stringify({title:s.title,hooks:s.hooks,structure:s.structure,body:s.body,cta:s.cta,caption:s.caption})}\n\nFEEDBACK: ${fb}\n\nReturn only JSON: {"title":"","hooks":["5 hooks"],"structure":"","body":"","cta":"","caption":""}`,{modelTier:'complex'});
+  fbOpen=false;await save('scripts',{...s,...r,hook:(r.hooks||[])[0]||s.hook})})}
+
+/* ---------- click actions ---------- */
+document.addEventListener('dragstart',e=>{const p=e.target.closest&&e.target.closest('.pc');if(p){e.dataTransfer.setData('text/plain',p.dataset.id);e.dataTransfer.effectAllowed='move'}});
+document.addEventListener('dragover',e=>{const d=e.target.closest&&e.target.closest('.dc');if(d){e.preventDefault();d.classList.add('over')}});
+document.addEventListener('dragleave',e=>{const d=e.target.closest&&e.target.closest('.dc');if(d)d.classList.remove('over')});
+document.addEventListener('drop',e=>{const d=e.target.closest&&e.target.closest('.dc');if(!d)return;e.preventDefault();const p=D.posts.find(x=>x.id===e.dataTransfer.getData('text/plain'));if(p&&p.date!==d.dataset.day)save('posts',{...p,date:d.dataset.day})});
+
+document.addEventListener('click',async e=>{
+ const el=e.target.closest('[data-a]');if(!el)return;
+ if(el.tagName==='A')return;
+ const [a,b,c2]=el.dataset.a.split(':');const c=C();
+ if(el.classList.contains('dc')&&e.target.closest('.pc'))return;
+ switch(a){
+ case 'go':location.hash=b;break;
+ case 'resetdemo':resetDemo();break;
+ case 'rgen':genReport();break;
+ case 'rsave':{const c=D.clients.find(x=>x.name===rClient)||C();const id=slug(c.id+'-'+rMonth);const o=D.reports.find(x=>x.id===id)||{id,client:c.name,month:rMonth};const lines=v=>v.split('\n').map(x=>x.trim()).filter(Boolean);await save('reports',{...o,summary:$('#rS').value,learned:lines($('#rL').value),next:lines($('#rN').value)});toast('Report saved');break}
+ case 'rpdf':{const c=D.clients.find(x=>x.name===rClient)||C();pdfOf('doc',slug(c.name+' report '+rMonth)+'.pdf','rep');break}
+ case 'newprop':newProp();break;
+ case 'prop':selProp=b;propEdit=false;render();break;
+ case 'closeprop':selProp=null;render();break;
+ case 'pedit':propEdit=!propEdit;render();break;
+ case 'psave':savePropText();break;
+ case 'pgen':{const p=D.proposals.find(x=>x.id===selProp);if(p)genProposal(p);break}
+ case 'pstat':{const p=D.proposals.find(x=>x.id===selProp);if(p)save('proposals',{...p,status:b});break}
+ case 'paccept':{const p=D.proposals.find(x=>x.id===selProp);if(p)acceptProp(p);break}
+ case 'ppdf':{const p=D.proposals.find(x=>x.id===selProp);if(p)pdfOf('doc',slug(p.no+' '+p.client+' proposal')+'.pdf','prop');break}
+ case 'pcopy':{const p=D.proposals.find(x=>x.id===selProp);if(p)copy(propText(p));break}
+ case 'pdel':{const id=selProp;selProp=null;del('proposals',id);break}
+ case 'pper':pPer=b;render();break;
+ case 'srate':{const v=+$('#rateI').value;if(v>0){const o=D.settings.find(x=>x.id==='main')||{id:'main'};await save('settings',{...o,rate:v});toast('Internal rate saved')}break}
+ case 'tstart':{const cl=$('#tC').value;if(!cl)return toast('Pick a client first');timer={client:cl,start:Date.now()};try{localStorage.setItem('ateiTimer',JSON.stringify(timer))}catch(er){}render();break}
+ case 'tstop':{if(!timer)break;const h=Math.max(.05,(Date.now()-timer.start)/36e5);await save('costs',{client:timer.client,date:TODAY,kind:'Hours',hours:+h.toFixed(2),note:'Timer'});toast(`Logged ${h.toFixed(2)} h on ${timer.client}`);timer=null;try{localStorage.removeItem('ateiTimer')}catch(er){}render();break}
+ case 'newidea':location.hash='home';setTimeout(()=>{const t=$('#ideaT');if(t)t.focus()},50);break;
+ case 'imode':imode=b;$$('[data-a^="imode:"]').forEach(x=>x.classList.toggle('on',x.dataset.a==='imode:'+b));break;
+ case 'story':{const t=$('#ideaT');if(t){t.value='From the story bank: '+homeStory;t.focus()}break}
+ case 'switch':switchClient();break;
+ case 'new':if(b==='scriptblank'){const id=await save('scripts',{client:c.name,title:'New script',funnel:'TOFU',format:'Reel',hooks:[],hook:'',body:'',cta:'',caption:'',status:'Draft'});selScript=id;render()}else openForm(b,null,b==='results'||b==='reviews'?{client:c.name}:{});break;
+ case 'newpost':openForm('posts',null,{date:b,client:c.name});break;
+ case 'edit':openForm(b,c2);break;
+ case 'flt':flt=b;render();break;
+ case 'done':{const t=D.tasks.find(x=>x.id===b);if(t)save('tasks',{...t,done:!t.done});break}
+ case 'mv':{const p=D.projects.find(x=>x.id===b);if(p){const i=Math.max(0,Math.min(3,STAGES.indexOf(p.stage||'Brief')+(+c2)));save('projects',{...p,stage:STAGES[i]})}break}
+ case 'view':viewInv(b);break;
+ case 'weekly':weeklyReview(c);break;
+ /* brain */
+ case 'sec':saveSecIfDirty();selSec=b;render();break;
+ case 'savesec':{const v=$('#secT').value;await saveBrain(c,{[selSec]:v});toast('Saved to the brain');break}
+ case 'teach':teach(c);break;
+ case 'readall':readAll(c);break;
+ /* strategist */
+ case 'per':per=+b;render();break;
+ case 'paste':pasteInsights(c);break;
+ case 'trend':findTrends(c);break;
+ case 'like':{const r=D.results.find(x=>x.id===b);if(r)genScripts(c,`This post was a winner: "${r.title}" (${r.format||''}, ${r.views} views, ${r.saves||0} saves, ${r.shares||0} shares). Write new scripts in the same mold — same emotional trigger and structure, fresh angle and topic, never a copy.`);break}
+ case 'flop':{const r=D.results.find(x=>x.id===b);if(!r)break;flop[b]='Looking into it…';render();
+  try{const o=await ait(`You are the content strategist at Atei Devops. Explain in 4 short bullet points why this post underperformed for the client, then 1 line on what to do instead. Be concrete; compare it with their winners.\n\n${ctx(c)}\n\nTHE POST THAT FLOPPED: "${r.title}" — ${r.format||''}, ${r.views} views, ${r.saves||0} saves, ${r.shares||0} shares, posted ${r.date}. Their usual is about ${stats(c,90).usual} views.`,{onText:({text})=>{flop[b]=text}});flop[b]=o.text}catch(er){flop[b]=er.message}render();break}
+ case 'tscript':{const t=trend[+b];if(t)genScripts(c,`Script this trending idea for the client: ${t.title}. Why it's working: ${t.why}. Suggested hook: ${t.hook}.`,1);break}
+ case 'tplan':{const t=trend[+b];if(t)openForm('posts',null,{title:t.title,client:c.name,date:addD(TODAY,1),format:FMT.includes(t.format)?t.format:'Reel',funnel:FUN.includes(t.funnel)?t.funnel:'TOFU',status:'Idea',caption:t.hook});break}
+ /* scripts */
+ case 'script':selScript=b;fbOpen=false;location.hash='scripts';render();break;
+ case 'closescript':selScript=null;render();break;
+ case 'fb':fbOpen=!fbOpen;render();setTimeout(()=>{const i=$('#fbF input');if(i)i.focus()},0);break;
+ case 'hook':{const s=D.scripts.find(x=>x.id===selScript);if(s)save('scripts',{...s,hook:s.hooks[+b]});break}
+ case 'savescript':{const s=D.scripts.find(x=>x.id===selScript);if(s){await save('scripts',{...s,body:$('#sBody').value,cta:$('#sCta').value,caption:$('#sCap').value});toast('Script saved')}break}
+ case 'copyscript':{const s=D.scripts.find(x=>x.id===selScript);if(s)copy(`${s.title}\n\nHOOK: ${s.hook}\n\n${s.body}\n\nCTA: ${s.cta}\n\nCAPTION:\n${s.caption}`);break}
+ case 'hooks':{const s=D.scripts.find(x=>x.id===selScript);if(!s)break;run('sedit','Writing new hooks…',async()=>{const r=await aij(`Write 5 new, different scroll-stopping opening lines (under 15 words each) for this short video script, in the client's voice. Avoid repeating these: ${JSON.stringify(s.hooks)}.\n\n${ctx(c)}\n\nSCRIPT:\n${s.body}\n\nReturn only JSON: {"hooks":["",""]}`);await save('scripts',{...s,hooks:[...(r.hooks||[]),...(s.hooks||[])].slice(0,10)})});break}
+ case 's2car':{const s=D.scripts.find(x=>x.id===selScript);if(s)genCarousel(c,`${s.title}\n${s.hook}\n${s.body}\n${s.cta}`);break}
+ case 'schedscript':{const s=D.scripts.find(x=>x.id===selScript);const d=$('#sDate').value||addD(TODAY,1);if(s){await save('posts',{title:s.title,client:c.name,date:d,format:s.format==='Carousel'?'Carousel':'Reel',funnel:s.funnel,status:'Scripted',platform:'Instagram',caption:s.caption,script:s.id});await save('scripts',{...s,status:'Scripted'});toast('Added to the calendar for '+fd(d))}break}
+ case 'delscript':{const id=selScript;selScript=null;del('scripts',id);break}
+ case 'pscript':{const p=D.posts.find(x=>x.id===b);if(p)genScripts(c,`Script this planned post: "${p.title}" (${p.format}, ${p.funnel}). Angle: ${p.caption||''}`,1);break}
+ /* carousels */
+ case 'car':selCar=b;selSlide=0;render();break;
+ case 'slide':saveSlideIfDirty();selSlide=+b;render();break;
+ case 'cth':{const x=D.carousels.find(y=>y.id===selCar);if(x)save('carousels',{...x,theme:b});break}
+ case 'saveslide':{saveSlideIfDirty(true);break}
+ case 'addslide':{const x=D.carousels.find(y=>y.id===selCar);if(x){const sl=[...(x.slides||[])];sl.splice(selSlide+1,0,{kicker:'',headline:'New slide',body:''});selSlide++;save('carousels',{...x,slides:sl})}break}
+ case 'rmslide':{const x=D.carousels.find(y=>y.id===selCar);if(x&&(x.slides||[]).length>1){const sl=x.slides.filter((_,i)=>i!==selSlide);selSlide=Math.max(0,selSlide-1);save('carousels',{...x,slides:sl})}break}
+ case 'copycap':{const x=D.carousels.find(y=>y.id===selCar);if(x)copy(x.caption||'');break}
+ case 'dlcar':{const x=D.carousels.find(y=>y.id===selCar);if(x)dlCarousel(x,c);break}
+ case 'delcar':{const id=selCar;selCar=null;del('carousels',id);break}
+ /* editor */
+ case 'rev':selRev=b;selVer=-1;render();break;
+ case 'closerev':selRev=null;render();break;
+ case 'upver':pickFiles('ver');break;
+ case 'seek':{const v=$('#vid');if(v){v.currentTime=+b;v.pause()}break}
+ case 'ndone':{const r=D.reviews.find(x=>x.id===selRev);if(r)save('reviews',{...r,notes:(r.notes||[]).map(n=>n.id===b?{...n,done:!n.done}:n)});break}
+ case 'sendback':{const r=D.reviews.find(x=>x.id===selRev);if(!r)break;const vi=selVer<0?(r.versions||[]).length-1:selVer;const ns=(r.notes||[]).filter(n=>n.v===vi&&!n.done);await save('reviews',{...r,status:'Needs changes'});await save('tasks',{title:`Changes on ${r.title} v${vi+1} (${ns.length} notes)`,client:r.client,due:addD(TODAY,1),owner:r.owner||'Danmike',prio:'High',done:false,notes:ns.map(n=>`${ftm(n.t)} — ${n.text}`).join('\n')});toast(`Sent back to ${r.owner||'the editor'} as a task with ${ns.length} notes`);break}
+ case 'approve':{const r=D.reviews.find(x=>x.id===selRev);if(!r)break;await save('reviews',{...r,status:'Approved'});const p=D.posts.find(x=>x.id===r.post);if(p&&['Idea','Scripted'].includes(pst(p.status)))save('posts',{...p,status:'Ready'});toast('Approved');break}
+ /* broll */
+ case 'upload':pickFiles('broll');break;
+ case 'sortb':sortBroll(c);break;
+ case 'clip':clipModal(b);break;
+ /* calendar */
+ case 'mo':mo=b==='0'?0:mo+(+b);render();break;
+ case 'cal':calAll=b==='1';render();break;
+ case 'plan':planMonth(c);break;
+ }
+});
+function copy(t){navigator.clipboard.writeText(t).then(()=>toast('Copied'),()=>toast('Copy was blocked by the browser'))}
+
+/* ---------- brain actions ---------- */
+async function saveBrain(c,add,append){const b=D.brains.find(x=>x.id===c.id);const s={...((b&&b.sections)||{})};
+ for(const[k,v]of Object.entries(add)){if(!SECS.some(x=>x[0]===k))continue;const val=String(v||'').trim();s[k]=append&&s[k]?(s[k].trim()+'\n'+val):val}
+ await save('brains',{...(b||{}),id:c.id,client:c.name,sections:s})}
+function saveSecIfDirty(){const t=$('#secT');if(!t)return;const c=C();if(t.value!==(brainOf(c)[selSec]||''))saveBrain(c,{[selSec]:t.value})}
+function teach(c){dlg.innerHTML=`<form id="tf"><h2>Teach Atei about ${esc(c.name)}</h2><p class="mute" style="margin-top:-6px">Paste anything: onboarding call notes, their website copy, a brief, a WhatsApp summary, their best captions. Claude files each fact under the right part of the brain.</p><textarea name="t" rows="12" required aria-label="Notes"></textarea><div class="dft"><button type="button" class="btn ghost" id="cx">Cancel</button><button class="btn">Teach it</button></div></form>`;dlg.showModal();
+ $('#cx').onclick=()=>dlg.close();$('#tf').onsubmit=e=>{e.preventDefault();const t=new FormData(e.target).get('t');dlg.close();location.hash='brain';
+  run('teach','Reading your notes and filing them…',async()=>{const r=await aij(`Sort these notes about a client brand into the sections of a brand brain. Only write what the notes actually say; don't invent. Rewrite into short, clean bullet lines. Leave a section as an empty string if the notes say nothing about it.\n\nSECTIONS: ${SECS.map(([k,l,h])=>`${k} (${l}: ${h})`).join('; ')}\n\nWHAT WE ALREADY KNOW:\n${ctx(c)}\n\nNEW NOTES:\n${t}\n\nReturn only JSON: {"sections":{"brand":"","page":"",...}} with only the new information.`,{modelTier:'complex'});
+   const add=Object.fromEntries(Object.entries((r&&r.sections)||{}).filter(([,v])=>String(v||'').trim()));await saveBrain(c,add,true);toast(`Filed into ${Object.keys(add).length} sections`)})}}
+function readAll(c){const b=brainOf(c);dlg.innerHTML=`<form method="dialog"><h2>Everything Atei knows about ${esc(c.name)}</h2>${SECS.map(([k,l])=>`<h3 style="font-size:15px;margin:16px 0 4px;letter-spacing:0">${l}</h3><div style="white-space:pre-wrap;font-size:14px" class="${b[k]?'':'mute'}">${esc(b[k]||'Nothing yet.')}</div>`).join('')}<div class="dft"><button type="button" class="btn ghost" id="cpb">Copy all</button><button class="btn">Close</button></div></form>`;dlg.showModal();
+ $('#cpb').onclick=()=>copy(SECS.map(([k,l])=>`${l}\n${b[k]||''}`).join('\n\n'))}
+
+/* ---------- strategist actions ---------- */
+function pasteInsights(c){dlg.innerHTML=`<form id="pf"><h2>Paste from Insights</h2><p class="mute" style="margin-top:-6px">Copy post numbers from Instagram, TikTok or Meta Business Suite (a table, a list, even a screenshot's text) and paste them here. Claude turns it into logged posts for ${esc(c.name)}.</p><textarea name="t" rows="12" required aria-label="Insights"></textarea><div class="dft"><button type="button" class="btn ghost" id="cx">Cancel</button><button class="btn">Log them</button></div></form>`;dlg.showModal();
+ $('#cx').onclick=()=>dlg.close();$('#pf').onsubmit=e=>{e.preventDefault();const t=new FormData(e.target).get('t');dlg.close();
+  run('paste','Reading the numbers…',async()=>{const r=await aij(`Extract every social media post and its metrics from the pasted analytics below. Today is ${TODAY}; when a year is missing, use the most recent past date. Numbers like 1.2K mean 1200. Missing metrics are 0. Guess format (Reel, Carousel, Talking head, Flyer, Story, Text) and funnel (TOFU awareness, MOFU nurture, BOFU sales) from the title if not given.\n\nPASTED:\n${t}\n\nReturn only JSON: {"posts":[{"title":"","date":"YYYY-MM-DD","format":"","funnel":"","views":0,"followers":0,"likes":0,"comments":0,"saves":0,"shares":0}]}`);
+   const ps=(r&&r.posts)||[];for(const p of ps)await save('results',{...p,client:c.name});toast(`Logged ${ps.length} posts`)})}}
+async function findTrends(c){await run('trend',aiWeb?`Searching what's working in ${c.name}'s niche…`:'Thinking up ideas…',async()=>{
+ const r=await aij(`You are the strategist at Atei Devops. ${aiWeb?'Search the web for what short-form content formats, hooks and topics are taking off right now (this month) on Instagram and TikTok':'From what you know, suggest the short-form formats, hooks and topics that tend to work'} for brands in this client's niche, focusing on Kenya and East Africa where you can. Then match each to the client's content pillars and audience.\n\n${ctx(c)}\n\nGive 6 concrete post ideas for this client. Return only JSON: {"ideas":[{"title":"the post idea","format":"Reel|Carousel|Talking head","funnel":"TOFU|MOFU|BOFU","why":"what is trending and why it fits them, one sentence","hook":"opening line","source_title":"","source_url":"https://..."}]}`,aiWeb?{webSearch:true}:{});
+ trend=(r&&r.ideas)||[];if(!trend.length)toast('No ideas came back — try again')})}
+async function weeklyReview(c){weekly='';await run('weekly','Reviewing the week…',async()=>{const up=D.posts.filter(p=>p.client===c.name&&p.date>=TODAY&&p.date<=addD(TODAY,7)).map(p=>`- ${p.date} ${p.format} ${p.funnel} ${pst(p.status)}: ${p.title}`).join('\n');
+ const r=await ait(`You are the strategist at Atei Devops writing the weekly review for one client. In under 180 words: what worked in the last 7 days (with numbers), what didn't, the one thing to double down on, and the 3 posts to make this week. Plain text, short lines, no markdown headings.\n\n${ctx(c)}\n\nPLANNED NEXT 7 DAYS:\n${up||'(nothing planned)'}`,{onText:({text})=>{weekly=text;const o=$('#wkOut');if(o)o.textContent=text}});weekly=r.text})}
+
+/* ---------- calendar plan ---------- */
+function planMonth(c){const base=new Date();base.setDate(1);base.setMonth(base.getMonth()+mo);const ym=ymd(base).slice(0,7);
+ dlg.innerHTML=`<form id="plf"><h2>Plan ${base.toLocaleDateString('en-GB',{month:'long'})} for ${esc(c.name)}</h2><p class="mute" style="margin-top:-6px">Claude plans posts from ${esc(c.name)}'s pillars on the 50/40/10 funnel split, never the same angle twice, and skips days that already have a post. They land as ideas you can edit or drag.</p><div class="fg"><label><span>Posts a week</span><select name="n">${opt(['3','5','7'],'5')}</select></label><label><span>Main platform</span><select name="p">${opt(PLAT,'Instagram')}</select></label></div><div class="dft"><button type="button" class="btn ghost" id="cx">Cancel</button><button class="btn">Plan it</button></div></form>`;dlg.showModal();
+ $('#cx').onclick=()=>dlg.close();$('#plf').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);const n=+f.get('n'),plat=f.get('p');dlg.close();
+  const taken=new Set(D.posts.filter(p=>p.client===c.name).map(p=>p.date));const days=[];const d=pd(ym+'-01');const start=ym===TODAY.slice(0,7)?TODAY:ym+'-01';
+  const pick=n===7?[0,1,2,3,4,5,6]:n===5?[0,1,2,3,4]:[0,2,4];
+  while(ymd(d).startsWith(ym)){const s=ymd(d);if(s>=start&&!taken.has(s)&&pick.includes((d.getDay()+6)%7))days.push(s);d.setDate(d.getDate()+1)}
+  if(!days.length)return toast('No free days left this month');
+  run('plan',`Planning ${days.length} posts…`,async()=>{const prev=D.posts.filter(p=>p.client===c.name).slice(-40).map(p=>p.title).join(' | ');
+   const r=await aij(`You are the social media manager at Atei Devops. Plan one post for each of these dates for the client: ${days.join(', ')}. Use their content pillars, roughly 50% TOFU / 40% MOFU / 10% BOFU, mix formats (Reel, Carousel, Talking head, Flyer), never repeat an angle, and avoid these existing posts: ${prev||'none'}. Tie posts to real dates in Kenya where natural (paydays, holidays, school calendar).\n\n${ctx(c)}\n\nReturn only JSON: {"posts":[{"date":"YYYY-MM-DD","title":"short post title","format":"","funnel":"TOFU|MOFU|BOFU","angle":"one line on the angle and hook"}]}`,{modelTier:'complex'});
+   const ps=((r&&r.posts)||[]).filter(p=>days.includes(p.date));for(const p of ps)await save('posts',{title:p.title,date:p.date,client:c.name,platform:plat,format:FMT.includes(p.format)?p.format:'Reel',funnel:FUN.includes(p.funnel)?p.funnel:'TOFU',status:'Idea',caption:p.angle||''});toast(`Planned ${ps.length} posts`)})}}
+
+/* ---------- uploads, b-roll, editor ---------- */
+let upFor='';
+function pickFiles(k){if(!assets)return toast('Uploads need editor access to this page');upFor=k;const u=$('#up');u.multiple=k==='broll';u.accept=k==='broll'?'image/*,video/*':'video/*';u.value='';u.click()}
+$('#up').addEventListener('change',async e=>{const files=[...e.target.files];if(!files.length)return;const c=C();
+ if(upFor==='broll'){await run('up',`Uploading ${files.length} clips…`,async()=>{let i=0;for(const f of files){if(!/^(image|video)\//.test(f.type))continue;busyMsg.up=`Uploading ${++i} of ${files.length}…`;const r=await assets.upload(f);await save('broll',{client:c.name,asset:r.id,kind:f.type.startsWith('video')?'video':'image',name:f.name,folder:'',tags:[]})}toast(`${i} clips added to the pile`)})}
+ else{const r0=D.reviews.find(x=>x.id===selRev);if(!r0)return;await run('upv','Uploading the cut…',async()=>{const r=await assets.upload(files[0]);const rv=D.reviews.find(x=>x.id===selRev);const vs=[...(rv.versions||[]),{asset:r.id,name:files[0].name,at:Date.now()}];selVer=vs.length-1;await save('reviews',{...rv,versions:vs,status:'Editing'});toast('v'+vs.length+' uploaded')})}});
+async function frameBlob(b){const url='/_blob/'+b.asset;let src,w,h;
+ if(b.kind==='video'){const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';v.src=url;await new Promise((r,j)=>{v.onloadeddata=r;v.onerror=()=>j(new Error('Could not read '+b.name));setTimeout(r,8000)});v.currentTime=Math.min(1,(v.duration||2)/2);await new Promise(r=>{v.onseeked=r;setTimeout(r,4000)});src=v;w=v.videoWidth;h=v.videoHeight}
+ else{const im=new Image();im.src=url;await im.decode();src=im;w=im.naturalWidth;h=im.naturalHeight}
+ if(!w||!h)throw new Error('Could not read '+b.name);const s=Math.min(1,512/Math.max(w,h));const cv=document.createElement('canvas');cv.width=Math.round(w*s);cv.height=Math.round(h*s);cv.getContext('2d').drawImage(src,0,0,cv.width,cv.height);return await new Promise(r=>cv.toBlob(r,'image/jpeg',.8))}
+async function sortBroll(c){if(!aiImg)return toast('Claude can\'t look at images in this view');const un=D.broll.filter(b=>b.client===c.name&&!b.folder);
+ const used=[...new Set([...FOLDERS,...D.broll.filter(b=>b.client===c.name&&b.folder).map(b=>b.folder)])];
+ await run('sort',`Sorting ${un.length} clips…`,async()=>{let done=0;for(let i=0;i<un.length;i+=6){const batch=un.slice(i,i+6);const imgs=[],ok=[];for(const b of batch){try{imgs.push(await frameBlob(b));ok.push(b)}catch(e){}}if(!ok.length)continue;
+  busyMsg.sort=`Sorting… ${done} of ${un.length}`;render();
+  const r=await aij(`These ${ok.length} images are frames from b-roll clips for ${c.name} (${c.sector||'a Kenyan business'}), in order, numbered 0 to ${ok.length-1}. File each into one folder. Prefer these folders: ${used.join(', ')}. Make a new short folder name only if none fits. Mark the 1 or 2 most striking, well-lit shots as "Best shots". Give each 2 to 4 short lowercase tags (what's in it, place, mood).\n\nReturn only JSON: {"clips":[{"i":0,"folder":"","tags":[""]}]}`,{images:imgs});
+  for(const x of (r&&r.clips)||[]){const b=ok[x.i];if(b&&x.folder){await save('broll',{...b,folder:String(x.folder).slice(0,30),tags:(x.tags||[]).slice(0,4).map(t=>String(t).toLowerCase().slice(0,20))});done++}}}
+  toast(`Sorted ${done} clips`)})}
+function clipModal(id){const b=D.broll.find(x=>x.id===id);if(!b)return;const fs=[...new Set([...FOLDERS,...D.broll.map(x=>x.folder).filter(Boolean)])];
+ dlg.innerHTML=`<form id="clf"><h2 style="font-size:18px">${esc(b.name||'Clip')}</h2>${b.kind==='video'?`<video class="vid" src="/_blob/${esc(b.asset)}" controls playsinline></video>`:`<img src="/_blob/${esc(b.asset)}" alt="" style="width:100%;max-height:60vh;object-fit:contain;border-radius:12px;background:#000">`}
+ <div class="fg" style="margin-top:12px"><label><span>Folder</span><select name="f">${opt(fs,b.folder,'Not sorted')}</select></label><label><span>Tags (comma separated)</span><input name="t" value="${esc((b.tags||[]).join(', '))}"></label></div>
+ <div class="dft"><button type="button" class="btn ghost del" id="dl">Delete for good</button><button type="button" class="btn ghost" id="cx">Cancel</button><button class="btn">Save</button></div></form>`;dlg.showModal();
+ $('#cx').onclick=()=>dlg.close();
+ $('#dl').onclick=async()=>{dlg.close();try{if(assets)await assets.delete(b.asset)}catch(e){}del('broll',b.id,false);toast('Clip deleted')};
+ $('#clf').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);save('broll',{...b,folder:f.get('f'),tags:String(f.get('t')).split(',').map(s=>s.trim()).filter(Boolean)});dlg.close()}}
+
+/* ---------- carousel slides ---------- */
+function saveSlideIfDirty(force){const x=D.carousels.find(y=>y.id===selCar);if(!x||!$('#slH'))return;const sl=[...(x.slides||[])];const cur=sl[selSlide]||{};const nw={kicker:$('#slK').value,headline:$('#slH').value,body:$('#slB').value};const cap=$('#cCap').value;
+ if(force||nw.kicker!==cur.kicker||nw.headline!==cur.headline||nw.body!==cur.body||cap!==x.caption){sl[selSlide]=nw;save('carousels',{...x,slides:sl,caption:cap});if(force)toast('Saved')}}
+function wrap(g,t,w){const out=[];String(t||'').split('\n').forEach(p=>{let l='';p.split(' ').forEach(wd=>{const s=l?l+' '+wd:wd;if(g.measureText(s).width>w&&l){out.push(l);l=wd}else l=s});out.push(l)});return out}
+async function slidePng(car,c,i){const th=theme(car,c),s=car.slides[i],n=car.slides.length,W=1080,H=1350,P=96;
+ const cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');g.fillStyle=th.bg;g.fillRect(0,0,W,H);g.textBaseline='top';let y=P+40;
+ if(s.kicker){g.font='600 52px Caveat';g.fillStyle=th.acc;g.fillText(s.kicker,P,y);y+=78}
+ const hs=i===0?112:92;g.font=`800 ${hs}px Inter`;g.fillStyle=th.ink;for(const l of wrap(g,s.headline,W-2*P)){g.fillText(l,P,y);y+=hs*1.06}
+ if(s.body){y+=36;g.font='400 44px Inter';g.globalAlpha=.82;for(const l of wrap(g,s.body,W-2*P)){g.fillText(l,P,y);y+=60}g.globalAlpha=1}
+ g.font='500 34px Inter';g.globalAlpha=.7;g.textBaseline='alphabetic';g.fillText(c.site||c.name,P,H-P);const r=i===0?'swipe →':`${i+1}/${n}`;g.fillText(r,W-P-g.measureText(r).width,H-P);
+ return await new Promise(r=>cv.toBlob(r,'image/png'))}
+function loadZip(){return window.JSZip?Promise.resolve():new Promise((r,j)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';s.onload=r;s.onerror=()=>j(new Error('Could not load the zip tool'));document.head.appendChild(s)})}
+async function dlCarousel(car,c){if(!downloads)return toast('Downloads aren\'t available in this view');
+ await run('dl','Drawing slides…',async()=>{await Promise.all([document.fonts.load('800 92px Inter'),document.fonts.load('400 44px Inter'),document.fonts.load('600 52px Caveat')]);await loadZip();const z=new window.JSZip();
+  for(let i=0;i<car.slides.length;i++)z.file(`${pad(i+1)}.png`,await slidePng(car,c,i));const blob=await z.generateAsync({type:'blob'});
+  try{await downloads.save({filename:slug(c.name+'-'+car.title)+'.zip',data:blob})}catch(e){if(e.code!=='declined')throw new Error(e.message||e.code)}})}
+
+/* ---------- client switch ---------- */
+function switchClient(){const l=D.clients.slice().sort((a,b)=>(a.id==='atei'?-1:b.id==='atei'?1:0)||((a.status==='Active'?0:1)-(b.status==='Active'?0:1))||byName(a,b));
+ dlg.innerHTML=`<form method="dialog"><h2>Who are we working on?</h2><input id="cq" placeholder="Search" aria-label="Search clients" style="margin-bottom:10px"><div id="cll">${l.map(c=>`<button type="button" class="cl ${c.id===C().id?'on':''}" data-c="${esc(c.id)}">${av(c,36)}<span><b>${esc(c.name)}</b><em>${esc(c.status||'')} · brain ${pct(c)}%</em></span></button>`).join('')}</div><div class="dft"><button type="button" class="btn ghost" id="na">Add client</button><button class="btn">Close</button></div></form>`;dlg.showModal();
+ $('#cll').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;cid=b.dataset.c;try{localStorage.setItem('ateiDemoCid',cid)}catch(er){}selScript=selCar=selRev=null;trend=[];chat=[];weekly='';flop={};dlg.close();render()};
+ $('#cq').oninput=e=>{const v=e.target.value.toLowerCase();$$('#cll .cl').forEach(b=>b.hidden=!b.textContent.toLowerCase().includes(v))};
+ $('#na').onclick=()=>{dlg.close();openForm('clients',null,{})}}
+
+/* ---------- generic forms ---------- */
+const dlg=$('#dlg');
+function fields(col,o){return S[col].f.map(([k,l,t])=>{const v=o[k]??'';let i;
+ if(Array.isArray(t))i=`<select name="${k}">${opt(t,col==='posts'&&k==='status'?pst(v):v)}</select>`;
+ else if(t==='client')i=`<select name="${k}">${opt(clientNames(),v,'Internal / none')}</select>`;
+ else if(t==='area')i=`<textarea name="${k}" rows="3">${esc(v)}</textarea>`;
+ else if(t==='color')i=`<input name="${k}" type="color" value="${/^#[0-9a-f]{6}$/i.test(v)?esc(v):'#ff6a13'}">`;
+ else i=`<input name="${k}" type="${t==='num'?'number':t==='date'?'date':'text'}" value="${esc(v)}" ${k==='name'||k==='title'?'required':''}>`;
+ return`<label class="${t==='area'?'full':''}"><span>${esc(l)}</span>${i}</label>`}).join('')}
+function defaults(col){return({clients:{status:'Active',sector:'Other'},projects:{stage:'Brief',owner:'Danmike'},tasks:{owner:'Danmike',prio:'Normal',due:TODAY,done:false},posts:{date:TODAY,platform:'Instagram',format:'Reel',funnel:'TOFU',status:'Idea'},rates:{group:'Social media',unit:'per month'},results:{date:TODAY,format:'Reel',funnel:'TOFU'},reviews:{owner:'Danmike',status:'Editing',versions:[],notes:[]},costs:{date:TODAY,kind:'Hours'}})[col]||{}}
+function openForm(col,id,preset={}){
+ const o=id?D[col].find(x=>x.id===id):{...defaults(col),...preset};if(!o)return;
+ if(col==='invoices')return invForm(o,!!id);
+ const extra=col==='posts'&&id?`<button type="button" class="btn ghost" id="ps">Script it</button>`:'';
+ dlg.innerHTML=`<form id="ef"><h2>${id?'Edit':'New'} ${S[col].label.toLowerCase()}</h2><div class="fg">${fields(col,o)}</div><div class="dft">${id?'<button type="button" class="btn ghost del" id="dl">Delete</button>':''}${extra}<button type="button" class="btn ghost" id="cx">Cancel</button><button class="btn">Save</button></div></form>`;
+ dlg.showModal();$('#cx').onclick=()=>dlg.close();
+ if(id)$('#dl').onclick=()=>{dlg.close();if(col==='reviews'&&selRev===id)selRev=null;del(col,id)};
+ if($('#ps'))$('#ps').onclick=()=>{dlg.close();const cl=D.clients.find(x=>x.name===o.client)||C();genScripts(cl,`Script this planned post: "${o.title}" (${o.format}, ${o.funnel}). Angle: ${o.caption||''}`,1)};
+ $('#ef').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);const r={...o};S[col].f.forEach(([k,,t])=>{let v=f.get(k);r[k]=t==='num'?(v===''?'':+v):v});dlg.close();const nid=await save(col,r);if(col==='reviews'&&!id){selRev=nid;selVer=-1;location.hash='editor';render()}}}
+
+/* ---------- invoices ---------- */
+function nextNo(){const y=TODAY.slice(0,4);const n=D.invoices.filter(i=>(i.no||'').startsWith('AD-'+y)).map(i=>+i.no.split('-')[2]||0);return`AD-${y}-${String(Math.max(0,...n)+1).padStart(3,'0')}`}
+function invForm(o,isEdit){const inv={no:nextNo(),date:TODAY,due:addD(TODAY,14),status:'Draft',vat:false,items:[{d:'',q:1,r:''}],...o};
+ const row=i=>`<div class="li"><input placeholder="Description" value="${esc(i.d)}" aria-label="Description"><input type="number" value="${esc(i.q)}" aria-label="Quantity"><input type="number" placeholder="Rate" value="${esc(i.r)}" aria-label="Rate"><button type="button" data-x aria-label="Remove line">×</button></div>`;
+ dlg.innerHTML=`<form id="ef"><h2>${isEdit?'Edit':'New'} invoice</h2><div class="fg"><label><span>Invoice no.</span><input name="no" value="${esc(inv.no)}" required></label><label><span>Client</span><select name="client" required>${opt(clientNames(),inv.client,'Choose client')}</select></label><label><span>Issued</span><input type="date" name="date" value="${esc(inv.date)}"></label><label><span>Due</span><input type="date" name="due" value="${esc(inv.due)}"></label><label><span>Status</span><select name="status">${opt(['Draft','Sent','Paid'],inv.status)}</select></label><label><span>Add from rate card</span><select id="rc"><option value="">Choose a service…</option>${D.rates.map(r=>`<option value="${esc(r.id)}">${esc(r.name)}${r.price?' — '+ksh(r.price):''}</option>`).join('')}</select></label>
+ <div class="items" id="its">${inv.items.map(row).join('')}</div><div class="full"><button type="button" class="btn ghost sm" id="al">+ Add line</button> <label style="display:inline-flex;gap:8px;align-items:center;margin-left:10px"><input type="checkbox" name="vat" ${inv.vat?'checked':''} style="width:20px;min-height:20px"> Add VAT 16%</label></div><label class="full"><span>Notes / payment details</span><textarea name="notes">${esc(inv.notes||'')}</textarea></label><div class="tot" id="tt"></div></div>
+ <div class="dft">${isEdit?'<button type="button" class="btn ghost del" id="dl">Delete</button>':''}<button type="button" class="btn ghost" id="cx">Cancel</button><button class="btn">Save</button></div></form>`;dlg.showModal();
+ const its=$('#its');const read=()=>[...its.querySelectorAll('.li')].map(r=>{const x=r.querySelectorAll('input');return{d:x[0].value,q:x[1].value===''?'':+x[1].value,r:x[2].value===''?'':+x[2].value}}).filter(i=>i.d||i.r);
+ const tot=()=>{const t=invTotal({items:read(),vat:$('#ef').vat.checked});$('#tt').textContent=`Subtotal ${ksh(t.s)}${t.v?' · VAT '+ksh(t.v):''} · Total ${ksh(t.t)}`};
+ $('#ef').addEventListener('input',tot);tot();its.addEventListener('click',e=>{if(e.target.matches('[data-x]')){e.target.parentElement.remove();tot()}});
+ $('#al').onclick=()=>its.insertAdjacentHTML('beforeend',row({d:'',q:1,r:''}));
+ $('#rc').onchange=e=>{const r=D.rates.find(x=>x.id===e.target.value);if(!r)return;const bl=[...its.querySelectorAll('.li')].find(x=>!x.querySelector('input').value);const h=row({d:r.name+(r.unit==='per month'?' — monthly':''),q:1,r:r.price||''});if(bl)bl.outerHTML=h;else its.insertAdjacentHTML('beforeend',h);e.target.value='';tot()};
+ $('#cx').onclick=()=>dlg.close();if(isEdit)$('#dl').onclick=()=>{dlg.close();del('invoices',inv.id)};
+ $('#ef').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);const r={...inv,no:f.get('no'),client:f.get('client'),date:f.get('date'),due:f.get('due'),status:f.get('status'),vat:!!f.get('vat'),notes:f.get('notes'),items:read()};if(r.status==='Paid'&&inv.status!=='Paid')r.paidOn=TODAY;save('invoices',r);dlg.close()}}
+function invText(i){const t=invTotal(i);return`ATEI DEVOPS — INVOICE ${i.no}\nBill to: ${i.client}\nIssued: ${fd(i.date)}   Due: ${fd(i.due)}\n\n${(i.items||[]).map(x=>`${x.d}  x${x.q}  @ ${ksh(x.r)}  = ${ksh((+x.q||0)*(+x.r||0))}`).join('\n')}\n\nSubtotal: ${ksh(t.s)}${t.v?`\nVAT 16%: ${ksh(t.v)}`:''}\nTOTAL: ${ksh(t.t)}\n${i.notes?'\n'+i.notes+'\n':''}\nAtei Devops · ateidevops.co.ke · 0795203468 · danmikeatei952@gmail.com`}
+function viewInv(id){const i=D.invoices.find(x=>x.id===id);if(!i)return;const t=invTotal(i);const c=D.clients.find(x=>x.name===i.client)||{};
+ dlg.innerHTML=`<form method="dialog"><div class="invoice"><div class="top"><div><b>Atei Devops</b><i>We did it before</i><span style="font-size:13px">ateidevops.co.ke · 0795203468<br>danmikeatei952@gmail.com · Nairobi</span></div><div style="text-align:right"><b>INVOICE</b><br>${esc(i.no)}<br><span style="font-size:13px">Issued ${fd(i.date)} · Due ${fd(i.due)}</span></div></div>
+ <p style="margin:0 0 14px"><span style="font-size:12px;color:#666">Bill to</span><br><b>${esc(i.client)}</b>${c.contact?'<br>'+esc(c.contact):''}${c.email?'<br>'+esc(c.email):''}</p>
+ <table><thead><tr><th>Description</th><th style="text-align:right">Qty</th><th style="text-align:right">Rate</th><th style="text-align:right">Amount</th></tr></thead><tbody>${(i.items||[]).map(x=>`<tr style="cursor:default"><td>${esc(x.d)}</td><td class="n">${esc(x.q)}</td><td class="n">${ksh(x.r)}</td><td class="n">${ksh((+x.q||0)*(+x.r||0))}</td></tr>`).join('')}</tbody></table>
+ <div class="sum"><div><span>Subtotal</span><span>${ksh(t.s)}</span></div>${t.v?`<div><span>VAT 16%</span><span>${ksh(t.v)}</span></div>`:''}<div><span>Total</span><span>${ksh(t.t)}</span></div></div>${i.notes?`<p style="font-size:13px;white-space:pre-line">${esc(i.notes)}</p>`:''}</div>
+ <div class="dft"><button type="button" class="btn ghost" id="cp">Copy as text</button>${i.status!=='Paid'?'<button type="button" class="btn ghost" id="pdb">Mark paid</button>':''}<button type="button" class="btn ghost" id="ed">Edit</button><button class="btn">Close</button></div></form>`;dlg.showModal();
+ $('#cp').onclick=()=>copy(invText(i));if($('#pdb'))$('#pdb').onclick=()=>{save('invoices',{...i,status:'Paid',paidOn:TODAY});dlg.close();toast('Marked paid')};$('#ed').onclick=()=>{dlg.close();invForm(i,true)}}
+
+/* ---------- boot ---------- */
+setStat();render();
+const use=n=>window.claude&&window.claude.use?window.claude.use(n).catch(()=>null):Promise.resolve(null);
+use('sample').then(async s=>{sample=s;if(s){try{const l=await s.limits();aiImg=!!(l&&l.images);aiWeb=!!(l&&l.webSearch)}catch(e){}}setStat();render()});
+
+use('downloads').then(d=>{downloads=d});
+(async()=>{
+ const tm=setTimeout(()=>{if(mode==='loading'){mode='slow';setStat();$('#main').innerHTML='<p class="empty">Still connecting to your saved data… nothing is lost, it will appear as soon as the connection answers.</p>'}},10000);
+ db=null;
+ if(!db){clearTimeout(tm);mode='local';loadLocal();setStat();render();return}
+ const seen=new Set();
+ COLS.forEach(k=>{try{db.collection(k).onSnapshot(s=>{D[k]=s.docs.map(d=>({id:d.id,...d.data()}));seen.add(k);if(seen.size===COLS.length&&mode!=='live'){clearTimeout(tm);mode='live';setStat()}if(mode==='live')render()},err=>{clearTimeout(tm);mode='error';setStat();$('#main').innerHTML='<p class="empty">Could not reach the database: '+esc(err&&err.message||err)+'</p>'})}catch(e){clearTimeout(tm);mode='error';setStat()}});
+})();
+}
+</script>
+</body>
+</html>

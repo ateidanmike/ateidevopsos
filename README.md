@@ -1,0 +1,49 @@
+# Atei Devops OS
+
+The in-house operating system of [Atei Devops](https://ateidevops.co.ke), a digital agency in Nairobi. *We did it before.*
+
+It combines an AI content team, which works per client, with the tools for running the agency.
+
+**Content team**
+- **Brain:** everything about each client: brand, audience, offers, story bank, voice, pillars, visual style. Paste notes and Claude files them.
+- **Strategist:** paste numbers from Instagram or TikTok Insights to see what to double down on, what brought followers and what not to make again, plus trends found by web search and a chat box.
+- **Scriptwriter:** turns a weekly dump into scripts in the client's voice, with five hooks each.
+- **Carousel builder:** turns an idea or script into slides in dark, light or brand styles, downloaded as PNGs.
+- **Editor:** upload cuts, leave notes at a timestamp, send them back as one task, approve.
+- **B-roll:** upload clips and Claude sorts them into folders with tags.
+- **Calendar:** a month view with funnel stages (TOFU, MOFU, BOFU), drag to move, and "Plan my month".
+
+**Agency**
+- Clients, projects board, tasks, rate card
+- **Proposals:** services from the rate card and Claude-written copy; accepting one creates a project and a draft invoice
+- **Invoices:** in KSh with optional 16% VAT
+- **Profit per client:** hours, freelancers, ad spend and tools against revenue, with a timer
+- **Client reports:** monthly branded report from logged results, downloaded as a PDF
+
+## Files
+
+| Path | What it is |
+| --- | --- |
+| `index.html` | The full workspace. One self-contained HTML file. |
+| `demo/index.html` | Public demo with sample clients and numbers (made up). |
+
+## Running it
+
+**On claude.ai (full features).** The app is built as a Claude artifact. There it uses:
+- `db`: shared data that syncs across devices
+- `sample`: Claude writes scripts, carousels, plans, reports and proposals
+- `assets`: video and b-roll uploads
+- `downloads`: PNG and PDF downloads
+
+**Anywhere else (GitHub Pages, a local file, any web host).** Open `index.html` in a browser. Without claude.ai the app runs in browser-only mode:
+- Data is saved in that browser's local storage.
+- Clients, projects, tasks, calendar, invoices, proposals, profit and reports all work.
+- Features that need Claude or uploads show a note saying they're unavailable.
+
+To publish on GitHub Pages: open **Settings › Pages**, choose **Deploy from a branch**, then **main** and **/ (root)**. The workspace is then at `https://ateidanmike.github.io/ateidevopsos/` and the demo at `/demo/`.
+
+## Next steps (backend)
+
+- M-Pesa (Daraja) STK push for invoices
+- Instagram and TikTok results sync, and auto-posting (Meta and TikTok APIs)
+- WhatsApp alerts for approvals and overdue invoices
