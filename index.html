@@ -255,7 +255,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .lane h3{font-size:14px;padding:4px 6px 10px;display:flex;justify-content:space-between;letter-spacing:0}
 .pcard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px;margin-bottom:8px}
 .pcard b{display:block;font-weight:600;cursor:pointer;font-size:14px}.pcard em{font-style:normal;font-size:12px;color:var(--mute);display:block;margin:2px 0 8px}
-.pcard .ft{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:12px}
+.pcard .ft{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;font-size:12px}
 .mv{display:flex;gap:4px}.mv button{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--soft)}
 .rates{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
 .rate{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;cursor:pointer;text-align:left}
@@ -800,7 +800,7 @@ V.leads=()=>{const d90=addD(TODAY,-90);const closed=D.leads.filter(l=>['Won','Lo
  const open=D.leads.filter(l=>!['Won','Lost'].includes(l.stage));const pipe=open.reduce((a,l)=>a+(+l.value||0),0);
  const src={};D.leads.forEach(l=>{const s=l.source||'Other';src[s]=src[s]||{n:0,w:0};src[s].n++;if(l.stage==='Won')src[s].w++});const sx=Object.entries(src).sort((a,b)=>b[1].n-a[1].n);const smax=Math.max(1,...sx.map(x=>x[1].n));
  return head('Leads','Every enquiry from first message to signed client. Mark one won and it becomes a client with an onboarding checklist.',`<button class="btn" data-a="new:leads">Add lead</button>`)
- +`<div class="kpis"><div class="kpi"><span>Open leads</span><b>${open.length}</b><span class="${open.some(l=>late(l.next))?'late':''}">${open.filter(l=>late(l.next)).length} follow-ups overdue</span></div><div class="kpi"><span>Pipeline value</span><b>${ksh(pipe)}</b></div><div class="kpi"><span>Win rate, last 90 days</span><b>${closed.length?Math.round(won/closed.length*100)+'%':'—'}</b><span>${won} won of ${closed.length} closed</span></div></div>
+ +`<div class="kpis"><div class="kpi"><span>Open leads</span><b>${open.length}</b><span class="${open.some(l=>late(l.next))?'late':''}">${(n=>n+' follow-up'+(n===1?'':'s')+' overdue')(open.filter(l=>late(l.next)).length)}</span></div><div class="kpi"><span>Pipeline value</span><b>${ksh(pipe)}</b></div><div class="kpi"><span>Win rate, last 90 days</span><b>${closed.length?Math.round(won/closed.length*100)+'%':'—'}</b><span>${won} won of ${closed.length} closed</span></div></div>
  <div class="tools"><input id="q" placeholder="Search leads" value="${esc(q)}" aria-label="Search"></div><div id="list"></div>
  <section class="card" style="margin-top:16px"><h2>Where clients come from</h2><div class="bars">${sx.map(([s,v])=>`<div class="b"><span>${esc(s)}</span><div><i style="width:${v.n/smax*100}%"></i></div><b>${v.n}</b></div>`).join('')||empty('Sources show here as you add leads.')}</div>${sx.length?`<p class="note">${sx.map(([s,v])=>`${esc(s)}: ${v.w} won`).join(' · ')}</p>`:''}</section>`};
 L.leads=()=>{const ls=D.leads.filter(match);

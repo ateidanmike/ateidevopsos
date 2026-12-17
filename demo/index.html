@@ -21,6 +21,7 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<script></script>
 </head>
 <body>
 <style>
@@ -48,6 +49,7 @@ aside a .dotg{margin-left:auto;width:7px;height:7px;border-radius:50%;background
  <div class="logo"><svg width="30" height="18" viewBox="0 0 30 18" aria-hidden="true"><circle cx="8" cy="9" r="7" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="22" cy="9" r="7" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="10" cy="9" r="2.6" fill="currentColor"/><circle cx="24" cy="9" r="2.6" fill="currentColor"/></svg><span>atei os</span></div>
  <button class="newb" data-a="newidea">+ New idea</button>
  <a href="#home" data-i="home">Home</a>
+ <a href="#mywork" data-i="me">My work <small id="nMw"></small></a>
  <div class="grp">Your team</div>
  <a href="#strategist" data-i="target">Strategist</a>
  <a href="#scripts" data-i="pen">Scriptwriter</a>
@@ -55,7 +57,10 @@ aside a .dotg{margin-left:auto;width:7px;height:7px;border-radius:50%;background
  <a href="#editor" data-i="film">Editor <small id="nEd"></small></a>
  <a href="#calendar" data-i="cal">Social media manager</a>
  <div class="grp">Agency</div>
+ <a href="#team" data-i="team">Team</a>
+ <a href="#leads" data-i="leads">Leads</a>
  <a href="#clients" data-i="users">Clients</a>
+ <a href="#retainers" data-i="retainers">Retainers</a>
  <a href="#projects" data-i="board">Projects</a>
  <a href="#proposals" data-i="prop">Proposals</a>
  <a href="#tasks" data-i="check">Tasks <small id="nTk"></small></a>
@@ -65,8 +70,10 @@ aside a .dotg{margin-left:auto;width:7px;height:7px;border-radius:50%;background
  <a href="#rates" data-i="tag">Rate card</a>
  <div class="grp">Your stuff</div>
  <a href="#broll" data-i="folder">B-roll</a>
+ <a href="#sops" data-i="sops">SOPs</a>
  <a href="#brain" data-i="brain" style="margin-top:10px">Brain <small id="nBr"></small></a>
  <div class="sync" id="stat">Connecting…</div>
+ <div class="sync" id="meLine"></div>
  <button class="who" data-a="switch" id="who"></button>
 </aside>
 <style>
@@ -250,7 +257,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .lane h3{font-size:14px;padding:4px 6px 10px;display:flex;justify-content:space-between;letter-spacing:0}
 .pcard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px;margin-bottom:8px}
 .pcard b{display:block;font-weight:600;cursor:pointer;font-size:14px}.pcard em{font-style:normal;font-size:12px;color:var(--mute);display:block;margin:2px 0 8px}
-.pcard .ft{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:12px}
+.pcard .ft{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;font-size:12px}
 .mv{display:flex;gap:4px}.mv button{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--soft)}
 .rates{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
 .rate{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;cursor:pointer;text-align:left}
@@ -343,8 +350,9 @@ const ago=ts=>{if(!ts)return'';const d=Math.floor((Date.now()-ts)/864e5);return 
 const ftm=t=>{t=+t||0;const m=Math.floor(t/60),s=t-m*60;return m+':'+(s<10?'0':'')+s.toFixed(1)};
 const slug=s=>String(s||'file').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,50)||'file';
 
+const LSRC_=['Referral','Instagram','Facebook','TikTok','LinkedIn','Website','WhatsApp','Event','Cold outreach','Other'];
 const STAGES=['Brief','In production','Review','Delivered'];
-const TEAM=['Danmike','Telenexus','Freelancer'];
+const ADMIN_NAME='Danmike';
 const FUN=['TOFU','MOFU','BOFU'];
 const PST=['Idea','Scripted','Ready','Scheduled','Posted'];
 const FMT=['Reel','Carousel','Talking head','Flyer','Story','Text'];
@@ -352,19 +360,33 @@ const PLAT=['Instagram','TikTok','Facebook','LinkedIn','X','WhatsApp'];
 const FOLDERS=['Best shots','People','Product','Work & office','Laptop & screens','Location','Talking head','City','Events','Details'];
 const SECS=[['brand','The brand','Who they are in one line, what they sell and where'],['page','Their pages','Handles, follower counts, which platforms matter'],['goals','Vision & goals','What winning looks like this quarter'],['offer','Offer & pricing','Products, packages, prices, promos running'],['audience','Audience','Who buys, what they worry about, where they are'],['stories','Story bank','Real moments, customer wins, founder stories, behind the scenes'],['voice','Voice & tone','How they sound; words they use and never use'],['pillars','Content pillars','The 3 to 5 themes every post comes from'],['works','What works','Posts and formats that performed, and why'],['visual','Visual & editing style','Colours, fonts, pacing, creators to copy the edit style of'],['avoid','Never do','Claims, topics, competitors or words to stay away from']];
 const S={
- clients:{label:'Client',f:[['name','Name'],['sector','Sector',['ISP','Fintech','Real estate','Healthcare','Commodities','Retail','Tech','Manufacturing','Media','Education','Nonprofit','Agency','Other']],['status','Status',['Active','Lead','Paused','Past']],['color','Brand colour','color'],['contact','Contact person'],['phone','Phone'],['email','Email'],['site','Website / handle'],['services','Services'],['fee','Monthly retainer (KSh)','num'],['notes','Notes','area']]},
- projects:{label:'Project',f:[['title','Project'],['client','Client','client'],['stage','Stage',STAGES],['due','Due','date'],['owner','Owner',TEAM],['value','Value (KSh)','num'],['notes','Notes','area']]},
- tasks:{label:'Task',f:[['title','Task'],['client','Client','client'],['due','Due','date'],['owner','Owner',TEAM],['prio','Priority',['Normal','High','Low']],['notes','Notes','area']]},
+ clients:{label:'Client',f:[['name','Name'],['sector','Sector',['ISP','Fintech','Real estate','Healthcare','Commodities','Retail','Tech','Manufacturing','Media','Education','Nonprofit','Agency','Other']],['status','Status',['Active','Lead','Paused','Past']],['color','Brand colour','color'],['contact','Contact person'],['phone','Phone'],['email','Email'],['site','Website / handle'],['kra','KRA PIN'],['services','Services'],['fee','Monthly retainer (KSh)','num'],['notes','Notes','area']]},
+ projects:{label:'Project',f:[['title','Project'],['client','Client','client'],['stage','Stage',STAGES],['due','Due','date'],['owner','Owner','team'],['value','Value (KSh)','num'],['notes','Notes','area']]},
+ tasks:{label:'Task',f:[['title','Task'],['client','Client','client'],['due','Due','date'],['owner','Owner','team'],['prio','Priority',['Normal','High','Low']],['notes','Notes','area']]},
  posts:{label:'Post',f:[['title','Post'],['date','Date','date'],['client','Client','client'],['platform','Platform',PLAT],['format','Format',FMT],['funnel','Funnel',FUN],['status','Status',PST],['caption','Angle / caption','area']]},
  rates:{label:'Service',f:[['name','Service'],['group','Group',['Social media','Web & apps','Brand & design','Growth']],['unit','Unit',['per month','per project','per item','per hour']],['price','Price (KSh, blank = on quote)','num'],['desc','Includes','area']]},
  results:{label:'Post result',f:[['title','Post (hook or first line)'],['client','Client','client'],['date','Posted on','date'],['format','Format',FMT],['funnel','Funnel',FUN],['views','Views','num'],['followers','New followers','num'],['likes','Likes','num'],['comments','Comments','num'],['saves','Saves','num'],['shares','Shares','num'],['link','Link']]},
- reviews:{label:'Edit',f:[['title','What is being edited'],['client','Client','client'],['owner','Editor',TEAM],['due','Due','date']]},
+ reviews:{label:'Edit',f:[['title','What is being edited'],['client','Client','client'],['owner','Editor','team'],['due','Due','date']]},
  costs:{label:'Cost',f:[['client','Client','client'],['date','Date','date'],['kind','Type',['Hours','Freelancer','Ad spend','Tools','Other']],['hours','Hours','num'],['rate','Hourly rate, if not the usual (KSh)','num'],['amount','Amount (KSh, for anything but hours)','num'],['note','Note']]},
+ time:{label:'Time entry',f:[['client','Client','client'],['date','Date','date'],['hours','Hours','num'],['note','Note']]},
+ team:{label:'Team member'},claims:{label:'Login'},
+ leads:{label:'Lead',f:[['name','Contact person'],['company','Business'],['phone','Phone / WhatsApp'],['email','Email'],['source','Where they came from',LSRC_],['service','What they want'],['value','Estimated value (KSh)','num'],['stage','Stage',['New','Contacted','Proposal sent','Won','Lost']],['next','Next follow-up','date'],['notes','Notes','area']]},
+ sops:{label:'SOP'},
  reports:{label:'Report'},proposals:{label:'Proposal'},settings:{label:'Settings'},
  invoices:{label:'Invoice'},brains:{label:'Brain'},scripts:{label:'Script'},carousels:{label:'Carousel'},broll:{label:'Clip'}
 };
 const COLS=Object.keys(S);
-const D={};COLS.forEach(c=>D[c]=[]);
+const D={},R={};COLS.forEach(c=>{D[c]=[];R[c]=[]});
+const ROLES={'Account executive':['home','mywork','leads','retainers','sops','brain','strategist','scripts','carousels','editor','calendar','broll','clients','projects','proposals','tasks','reports','rates'],'Social media manager':['home','mywork','sops','retainers','brain','strategist','scripts','carousels','editor','calendar','broll','projects','tasks','reports'],'Content creator':['home','mywork','sops','brain','scripts','carousels','editor','calendar','broll','projects','tasks'],'Video editor':['mywork','sops','editor','broll','calendar','tasks'],'Developer':['mywork','sops','projects','tasks']};
+const ROLE_NOTE={'Account executive':'Client relationship: proposals, reports, plans, approvals','Social media manager':'Strategy, scripts, calendar and results','Content creator':'Scripts, carousels, shoots and b-roll','Video editor':'Edits and b-roll','Developer':'Website and app projects'};
+const ADMIN_ONLY=['invoices','costs','settings'];
+let ME={admin:true,name:ADMIN_NAME,role:'Super admin',tid:null,clients:null},UID=null,USER=null;
+const canSee=v=>ME&&(ME.admin||(ROLES[ME.role]||[]).includes(v));
+const teamNames=()=>[ADMIN_NAME,...R.team.filter(m=>m.name).map(m=>m.name).sort()];
+const myC=n=>ME.admin||(!!n&&(ME.clients||[]).includes(n));
+function scope(k){if(!ME||ME.admin){D[k]=R[k];return}const mine=x=>x.owner===ME.name;
+ D[k]=k==='clients'?R[k].filter(c=>myC(c.name)):k==='tasks'||k==='projects'||k==='reviews'?R[k].filter(x=>mine(x)||myC(x.client)):k==='time'?R[k].filter(x=>x.member===ME.tid):['team','rates','claims','settings'].includes(k)?R[k]:ADMIN_ONLY.includes(k)?[]:R[k].filter(x=>!('client' in x)||myC(x.client)||x.by===ME.name)}
+const scopeAll=()=>COLS.forEach(scope);
 let db=null,sample=null,assets=null,downloads=null,aiImg=false,aiWeb=false,mode='loading';
 let q='',flt='All',pClient='',imode='Reel',selSec='brand',per=30,selScript=null,selCar=null,selSlide=0,selRev=null,selVer=-1,mo=0,calAll=false,fbOpen=false;
 let rClient='',rMonth=TODAY.slice(0,7),selProp=null,propEdit=false,pPer='month',timer=null;try{timer=JSON.parse(localStorage.getItem('ateiTimer')||'null')}catch(e){}
@@ -372,18 +394,18 @@ let homeStory='',busyMsg={},weekly='',trend=[],trendSrc=[],flop={},chat=[];
 let cid='';try{cid=localStorage.getItem('ateiDemoCid')||''}catch(e){}
 
 /* ---------- storage ---------- */
-const setStat=()=>{$('#stat').textContent={live:'Synced',local:'Saved in this browser only',loading:'Connecting…',slow:'Still connecting…',error:'Database unreachable'}[mode]+(sample?' · Claude on':'')};
-function loadLocal(){if(!localStorage.getItem('ateiDemo2')){seedDemo();return}try{const j=JSON.parse(localStorage.getItem('ateiDemo2')||'null');if(j)COLS.forEach(c=>D[c]=j[c]||[])}catch(e){}}
-function saveLocal(){try{localStorage.setItem('ateiDemo2',JSON.stringify(D))}catch(e){}}
+const setStat=()=>{$('#stat').textContent={live:sb?'Synced with Supabase':'Synced',local:'Saved in this browser only',loading:'Connecting…',slow:'Still connecting…',error:'Database unreachable'}[mode]+(sample?' · Claude on':'')};
+function loadLocal(){if(!localStorage.getItem('ateiDemo3')){seedDemo();return}try{const j=JSON.parse(localStorage.getItem('ateiDemo3')||'null');if(j)COLS.forEach(c=>R[c]=j[c]||[])}catch(e){}scopeAll()}
+function saveLocal(){try{localStorage.setItem('ateiDemo3',JSON.stringify(R))}catch(e){}}
 async function save(col,o){
- const id=o.id||rid();const rec={...o};delete rec.id;rec.updated=Date.now();if(!rec.created)rec.created=rec.updated;
- const i=D[col].findIndex(x=>x.id===id);const r={id,...rec};if(i>=0)D[col][i]=r;else D[col].push(r);
+ const id=o.id||rid();const rec={...o};delete rec.id;rec.updated=Date.now();if(!rec.created)rec.created=rec.updated;if(ME){rec.by=ME.name;rec.byTid=ME.tid||'admin'}if(col==='leads'&&['Won','Lost'].includes(rec.stage)&&!rec.closedOn)rec.closedOn=TODAY;
+ const i=R[col].findIndex(x=>x.id===id);const r={id,...rec};if(i>=0)R[col][i]=r;else R[col].push(r);scope(col);
  if(db&&mode!=='local'){try{await db.doc(col+'/'+id).set(rec)}catch(e){toast('Could not save — '+(e.message||e))}}
  else saveLocal();
  render();return id}
 async function del(col,id,undo=true){
- const o=D[col].find(x=>x.id===id);if(!o)return;
- D[col]=D[col].filter(x=>x.id!==id);
+ const o=R[col].find(x=>x.id===id);if(!o)return;
+ R[col]=R[col].filter(x=>x.id!==id);scope(col);
  if(db&&mode!=='local'){try{await db.doc(col+'/'+id).delete()}catch(e){toast('Could not delete — '+(e.message||e));return}}else saveLocal();
  render();if(undo)toast(S[col].label+' deleted',()=>save(col,o))}
 let tt;
@@ -409,8 +431,15 @@ function seedDemo(){const d=n=>addD(TODAY,n),N=Date.now(),S='Savannah Fibre',A='
  data.settings=[{id:'main',rate:1500}];
  data.reports=[{id:'savannah-'+TODAY.slice(0,7),client:S,month:TODAY.slice(0,7),summary:'Reach more than doubled this month, led by the technician reels, which brought in most of the new followers. The free installation flyer reached few people; offers work better inside a story than on their own.',learned:['Real people beat graphics: technician reels got about 3x the usual views','Tips carousels get saved, which keeps them showing up for weeks','Stand-alone offer flyers reach few people'],next:['Two technician or customer reels a week','Put the free installation offer at the end of story reels','One tips carousel a week, built for saves']}];
  data.proposals=[{id:'pp1',no:'PR-2026-001',client:'Mwanga Clinic',contact:'Dr Achieng (sample)',date:d(-1),valid:d(29),status:'Sent',vat:true,items:[{d:'Social media — Growth',q:1,r:35000,unit:'per month'},{d:'Website development',q:1,r:120000,unit:'per project'}],brief:'New clinic wants bookings from Instagram and a website',content:{title:'Getting Mwanga Clinic booked out from Instagram',intro:'You have a new clinic and a community that does not know you yet. This proposal covers the website and the monthly content that turns followers into bookings.',understanding:'Mwanga Clinic opens in a busy neighbourhood and needs patients to find it, trust it and book. Today there is no website and an Instagram page with few posts.',approach:[{heading:'Learn the clinic first',body:'We build a brand brain: your doctors, services, prices and the questions patients ask most.'},{heading:'Content that answers real questions',body:'Short videos and carousels with your team answering what patients worry about, posted five times a week.'},{heading:'A website that books',body:'A fast site with services, prices and a WhatsApp booking button on every page.'}],deliverables:['20 posts a month: reels, carousels and stories','Monthly report with what worked and the next plan','Five-page website with WhatsApp booking'],timeline:[{phase:'Onboarding and brand brain',when:'Week 1'},{phase:'Website build and first month of content',when:'Weeks 2 to 4'},{phase:'Launch and first report',when:'Week 5'}],why:'We have built websites and run content for Kenyan businesses in fintech, internet, real estate and healthcare. We did it before.',next:['Reply to accept','Kick-off call this week','First invoice and onboarding form']}}];
- COLS.forEach(k=>D[k]=(data[k]||[]).map(o=>({created:N,updated:N,...o})));saveLocal()}
-function resetDemo(){try{localStorage.removeItem('ateiDemo2')}catch(e){}seedDemo();cid='savannah';selScript=selCar=selRev=null;trend=[];chat=[];weekly='';flop={};render();toast('Demo reset')}
+ data.leads=[{id:'l1',name:'Grace Wambui',company:'Mwangaza Bakery',phone:'0700000001',source:'Instagram',service:'Social media management',value:25000,stage:'Proposal sent',next:d(1)},{id:'l2',name:'Otieno (sample)',company:'Lakeside Motors',source:'Referral',service:'Website + Google Ads',value:150000,stage:'Contacted',next:d(-1)},{id:'l3',name:'Amina (sample)',company:'Pwani Spa',source:'WhatsApp',service:'Branding',value:60000,stage:'New',next:d(2)},{id:'l4',name:'Kevin (sample)',company:'Tuko Logistics',source:'LinkedIn',service:'Social media',value:35000,stage:'Lost',closedOn:d(-20)},{id:'l5',name:'Faith (sample)',company:'Kilele Homes',source:'Referral',service:'Social media',value:25000,stage:'Won',closedOn:d(-30)}];
+ data.clients[0].package=[{t:'Instagram carousels',q:8,o:'Achieng (sample)',d:20},{t:'Reels',q:4,o:'Brian (sample)',d:22},{t:'Monthly report',q:1,o:'Danmike',d:28}];data.clients[0].phone='0700000002';
+ data.clients[2].package=[{t:'Property listing posts',q:12,o:'Achieng (sample)',d:25}];
+ data.team=[{id:'tm1',name:'Achieng (sample)',role:'Social media manager',clients:['Savannah Fibre','Kilele Homes']},{id:'tm2',name:'Brian (sample)',role:'Video editor',clients:['Savannah Fibre']}];
+ data.settings[0]={...data.settings[0],kra:'P051234567X (sample)',paybill:'000000 (sample)',account:'ATEI'};
+ data.invoices[0].due=d(-3);
+ data.sops=[{id:'so1',title:'Onboarding a new retainer client',category:'Onboarding',body:'1. Send the signed proposal and first invoice (Danmike).\n2. Create the client WhatsApp group and add the account lead.\n3. Run the onboarding call and fill the brand brain in the OS.\n4. Agree content pillars and reporting day.\n5. Share social media access through Bitwarden, never by WhatsApp.\n6. Set the monthly package on the Retainers page.\n\nDone when: brain is over 70%, first month planned, invoice sent.'},{id:'so2',title:'Getting a video approved',category:'Video',body:'1. Upload the cut in Editor.\n2. Review it and leave notes at the right second.\n3. Send notes back as one batch.\n4. When it is right, send the client an approval link.\n5. Schedule it once the client approves.'}];
+ COLS.forEach(k=>R[k]=(data[k]||[]).map(o=>({created:N,updated:N,...o})));scopeAll();saveLocal()}
+function resetDemo(){try{localStorage.removeItem('ateiDemo3')}catch(e){}seedDemo();cid='savannah';selScript=selCar=selRev=null;trend=[];chat=[];weekly='';flop={};render();toast('Demo reset')}
 
 /* ---------- clients & brain ---------- */
 const PAL=['#ff6a13','#1d43c9','#0e8a79','#5b3fd9','#c42a6a','#a8670f','#2b7bd6','#111114'];
@@ -492,16 +521,18 @@ V.home=()=>{const c=C();const h=new Date().getHours();const gr=h<12?'Morning':h<
  <h1 class="greet">${gr}, Danmike.<br><span>What's the idea for ${esc(c.name)} today?</span></h1>
  <div class="ideas">${cards.map(([k,t,s,a,bg,fg])=>`<button class="idea" data-a="${esc(a)}"><div class="ph" style="background:${bg};color:${fg}"><span class="k">${k}</span>${esc(t.length>70?t.slice(0,68)+'…':t)}</div><b>${esc(t.length>48?t.slice(0,46)+'…':t)}</b><em>${esc(s)}</em></button>`).join('')}</div>
  <form class="ask" id="ideaF"><textarea name="t" id="ideaT" rows="2" placeholder="Say it messy. A moment from today, a client win, a reel you saw…" aria-label="Your idea"></textarea><div class="askb"><span class="acts">${['Reel','Slides','Not sure'].map(m=>`<button type="button" class="chip ${imode===m?'on':''}" data-a="imode:${m}">${m}</button>`).join('')}</span><button class="send" aria-label="Send to the team">↑</button></div></form>
- ${!sample?'<p class="note" style="text-align:center">In this demo the writing team works when you open it on claude.ai while signed in and allow Claude. Everything else works anywhere.</p>':''}
+ ${!sample?'<p class="note" style="text-align:center">Claude is not connected in this view, so the team can\'t write yet. Open this page on claude.ai and allow Claude when asked.</p>':''}
  <p class="cap">Every post takes the same six steps. The team walks it through them.</p>
  <div class="steps">${steps.map(([t,s,v],i)=>`<a class="step" href="#${v}"><b><i>${i+1}</i>${t}</b><span>${esc(s)}</span></a>`).join('')}</div>
  <section class="card wk"><div class="wkr"><b>Weekly review</b><span class="mute">Week of ${fd(addD(TODAY,-((new Date().getDay()+6)%7)))} · ${esc(c.name)}'s last 7 days and the week ahead</span><button class="lnk" data-a="weekly">Run it now</button></div>${busy('weekly')}${weekly?`<div class="out" id="wkOut">${esc(weekly)}</div>`:''}</section>
- <h2 class="sech">Agency today</h2>
- <div class="kpis"><div class="kpi"><span>Retainers a month</span><b>${ksh(mrr)}</b><span>${act.length} active clients</span></div><div class="kpi"><span>Awaiting payment</span><b>${ksh(out)}</b><span>${D.invoices.filter(i=>i.status==='Sent').length} invoices sent</span></div><div class="kpi"><span>Open tasks</span><b>${open.length}</b><span class="${od?'late':''}">${od} overdue</span></div><div class="kpi"><span>Margin this month</span><b>${(pr=>pr.rev?Math.round(pr.margin)+'%':'—')(profitTotals('month'))}</b><span><a class="lnk" href="#profit" style="font-size:12px">Profit per client</a></span></div></div>
+ ${ME.admin?`<h2 class="sech">Agency today</h2>
+ ${retPending().length?`<section class="card" style="margin-bottom:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;border-color:var(--bof)"><b style="flex:1">${mName(ymNow)} retainer work isn't created yet for ${retPending().length} client${retPending().length===1?'':'s'}.</b><button class="btn" data-a="retall">Create it now</button></section>`:''}${busy('ret')}
+ <div class="kpis"><div class="kpi"><span>Retainers a month</span><b>${ksh(mrr)}</b><span>${act.length} active clients</span></div><div class="kpi"><span>Invoiced this month</span><b>${ksh(D.invoices.filter(i=>i.status!=='Draft'&&(i.date||'').startsWith(ymNow)).reduce((a,i)=>a+invTotal(i).s,0))}</b><span>before VAT</span></div><div class="kpi"><span>Awaiting payment</span><b>${ksh(out)}</b><span class="${chaseList().some(i=>late(i.due))?'late':''}">${chaseList().filter(i=>late(i.due)).length} overdue · <a class="lnk" href="#invoices" style="font-size:12px">chase</a></span></div><div class="kpi"><span>Win rate, 90 days</span><b>${(cl=>cl.length?Math.round(cl.filter(l=>l.stage==='Won').length/cl.length*100)+'%':'—')(D.leads.filter(l=>['Won','Lost'].includes(l.stage)&&(l.closedOn||'')>=addD(TODAY,-90)))}</b><span><a class="lnk" href="#leads" style="font-size:12px">${D.leads.filter(l=>!['Won','Lost'].includes(l.stage)).length} open leads</a></span></div><div class="kpi"><span>Open tasks</span><b>${open.length}</b><span class="${od?'late':''}">${od} overdue</span></div><div class="kpi"><span>Margin this month</span><b>${(pr=>pr.rev?Math.round(pr.margin)+'%':'—')(profitTotals('month'))}</b><span><a class="lnk" href="#profit" style="font-size:12px">Profit per client</a></span></div></div>
+ ${(rk=>rk.length?`<section class="card" style="margin-bottom:16px"><h2>Clients that need attention</h2>${rk.map(([c,h])=>`<div class="row" data-a="pick:${esc(c.id)}" style="cursor:pointer">${av(c,28)}<div class="t"><b>${esc(c.name)}</b><em>${esc(h.why.join(' · '))}</em></div><span class="tag ${h.cls}">${h.label} · ${h.s}</span></div>`).join('')}</section>`:'')(D.clients.filter(c=>c.status==='Active').map(c=>[c,health(c)]).filter(([,h])=>h.s<75).sort((a,b)=>a[1].s-b[1].s).slice(0,6))}
  <div class="cols2"><section class="card"><h2>Due in the next 7 days <a class="btn ghost sm" href="#tasks">All tasks</a></h2>
  ${soon.length?soon.map(x=>x.k==='t'?`<div class="row"><input type="checkbox" class="chk" data-a="done:${esc(x.id)}" aria-label="Mark done"><div class="t"><b>${esc(x.title)}</b><em>${esc(x.client||'Internal')} · ${esc(x.owner||'')}</em></div><span class="due ${late(x.due)?'late':''}">${dueTxt(x.due)}</span></div>`:`<div class="row" data-a="edit:projects:${esc(x.id)}" style="cursor:pointer"><span class="tag">${esc(x.stage)}</span><div class="t"><b>${esc(x.title)}</b><em>${esc(x.client||'')}</em></div><span class="due ${late(x.due)?'late':''}">${dueTxt(x.due)}</span></div>`).join(''):empty('Nothing due this week.')}
  <form class="acts" id="qa" style="margin-top:12px;flex-wrap:nowrap"><input name="t" placeholder="Quick task" aria-label="Quick task"><input name="d" type="date" value="${TODAY}" style="width:150px;flex:none" aria-label="Due"><button class="btn">Add</button></form></section>
- <section class="card"><h2>Delivery pipeline <a class="btn ghost sm" href="#projects">Board</a></h2><div class="bars">${STAGES.map(s=>{const n=D.projects.filter(p=>p.stage===s).length;const mx=Math.max(1,...STAGES.map(z=>D.projects.filter(p=>p.stage===z).length));return`<div class="b"><span>${s}</span><div><i style="width:${n/mx*100}%"></i></div><b>${n}</b></div>`}).join('')}</div></section></div>`};
+ <section class="card"><h2>Delivery pipeline <a class="btn ghost sm" href="#projects">Board</a></h2><div class="bars">${STAGES.map(s=>{const n=D.projects.filter(p=>p.stage===s).length;const mx=Math.max(1,...STAGES.map(z=>D.projects.filter(p=>p.stage===z).length));return`<div class="b"><span>${s}</span><div><i style="width:${n/mx*100}%"></i></div><b>${n}</b></div>`}).join('')}</div></section></div>`:''}`};
 
 function sphere(c){let d='';const N=520,g=Math.PI*(3-Math.sqrt(5));
  for(let i=0;i<N;i++){const y=1-i/(N-1)*2,r=Math.sqrt(1-y*y),t=g*i,x=Math.cos(t)*r,z=Math.sin(t)*r;if(z<-.15)continue;const w=1+.12*Math.sin(i*1.7);const px=170+x*140*w,py=170+y*140*w;const s=1.1+z*1.6;d+=`<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${s.toFixed(2)}" fill="${i%9===0?'#7b61ff':'currentColor'}" opacity="${(.35+z*.6).toFixed(2)}"/>`}
@@ -535,7 +566,7 @@ V.scripts=()=>{const c=C();const list=D.scripts.filter(s=>s.client===c.name).sor
  <form class="ask" id="dumpF" style="max-width:none"><textarea name="t" rows="4" placeholder="What happened this week for ${esc(c.name)}? Launches, client wins, customer questions, a funny moment in the office…" aria-label="Weekly dump"></textarea><div class="askb"><span class="mute" style="font-size:12px">Writes 3 scripts with 5 hooks each</span><button class="send" aria-label="Write scripts">↑</button></div></form></div>
  ${s?`<section class="card side"><div class="acts" style="justify-content:space-between"><span class="lbl" style="margin:0">Script · ${fd(ymd(new Date(s.created||Date.now())))}</span><button class="lnk" data-a="closescript">Close</button></div><h2>${esc(s.title)}</h2>
  <div class="acts"><span class="tag ${esc(s.funnel)}">${esc(s.funnel)}</span><select id="sSt" style="width:auto;min-height:32px;padding:2px 8px;font-size:13px" aria-label="Status">${opt(['Draft','Scripted','Filmed'],s.status)}</select></div>
- <div class="acts" style="margin-top:10px"><button class="btn sm" data-a="fb">Keep working on it</button><button class="btn ghost sm" data-a="copyscript">Copy</button><button class="btn ghost sm" data-a="hooks">5 new hooks</button><button class="btn ghost sm" data-a="s2car">Make a carousel</button></div>
+ <div class="acts" style="margin-top:10px"><button class="btn sm" data-a="fb">Keep working on it</button><button class="btn ghost sm" data-a="copyscript">Copy</button><button class="btn ghost sm" data-a="hooks">5 new hooks</button><button class="btn ghost sm" data-a="s2car">Make a carousel</button></div>${apprUI('scripts',s.id)}
  ${fbOpen?`<form id="fbF" class="acts" style="margin-top:10px;flex-wrap:nowrap"><input name="t" placeholder="What should change? e.g. shorter, more Sheng, stronger CTA" aria-label="Feedback"><button class="btn sm">Rewrite</button></form>`:''}${busy('sedit')}
  <span class="lbl" style="margin-top:14px">Pick a hook</span><div class="hooks">${(s.hooks||[]).map((h,i)=>`<button class="hk ${h===s.hook?'on':''}" data-a="hook:${i}">${esc(h)}</button>`).join('')}</div>
  ${s.structure?`<p style="font-size:13px" class="mute"><b>Structure:</b> ${esc(s.structure)}</p>`:''}
@@ -550,7 +581,7 @@ V.carousels=()=>{const c=C();const list=D.carousels.filter(x=>x.client===c.name)
   det=`<section class="card" style="margin-top:16px"><div class="acts" style="justify-content:space-between"><h2 style="margin:0">${esc(car.title)}</h2><div class="acts">${['dark','light','brand'].map(t=>`<button class="chip ${(car.theme||'dark')===t?'on':''}" data-a="cth:${t}">${t[0].toUpperCase()+t.slice(1)}</button>`).join('')}</div></div>
   <div class="slides">${(car.slides||[]).map((s,i)=>`<button class="sl ${i===0?'first':''} ${i===selSlide?'on':''}" data-a="slide:${i}" style="background:${th.bg};color:${th.ink}"><div><div>${s.kicker?`<span class="k" style="color:${th.acc}">${esc(s.kicker)}</span>`:''}<span class="h">${esc(s.headline)}</span>${s.body?`<span class="b">${esc(s.body)}</span>`:''}<span class="f"><span>${esc(c.site||c.name)}</span><span>${i===0?'swipe →':`${i+1}/${n}`}</span></span></div></div></button>`).join('')}</div>
   <div class="fg" style="margin-top:6px"><label><span>Slide ${selSlide+1} kicker</span><input id="slK" value="${esc(sl.kicker)}"></label><label><span>Headline</span><input id="slH" value="${esc(sl.headline)}"></label><label class="full"><span>Body</span><textarea id="slB" rows="2">${esc(sl.body)}</textarea></label><label class="full"><span>Caption</span><textarea id="cCap" rows="4">${esc(car.caption)}</textarea></label></div>
-  <div class="acts" style="margin-top:12px"><button class="btn" data-a="saveslide">Save</button><button class="btn ghost" data-a="addslide">Add slide</button><button class="btn ghost" data-a="rmslide">Remove slide</button><button class="btn ghost" data-a="dlcar">Download PNGs</button><button class="btn ghost" data-a="copycap">Copy caption</button><button class="lnk" style="color:var(--red);margin-left:auto" data-a="delcar">Delete</button></div>${busy('dl')}</section>`}
+  <div class="acts" style="margin-top:12px"><button class="btn" data-a="saveslide">Save</button><button class="btn ghost" data-a="addslide">Add slide</button><button class="btn ghost" data-a="rmslide">Remove slide</button><button class="btn ghost" data-a="dlcar">Download PNGs</button><button class="btn ghost" data-a="copycap">Copy caption</button>${apprUI('carousels',car.id)}<button class="lnk" style="color:var(--red);margin-left:auto" data-a="delcar">Delete</button></div>${busy('dl')}</section>`}
  return head(`Carousel builder`,`Takes an idea or a script and turns it into a ${c.name} carousel, ready to download as PNGs.`)
  +`<div class="split" style="grid-template-columns:minmax(0,1fr) minmax(0,380px)"><div>${busy('car')}<div class="g3">${list.map(x=>`<button class="sc ${x.id===selCar?'on':''}" data-a="car:${esc(x.id)}"><b>${esc(x.title)}</b><em>${(x.slides||[]).length} slides · ${ago(x.created)}</em></button>`).join('')||empty('No carousels yet.')}</div></div>
  <form class="card" id="carF"><h2>New carousel</h2><textarea name="t" rows="4" placeholder="The idea, a list of tips, or paste a caption…" aria-label="Carousel idea"></textarea><span class="lbl" style="margin-top:10px">or start from a script</span><select name="s" aria-label="From script">${'<option value="">—</option>'+sc.map(s=>`<option value="${esc(s.id)}">${esc(s.title)}</option>`).join('')}</select><button class="btn" style="margin-top:12px">Build it</button></form></div>${det}`};
@@ -559,11 +590,11 @@ V.editor=()=>{const c=C();const list=D.reviews.filter(r=>r.client===c.name).sort
  const stTag=s=>`<span class="tag ${s==='Approved'?'ok':s==='Needs changes'?'bad':'warn'}">${esc(s||'Editing')}</span>`;
  let det='';if(r){const vs=r.versions||[];const vi=selVer<0||selVer>=vs.length?vs.length-1:selVer;const v=vs[vi];const ns=(r.notes||[]).filter(n=>n.v===vi);
   det=`<div class="split" style="margin-top:16px"><section class="card"><div class="acts" style="justify-content:space-between;margin-bottom:10px"><div class="acts"><select id="verS" style="width:auto;min-height:34px;font-size:13px" aria-label="Version">${vs.map((x,i)=>`<option value="${i}" ${i===vi?'selected':''}>v${i+1}${i===vs.length-1?' · newest':''}</option>`).join('')}</select><b>${esc(r.title)}</b></div><button class="lnk" data-a="closerev">Close</button></div>
-  ${v?`<video class="vid" id="vid" src="/_blob/${esc(v.asset)}" controls playsinline preload="metadata"></video><form id="noteF" class="acts" style="margin-top:10px;flex-wrap:nowrap"><input name="t" id="noteT" placeholder="Pause anywhere, type what should change, press Enter" aria-label="Note"><button class="btn">Add</button></form>`:empty('No cut uploaded yet. Upload the first version.')}
+  ${v?`<video class="vid" id="vid" src="${esc(blobUrl(v.asset))}" controls playsinline preload="metadata"></video><form id="noteF" class="acts" style="margin-top:10px;flex-wrap:nowrap"><input name="t" id="noteT" placeholder="Pause anywhere, type what should change, press Enter" aria-label="Note"><button class="btn">Add</button></form>`:empty('No cut uploaded yet. Upload the first version.')}
   <div class="acts" style="margin-top:10px"><button class="btn ghost sm" data-a="upver" ${assets?'':'disabled'}>Upload ${vs.length?'new version':'first cut'}</button>${!assets?'<span class="note" style="margin:0">Uploads need editor access to this page.</span>':''}</div>${busy('upv')}</section>
   <section class="card side"><h2 style="font-size:18px">Your notes</h2><p class="mute" style="font-size:13px;margin:0">${ns.length?'':'No notes on this version yet. '}When you're done, send them all at once.</p><div class="notes">${ns.sort((a,b)=>a.t-b.t).map(n=>`<div class="nt ${n.done?'done':''}"><button data-a="seek:${n.t}">${ftm(n.t)}</button><span style="flex:1">${esc(n.text)}</span><input type="checkbox" class="chk" ${n.done?'checked':''} data-a="ndone:${esc(n.id)}" aria-label="Resolved"></div>`).join('')}</div>
   <button class="btn" style="width:100%;justify-content:center" data-a="sendback" ${ns.filter(n=>!n.done).length?'':'disabled'}>Send back to editor</button>
-  <div class="card" style="margin-top:12px;display:flex;gap:12px;align-items:center;padding:12px"><button class="btn sm" data-a="approve">Approve</button><span class="mute" style="font-size:12px">${stTag(r.status)} Nothing posts on its own.</span></div>
+  ${apprUI('reviews',r.id)}<div class="card" style="margin-top:12px;display:flex;gap:12px;align-items:center;padding:12px"><button class="btn sm" data-a="approve">Approve</button><span class="mute" style="font-size:12px">${stTag(r.status)} Nothing posts on its own.</span></div>
   <p class="note">Editor: ${esc(r.owner||'—')}${r.due?' · due '+fd(r.due):''} · <button class="lnk" data-a="edit:reviews:${esc(r.id)}">Edit details</button></p></section></div>`}
  return head(`Editor`,`Upload each cut, pause anywhere and leave notes on the frame, send them back as one batch, approve when it's right.`,`<button class="btn" data-a="new:reviews">New edit</button>`)
  +`<div class="g3">${list.map(x=>`<button class="sc ${x.id===selRev?'on':''}" data-a="rev:${esc(x.id)}"><span>${stTag(x.status)}</span><b>${esc(x.title)}</b><em>${(x.versions||[]).length} version${(x.versions||[]).length===1?'':'s'} · ${(x.notes||[]).filter(n=>!n.done).length} open notes</em><em>${esc(x.owner||'')}${x.due?' · due '+fd(x.due):''}</em></button>`).join('')||empty(`No edits for ${esc(c.name)} yet.`)}</div>${det}`};
@@ -571,7 +602,7 @@ V.editor=()=>{const c=C();const list=D.reviews.filter(r=>r.client===c.name).sort
 V.broll=()=>{const c=C();const all=D.broll.filter(b=>b.client===c.name);const sorted=all.filter(b=>b.folder);
  const fold={};sorted.forEach(b=>(fold[b.folder]=fold[b.folder]||[]).push(b));const un=all.filter(b=>!b.folder);
  const tags={};all.forEach(b=>(b.tags||[]).forEach(t=>tags[t]=(tags[t]||0)+1));const tt=Object.entries(tags).sort((a,b)=>b[1]-a[1]).slice(0,10);
- const th=b=>`<button data-a="clip:${esc(b.id)}" aria-label="${esc(b.name||'clip')}">${b.kind==='video'?`<video src="/_blob/${esc(b.asset)}#t=0.5" muted preload="metadata"></video>`:`<img src="/_blob/${esc(b.asset)}" alt="" loading="lazy">`}</button>`;
+ const th=b=>`<button data-a="clip:${esc(b.id)}" aria-label="${esc(b.name||'clip')}">${b.kind==='video'?`<video src="${esc(blobUrl(b.asset))}#t=0.5" muted preload="metadata"></video>`:`<img src="${esc(blobUrl(b.asset))}" alt="" loading="lazy">`}</button>`;
  const box=(n,l)=>`<section class="card fd"><h3><span>${esc(n)}</span><small>${l.length}</small></h3><div class="thumbs">${l.slice(0,18).map(th).join('')}</div></section>`;
  return head(`Sorting ${esc(c.name)}'s <span>b-roll</span>`,`${all.length} clips, ${sorted.length} sorted. Upload photos and videos; Claude looks at each one and files it.`,`<button class="btn ghost" data-a="upload" ${assets?'':'disabled'}>Upload clips</button><button class="btn" data-a="sortb" ${un.length?'':'disabled'}>Sort my b-roll</button>`)
  +(!assets?'<p class="note">Uploads work in the full workspace, not in this demo.</p>':'')+busy('up')+busy('sort')
@@ -595,7 +626,7 @@ V.calendar=()=>{const c=C();const base=new Date();base.setDate(1);base.setMonth(
 
 V.clients=()=>head(`Clients`,'',`<button class="btn" data-a="new:clients">Add client</button>`)+`<div class="tools"><input id="q" placeholder="Search clients" value="${esc(q)}" aria-label="Search">${['All','Active','Lead','Paused','Past'].map(s=>`<button class="chip ${flt===s?'on':''}" data-a="flt:${s}">${s}</button>`).join('')}</div><div id="list"></div>`;
 L.clients=()=>{const rows=D.clients.filter(c=>(flt==='All'||c.status===flt)&&match(c)).sort(byName);
- return rows.length?`<table class="stack"><thead><tr><th>Client</th><th>Status</th><th>Brain</th><th>Open projects</th><th>Contact</th><th style="text-align:right">Retainer</th></tr></thead><tbody>${rows.map(c=>`<tr data-a="edit:clients:${esc(c.id)}"><td><span style="display:flex;gap:10px;align-items:center">${av(c,30)}<span><b>${esc(c.name)}</b><br><span class="mute" style="font-size:12px">${esc(c.sector||'')}${c.site?' · '+esc(c.site):''}</span></span></span></td><td><span class="tag ${c.status==='Active'?'ok':c.status==='Lead'?'warn':''}">${esc(c.status)}</span></td><td>${pct(c)}%</td><td>${D.projects.filter(p=>p.client===c.name&&p.stage!=='Delivered').length}</td><td>${esc(c.contact||'')}${c.phone?'<br>'+esc(c.phone):''}</td><td class="n">${c.fee?ksh(c.fee):''}</td></tr>`).join('')}</tbody></table>`:empty('No clients match.')};
+ return rows.length?`<table class="stack"><thead><tr><th>Client</th><th>Status</th><th>Health</th><th>Brain</th><th>Open projects</th><th>Contact</th><th style="text-align:right">Retainer</th></tr></thead><tbody>${rows.map(c=>`<tr data-a="edit:clients:${esc(c.id)}"><td><span style="display:flex;gap:10px;align-items:center">${av(c,30)}<span><b>${esc(c.name)}</b><br><span class="mute" style="font-size:12px">${esc(c.sector||'')}${c.site?' · '+esc(c.site):''}</span></span></span></td><td><span class="tag ${c.status==='Active'?'ok':c.status==='Lead'?'warn':''}">${esc(c.status)}</span></td><td>${c.status==='Active'?(h=>`<span class="tag ${h.cls}" title="${esc(h.why.join(', ')||'All good')}">${h.label} · ${h.s}</span>`)(health(c)):'<span class="mute">—</span>'}</td><td>${pct(c)}%</td><td>${D.projects.filter(p=>p.client===c.name&&p.stage!=='Delivered').length}</td><td>${esc(c.contact||'')}${c.phone?'<br>'+esc(c.phone):''}</td><td class="n">${ME.admin&&c.fee?ksh(c.fee):''}</td></tr>`).join('')}</tbody></table>`:empty('No clients match.')};
 
 V.projects=()=>head(`Projects`,'',`<button class="btn" data-a="new:projects">New project</button>`)+`<div class="tools"><input id="q" placeholder="Search projects" value="${esc(q)}" aria-label="Search"><select id="pc" aria-label="Filter by client">${opt(clientNames(),pClient,'All clients')}</select></div><div id="list"></div>`;
 L.projects=()=>{const ps=D.projects.filter(p=>match(p)&&(!pClient||p.client===pClient));
@@ -608,7 +639,7 @@ L.tasks=()=>{const ts=D.tasks.filter(match);const open=ts.filter(t=>!t.done);
  return`<div style="display:grid;gap:14px">${g.filter(x=>x[1].length).map(([n,a])=>`<section class="card"><h2>${n} <span class="tag ${n==='Overdue'?'bad':''}">${a.length}</span></h2>${a.sort((x,y)=>(x.due||'').localeCompare(y.due||'')).map(t=>`<div class="row"><input type="checkbox" class="chk" ${t.done?'checked':''} data-a="done:${esc(t.id)}" aria-label="Done"><div class="t" data-a="edit:tasks:${esc(t.id)}" style="cursor:pointer"><b style="${t.done?'text-decoration:line-through;opacity:.6':''}">${esc(t.title)}</b><em>${esc(t.client||'Internal')} · ${esc(t.owner||'')}</em></div>${t.prio==='High'?'<span class="tag bad">High</span>':''}<span class="due ${!t.done&&late(t.due)?'late':''}">${dueTxt(t.due)}</span></div>`).join('')}</section>`).join('')||empty('No tasks yet.')}</div>`};
 
 V.invoices=()=>{const sum=s=>D.invoices.filter(i=>i.status===s).reduce((a,i)=>a+invTotal(i).t,0);
- return head(`Invoices`,'',`<button class="btn" data-a="new:invoices">New invoice</button>`)+`<div class="kpis"><div class="kpi"><span>Drafts</span><b>${ksh(sum('Draft'))}</b></div><div class="kpi"><span>Sent, unpaid</span><b>${ksh(sum('Sent'))}</b></div><div class="kpi"><span>Paid</span><b>${ksh(sum('Paid'))}</b></div></div><div class="tools"><input id="q" placeholder="Search invoices" value="${esc(q)}" aria-label="Search"></div><div id="list"></div>`};
+ return head(`Invoices`,'',`<button class="btn ghost" data-a="bizform">Payment details</button><button class="btn" data-a="new:invoices">New invoice</button>`)+chaseHtml()+(biz().paybill||biz().till||biz().bank?'':'<p class="note" style="margin:-6px 0 14px">Add your M-Pesa and KRA details under Payment details so they show on invoices and reminders.</p>')+`<div class="kpis"><div class="kpi"><span>Drafts</span><b>${ksh(sum('Draft'))}</b></div><div class="kpi"><span>Sent, unpaid</span><b>${ksh(sum('Sent'))}</b></div><div class="kpi"><span>Paid</span><b>${ksh(sum('Paid'))}</b></div></div><div class="tools"><input id="q" placeholder="Search invoices" value="${esc(q)}" aria-label="Search"></div><div id="list"></div>`};
 L.invoices=()=>{const rows=D.invoices.filter(match).sort((a,b)=>(b.no||'').localeCompare(a.no||''));
  return rows.length?`<table class="stack"><thead><tr><th>Invoice</th><th>Client</th><th>Issued</th><th>Due</th><th>Status</th><th style="text-align:right">Total</th></tr></thead><tbody>${rows.map(i=>{const st=i.status==='Sent'&&late(i.due)?'Overdue':i.status;return`<tr data-a="view:${esc(i.id)}"><td><b>${esc(i.no)}</b></td><td>${esc(i.client)}</td><td>${fd(i.date)}</td><td>${fd(i.due)}</td><td><span class="tag ${st==='Paid'?'ok':st==='Overdue'?'bad':st==='Sent'?'warn':''}">${esc(st)}</span></td><td class="n">${ksh(invTotal(i).t)}</td></tr>`}).join('')}</tbody></table>`:empty('No invoices yet.')};
 
@@ -624,7 +655,7 @@ const nextYm=ym=>{const d=pd(ym+'-01');d.setMonth(d.getMonth()+1);return ymd(d).
 const DOCHEAD=(l,r)=>`<div class="dh" data-blk><div><b>Atei Devops</b><i>We did it before</i></div><div style="text-align:right" class="mu">${l}<br><b style="font-size:15px">${r}</b></div></div>`;
 const DOCFOOT=r=>`<div class="ft" data-blk><span>Atei Devops · ateidevops.co.ke · 0795203468 · danmikeatei952@gmail.com</span><span>${r}</span></div>`;
 function loadJs(src,ok){return ok()?Promise.resolve():new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('Could not load the PDF tool'));document.head.appendChild(s)})}
-async function pdfOf(id,filename,key){if(!downloads)return toast('Downloads aren\'t available in this view');
+async function pdfOf(id,filename,key){
  await run(key,'Making the PDF…',async()=>{
   await loadJs('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',()=>window.html2canvas);
   await loadJs('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',()=>window.jspdf);
@@ -638,7 +669,7 @@ async function pdfOf(id,filename,key){if(!downloads)return toast('Downloads aren
    if(en<H){const cut=blks.filter(([t,bm])=>t>st+60&&t<en&&bm>en).map(x=>x[0]);if(cut.length)en=Math.max(...cut)-6}
    const sc=document.createElement('canvas');sc.width=cv.width;sc.height=Math.max(1,Math.ceil((en-st)*s));const g=sc.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,sc.width,sc.height);g.drawImage(cv,0,-Math.round(st*s));
    if(!first)pdf.addPage();pdf.addImage(sc.toDataURL('image/jpeg',.92),'JPEG',0,mt,pw,(en-st)*pw/W);first=false;st=en}
-  try{await downloads.save({filename,data:pdf.output('blob')})}catch(e){if(e.code!=='declined')throw new Error(e.message||e.code)}})}
+  await saveFile(filename,pdf.output('blob'))})}
 
 /* ---------- reports ---------- */
 function mstats(c,ym){const l=D.results.filter(r=>r.client===c.name&&ymOf(r.date)===ym);const sm=k=>l.reduce((a,r)=>a+(+r[k]||0),0);const v=sm('views');return{l,views:v,fol:sm('followers'),ss:sm('saves')+sm('shares'),eng:v?l.reduce((a,r)=>a+eng(r),0)/v*100:0,n:l.length}}
@@ -685,7 +716,7 @@ V.proposals=()=>{const list=D.proposals.slice().sort((a,b)=>(b.no||'').localeCom
  +`<div class="g3">${list.map(x=>`<button class="sc ${x.id===selProp?'on':''}" data-a="prop:${esc(x.id)}"><span>${st(x.status)}</span><b>${esc((x.content&&x.content.title)||x.client)}</b><em>${esc(x.no)} · ${esc(x.client)}</em><em>${esc(propSum(x))}</em></button>`).join('')||empty('No proposals yet.')}</div>${p?propDetail(p,st):''}`};
 function propDetail(p,st){const c=p.content||{},t=propTot(p);const li=a=>(a||[]).filter(Boolean).map(x=>`<li>${esc(x)}</li>`).join('');
  const bar=`<section class="card" style="margin-bottom:14px"><div class="acts" style="justify-content:space-between"><div class="acts">${st(p.status)}<b>${esc(p.no)}</b><span class="mute" style="font-size:13px">for ${esc(p.client)} · valid until ${fd(p.valid)}</span></div><button class="lnk" data-a="closeprop">Close</button></div>
- <div class="acts" style="margin-top:12px"><button class="btn sm" data-a="ppdf">Download PDF</button><button class="btn ghost sm" data-a="pcopy">Copy text</button><button class="btn ghost sm" data-a="pedit">${propEdit?'Back to the proposal':'Edit wording'}</button><button class="btn ghost sm" data-a="pgen">✦ Rewrite</button>${p.status==='Draft'?'<button class="btn ghost sm" data-a="pstat:Sent">Mark sent</button>':''}${p.status!=='Accepted'?'<button class="btn sm" style="background:var(--grn)" data-a="paccept">Accepted → project + invoice</button>':''}${p.status!=='Declined'&&p.status!=='Accepted'?'<button class="btn ghost sm" data-a="pstat:Declined">Declined</button>':''}<button class="lnk" style="color:var(--red);margin-left:auto" data-a="pdel">Delete</button></div>
+ <div class="acts" style="margin-top:12px"><button class="btn sm" data-a="ppdf">Download PDF</button><button class="btn ghost sm" data-a="pcopy">Copy text</button><button class="btn ghost sm" data-a="pedit">${propEdit?'Back to the proposal':'Edit wording'}</button><button class="btn ghost sm" data-a="pgen">✦ Rewrite</button>${p.status==='Draft'?'<button class="btn ghost sm" data-a="pstat:Sent">Mark sent</button>':''}${p.status!=='Accepted'&&ME.admin?'<button class="btn sm" style="background:var(--grn)" data-a="paccept">Accepted → project + invoice</button>':''}${p.status!=='Accepted'&&!ME.admin?'<span class="mute" style="font-size:12px">The super admin marks it accepted.</span>':''}${p.status!=='Declined'&&p.status!=='Accepted'?'<button class="btn ghost sm" data-a="pstat:Declined">Declined</button>':''}<button class="lnk" style="color:var(--red);margin-left:auto" data-a="pdel">Delete</button></div>
  ${p.status==='Accepted'?`<p class="note">Accepted ${fd(p.acceptedOn)}. <a class="lnk" href="#projects" style="font-size:12px">Project</a> and a draft <a class="lnk" href="#invoices" style="font-size:12px">invoice</a> were created.</p>`:''}${busy('prop')}</section>`;
  if(propEdit)return bar+`<section class="card"><div class="fg"><label class="full"><span>Title</span><input id="pT" value="${esc(c.title)}"></label><label class="full"><span>Intro</span><textarea id="pI" rows="3">${esc(c.intro)}</textarea></label><label class="full"><span>What we heard</span><textarea id="pU" rows="4">${esc(c.understanding)}</textarea></label><label class="full"><span>Our approach: a heading line, then its text; a blank line between sections</span><textarea id="pA" rows="8">${esc((c.approach||[]).map(a=>a.heading+'\n'+a.body).join('\n\n'))}</textarea></label><label class="full"><span>What you get, one per line</span><textarea id="pD" rows="5">${esc((c.deliverables||[]).join('\n'))}</textarea></label><label class="full"><span>Timeline, one per line as "Phase — when"</span><textarea id="pL" rows="4">${esc((c.timeline||[]).map(x=>x.phase+' — '+x.when).join('\n'))}</textarea></label><label class="full"><span>Why Atei Devops</span><textarea id="pW" rows="3">${esc(c.why)}</textarea></label><label class="full"><span>Next steps, one per line</span><textarea id="pN" rows="3">${esc((c.next||[]).join('\n'))}</textarea></label></div><button class="btn" style="margin-top:12px" data-a="psave">Save wording</button></section>`;
  return bar+`<div class="docw"><div class="doc" id="doc">${DOCHEAD('Proposal '+esc(p.no),fd(p.date))}
@@ -700,8 +731,8 @@ function propDetail(p,st){const c=p.content||{},t=propTot(p);const li=a=>(a||[])
  ${(c.next||[]).length?`<div data-blk><h2>Next steps</h2><ul>${li(c.next)}</ul></div>`:''}
  <div data-blk><h2>Acceptance</h2><div class="sig"><div>For ${esc(p.client)}: name, signature, date</div><div>For Atei Devops: Danmike</div></div></div>
  ${DOCFOOT(esc(p.no))}</div></div>`}
-function newProp(){const rs=D.rates.slice().sort((a,b)=>(a.group||'').localeCompare(b.group||'')||(+a.price||0)-(+b.price||0));
- dlg.innerHTML=`<form id="npf"><h2>New proposal</h2><div class="fg"><label><span>Client or prospect</span><input name="client" list="cln" required placeholder="Type a name"><datalist id="cln">${clientNames().map(n=>`<option value="${esc(n)}"></option>`).join('')}</datalist></label><label><span>Contact person (optional)</span><input name="contact"></label>
+function newProp(pre){const rs=D.rates.slice().sort((a,b)=>(a.group||'').localeCompare(b.group||'')||(+a.price||0)-(+b.price||0));
+ dlg.innerHTML=`<form id="npf"><h2>New proposal</h2><div class="fg"><label><span>Client or prospect</span><input name="client" list="cln" required placeholder="Type a name" value="${esc(pre||'')}"><datalist id="cln">${clientNames().map(n=>`<option value="${esc(n)}"></option>`).join('')}</datalist></label><label><span>Contact person (optional)</span><input name="contact"></label>
  <div class="full"><span class="lbl">Services</span>${rs.map(x=>`<div class="svc"><input type="checkbox" class="chk" name="s" value="${esc(x.id)}" aria-label="${esc(x.name)}"><span>${esc(x.name)}<em>${esc(x.unit||'')}</em></span><input type="number" min="1" value="1" data-q="${esc(x.id)}" aria-label="Quantity"><input type="number" placeholder="Price" value="${esc(x.price)}" data-r="${esc(x.id)}" aria-label="Price"></div>`).join('')}
  <div class="svc"><span></span><input name="xd" placeholder="Anything else (optional)"><select name="xu" style="min-height:36px;padding:4px;font-size:13px"><option>per project</option><option>per month</option></select><input type="number" name="xr" placeholder="Price"></div></div>
  <label class="full"><span>The brief: what they want, goals, deadlines, anything they said</span><textarea name="brief" rows="5" required></textarea></label>
@@ -737,7 +768,7 @@ const rate0=()=>+((D.settings.find(x=>x.id==='main')||{}).rate)||1500;
 const costAmt=x=>x.kind==='Hours'?(+x.hours||0)*(+x.rate||rate0()):(+x.amount||0);
 function profitRows(k){const[a,b]=prange(k);const inR=s=>s&&s>=a&&s<=b;
  return D.clients.map(c=>{const rev=D.invoices.filter(i=>i.client===c.name&&i.status!=='Draft'&&inR(i.date)).reduce((x,i)=>x+invTotal(i).s,0);
-  const cs=D.costs.filter(x=>x.client===c.name&&inR(x.date));const by=(...ks)=>cs.filter(x=>ks.includes(x.kind)).reduce((s,x)=>s+costAmt(x),0);
+  const cs=[...D.costs.filter(x=>x.client===c.name&&inR(x.date)),...R.time.filter(x=>x.client===c.name&&inR(x.date)).map(x=>({kind:'Hours',hours:x.hours}))];const by=(...ks)=>cs.filter(x=>ks.includes(x.kind)).reduce((s,x)=>s+costAmt(x),0);
   const hrs=cs.filter(x=>x.kind==='Hours').reduce((s,x)=>s+(+x.hours||0),0);const team=by('Hours'),cost=cs.reduce((s,x)=>s+costAmt(x),0);
   return{c,rev,hrs,team,free:by('Freelancer'),ads:by('Ad spend'),other:by('Tools','Other'),cost,profit:rev-cost,margin:rev?(rev-cost)/rev*100:null,eff:hrs?(rev-(cost-team))/hrs:null}}).filter(r=>r.rev||r.cost).sort((x,y)=>y.profit-x.profit)}
 function profitTotals(k){const rs=profitRows(k);const rev=rs.reduce((a,r)=>a+r.rev,0),cost=rs.reduce((a,r)=>a+r.cost,0);return{rev,cost,profit:rev-cost,margin:rev?(rev-cost)/rev*100:0}}
@@ -755,19 +786,213 @@ V.profit=()=>{const rs=profitRows(pPer),tt=profitTotals(pPer);const[a]=prange(pP
  <div style="display:grid;gap:16px;align-content:start"><section class="card"><h2>Timer</h2>${timer?`<p class="mute" style="margin:0">Working on <b style="color:var(--ink)">${esc(timer.client)}</b></p><div class="tmr" id="tmr">${hms(Date.now()-timer.start)}</div><button class="btn" style="margin-top:10px" data-a="tstop">Stop and log</button>`:`<div class="acts" style="flex-wrap:nowrap"><select id="tC" aria-label="Client">${opt(clientNames(),'','Choose a client')}</select><button class="btn" data-a="tstart">Start</button></div><p class="note">Keeps running if you close the page, on this device.</p>`}</section>
  <section class="card"><h2>Your internal hourly rate</h2><p class="mute" style="font-size:13px;margin:0 0 10px">What an hour of your team's time costs you, in KSh. Hours are costed at this rate unless an entry says otherwise.</p><div class="acts" style="flex-wrap:nowrap"><input id="rateI" type="number" value="${rate0()}" aria-label="Internal hourly rate"><button class="btn" data-a="srate">Save</button></div></section></div></div>`};
 
+
+/* ---------- Supabase (self-hosted version: GitHub Pages or your own domain) ---------- */
+const SBC=(()=>{try{const c=window.ATEI_CONFIG;return c&&c.url&&c.anonKey&&!(window.claude&&window.claude.use)?c:null}catch(e){return null}})();
+let sb=null,SBUSER=null,SBM=[],sbmAt=0;
+const blobUrl=id=>sb?sb.storage.from('media').getPublicUrl(id).data.publicUrl:'/_blob/'+id;
+async function saveFile(filename,blob){if(downloads){try{await downloads.save({filename,data:blob})}catch(e){if(e.code!=='declined')throw new Error(e.message||e.code)}return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},3000)}
+function sbDb(){const hs={};
+ sb.channel('records').on('postgres_changes',{event:'*',schema:'public',table:'records'},p=>{const row=p.eventType==='DELETE'?p.old:p.new;const h=row&&hs[row.collection];if(h)h(p)}).subscribe();
+ return{collection:k=>({onSnapshot:(cb,err)=>{const m=new Map();const emit=()=>cb({docs:[...m.values()].map(r=>({id:r.id,data:()=>r.data})),metadata:{fromCache:false}});
+   hs[k]=p=>{if(p.eventType==='DELETE')m.delete(p.old.id);else m.set(p.new.id,p.new);emit()};
+   (async()=>{let from=0;for(;;){const{data,error}=await sb.from('records').select('id,data').eq('collection',k).range(from,from+999);if(error){err&&err(error);return}data.forEach(x=>m.set(x.id,x));if(data.length<1000)break;from+=1000}emit()})()}}),
+  doc:path=>{const i=path.indexOf('/'),k=path.slice(0,i),id=path.slice(i+1);return{set:async rec=>{const{error}=await sb.from('records').upsert({collection:k,id,data:rec});if(error)throw error},delete:async()=>{const{error}=await sb.from('records').delete().eq('collection',k).eq('id',id);if(error)throw error}}}}}
+function sbSample(){const b64=b=>new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(String(fr.result).split(',')[1]);fr.onerror=rej;fr.readAsDataURL(b)});
+ const f=async(input,opts={})=>{const msgs=typeof input==='string'?[{role:'user',content:input}]:input.map(m=>({role:m.role,content:m.content}));
+  if(opts.images&&opts.images.length){const imgs=await Promise.all(opts.images.map(async b=>({type:'image',source:{type:'base64',media_type:b.type||'image/jpeg',data:await b64(b)}})));const last=msgs[msgs.length-1];last.content=[...imgs,{type:'text',text:String(last.content)}]}
+  const{data,error}=await sb.functions.invoke('ai',{body:{messages:msgs,tier:opts.modelTier||'default',webSearch:!!opts.webSearch}});
+  if(error){let msg=error.name==='FunctionsFetchError'?'Can\'t reach the AI function. In Supabase, check a function named "ai" is deployed and its "Verify JWT" setting is off.':(error.message||'The AI service is not set up yet');try{const res=error.context;const st=res&&res.status;const t=res&&res.text?await res.text():'';let j=null;try{j=JSON.parse(t)}catch(e){}msg=(j&&(j.error||j.message||j.msg))||(st===546||st===504||/timeout|WORKER/i.test(t)?'The AI took too long to answer. Try again, or ask for less at once.':st?'The AI function failed (error '+st+'). Check its Logs in Supabase.':msg)}catch(e){}throw{code:'error',message:msg}}
+  if(!data||data.error)throw{code:'error',message:(data&&data.error)||'No reply from the AI service'};
+  if(opts.onText)opts.onText({text:data.text,delta:data.text});return{text:data.text||'',truncated:!!data.truncated,sources:data.sources||[]}};
+ f.json=async(input,opts={})=>{const add='\n\nReply with only valid JSON: no code fences, no other text.';const inp=typeof input==='string'?input+add:input.map((m,i,a)=>i===a.length-1?{...m,content:m.content+add}:m);
+  const r=await f(inp,opts);const t=r.text.trim().replace(/^```(?:json)?\s*/i,'').replace(/```\s*$/,'');const a=t.indexOf('{'),z=t.lastIndexOf('}');
+  try{return JSON.parse(a>=0&&z>a?t.slice(a,z+1):t)}catch(e){throw{code:'error',message:'The AI reply could not be read. Try again.'}}};
+ f.limits=async()=>({images:true,webSearch:true});return f}
+const sbAssets=()=>({upload:async f=>{const path=Date.now().toString(36)+'-'+rid()+'-'+String(f.name||'file').replace(/[^\w.-]+/g,'_');const{error}=await sb.storage.from('media').upload(path,f,{contentType:f.type});if(error)throw error;return{id:path,url:blobUrl(path)}},delete:async id=>{await sb.storage.from('media').remove([id])}});
+async function sbBoot(){await loadJs('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js',()=>window.supabase);
+ sb=window.supabase.createClient(SBC.url,SBC.anonKey);const{data:{session}}=await sb.auth.getSession();if(!session)return false;
+ const{data:mem}=await sb.from('members').select('*').eq('user_id',session.user.id).maybeSingle();SBUSER={id:session.user.id,email:session.user.email,mem:mem||{}};return true}
+async function loadMembers(force){if(!sb||!ME||!ME.admin)return;if(!force&&Date.now()-sbmAt<15000)return;sbmAt=Date.now();const{data}=await sb.from('members').select('*').order('created_at');SBM=data||[];render()}
+V.signin=()=>`<section class="card" style="max-width:440px;margin:10vh auto 0;padding:32px"><div class="logo" style="justify-content:center;font-size:22px">atei os</div><h1 style="font-size:28px;margin:10px 0 6px;text-align:center">Sign in</h1><p class="mute" style="margin:0 0 18px;text-align:center">New to the team? Create an account with your work email, then Danmike gives you access.</p>
+ <form id="sbF" style="display:grid;gap:10px"><input name="email" type="email" required placeholder="Email" autocomplete="email" aria-label="Email"><input name="pw" type="password" required minlength="8" placeholder="Password, at least 8 characters" autocomplete="current-password" aria-label="Password"><div class="acts"><button class="btn" value="in">Sign in</button><button class="btn ghost" value="up">Create account</button></div></form>${busy('auth')}</section>`;
+V.pending=()=>`<section class="card" style="max-width:460px;margin:12vh auto 0;text-align:center;padding:34px"><h1 style="font-size:28px;margin:0 0 8px">You're signed up</h1><p class="mute" style="margin:0 0 18px">Signed in as ${esc(SBUSER&&SBUSER.email)}. Danmike needs to link your account to your place on the team. Once he has, reload this page.</p><div class="acts" style="justify-content:center"><button class="btn" data-a="reload">Reload</button><button class="btn ghost" data-a="signout">Sign out</button></div></section>`;
+async function sbAuth(f,act){const d=new FormData(f);const email=String(d.get('email')).trim(),password=String(d.get('pw'));
+ await run('auth',act==='up'?'Creating your account…':'Signing in…',async()=>{const{error}=act==='up'?await sb.auth.signUp({email,password}):await sb.auth.signInWithPassword({email,password});
+  if(error)throw new Error(error.message);if(act==='up'){const{data:{session}}=await sb.auth.getSession();if(!session){toast('Check your email to confirm your account, then sign in.');return}}location.reload()})}
+
+/* ---------- leads, onboarding ---------- */
+const LSTAGES=['New','Contacted','Proposal sent','Won','Lost'];
+const LSRC=['Referral','Instagram','Facebook','TikTok','LinkedIn','Website','WhatsApp','Event','Cold outreach','Other'];
+const ONBOARD=['Signed proposal or contract received','First invoice sent','Deposit or first month paid','Brand assets received: logo, fonts, colours','Social media access shared through a password manager','Onboarding call done and brand brain filled','Content pillars agreed with the client','First month content calendar approved','WhatsApp group created with the client','Monthly reporting day agreed'];
+function waLink(phone,text){let p=String(phone||'').replace(/\D/g,'');if(p.startsWith('0'))p='254'+p.slice(1);else if(p.length===9)p='254'+p;return'https://wa.me/'+p+'?text='+encodeURIComponent(text)}
+V.leads=()=>{const d90=addD(TODAY,-90);const closed=D.leads.filter(l=>['Won','Lost'].includes(l.stage)&&(l.closedOn||'')>=d90);const won=closed.filter(l=>l.stage==='Won').length;
+ const open=D.leads.filter(l=>!['Won','Lost'].includes(l.stage));const pipe=open.reduce((a,l)=>a+(+l.value||0),0);
+ const src={};D.leads.forEach(l=>{const s=l.source||'Other';src[s]=src[s]||{n:0,w:0};src[s].n++;if(l.stage==='Won')src[s].w++});const sx=Object.entries(src).sort((a,b)=>b[1].n-a[1].n);const smax=Math.max(1,...sx.map(x=>x[1].n));
+ return head('Leads','Every enquiry from first message to signed client. Mark one won and it becomes a client with an onboarding checklist.',`<button class="btn" data-a="new:leads">Add lead</button>`)
+ +`<div class="kpis"><div class="kpi"><span>Open leads</span><b>${open.length}</b><span class="${open.some(l=>late(l.next))?'late':''}">${(n=>n+' follow-up'+(n===1?'':'s')+' overdue')(open.filter(l=>late(l.next)).length)}</span></div><div class="kpi"><span>Pipeline value</span><b>${ksh(pipe)}</b></div><div class="kpi"><span>Win rate, last 90 days</span><b>${closed.length?Math.round(won/closed.length*100)+'%':'—'}</b><span>${won} won of ${closed.length} closed</span></div></div>
+ <div class="tools"><input id="q" placeholder="Search leads" value="${esc(q)}" aria-label="Search"></div><div id="list"></div>
+ <section class="card" style="margin-top:16px"><h2>Where clients come from</h2><div class="bars">${sx.map(([s,v])=>`<div class="b"><span>${esc(s)}</span><div><i style="width:${v.n/smax*100}%"></i></div><b>${v.n}</b></div>`).join('')||empty('Sources show here as you add leads.')}</div>${sx.length?`<p class="note">${sx.map(([s,v])=>`${esc(s)}: ${v.w} won`).join(' · ')}</p>`:''}</section>`};
+L.leads=()=>{const ls=D.leads.filter(match);
+ return`<div class="scroll"><div class="board" style="grid-template-columns:repeat(5,minmax(210px,1fr))">${LSTAGES.map((s,si)=>{const it=ls.filter(l=>(l.stage||'New')===s).sort((a,b)=>(a.next||'9').localeCompare(b.next||'9'));
+ return`<div class="lane"><h3>${s}<span class="mute">${it.length}</span></h3>${it.map(l=>`<div class="pcard"><b data-a="edit:leads:${esc(l.id)}">${esc(l.company||l.name)}</b><em>${l.name&&l.company?esc(l.name)+' · ':''}${esc(l.source||'')}${l.value?' · '+ksh(l.value):''}</em><div class="ft"><span class="due ${late(l.next)&&si<3?'late':''}">${l.next&&si<3?'Follow up '+dueTxt(l.next):esc(l.service||'')}</span><span class="mv">${si<3?`<button data-a="lwon:${esc(l.id)}" aria-label="Mark won" title="Won" style="color:var(--grn);font-weight:800">✓</button>`:''}${si>0&&si<3?`<button data-a="lmv:${esc(l.id)}:-1" aria-label="Move back">←</button>`:''}${si<2?`<button data-a="lmv:${esc(l.id)}:1" aria-label="Move forward">→</button>`:''}</span></div>${l.phone&&si<3?`<a class="lnk" style="font-size:12px" href="${esc(waLink(l.phone,'Hi '+((l.name||'').split(' ')[0]||'there')+', this is Danmike from Atei Devops. '))}" target="_blank" rel="noopener">WhatsApp</a>`:''}</div>`).join('')||'<p class="empty" style="padding:6px">Empty</p>'}</div>`}).join('')}</div></div>`};
+function wonLead(l){const name=l.company||l.name;
+ dlg.innerHTML=`<form id="wf"><h2>${esc(name)} is a client</h2><div style="display:grid;gap:10px;font-size:15px"><label style="display:flex;gap:10px;align-items:center"><input type="checkbox" class="chk" name="cl" checked> Add ${esc(name)} to Clients</label><label style="display:flex;gap:10px;align-items:center"><input type="checkbox" class="chk" name="ob" checked> Add the onboarding checklist (${ONBOARD.length} tasks over the first two weeks)</label><label style="display:flex;gap:10px;align-items:center"><input type="checkbox" class="chk" name="pr"> Write their proposal now</label></div><div class="dft"><button type="button" class="btn ghost" id="cx">Cancel</button><button class="btn" style="background:var(--grn)">Mark won</button></div></form>`;dlg.showModal();
+ $('#cx').onclick=()=>dlg.close();
+ $('#wf').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);dlg.close();
+  await save('leads',{...l,stage:'Won',closedOn:TODAY});
+  if(f.get('cl')&&!R.clients.some(c=>c.name.toLowerCase()===name.toLowerCase()))await save('clients',{name,contact:l.name||'',phone:l.phone||'',email:l.email||'',status:'Active',sector:'Other',services:l.service||'',notes:'Won from '+(l.source||'a lead')+' on '+fd(TODAY)});
+  if(f.get('ob'))for(let i=0;i<ONBOARD.length;i++)await save('tasks',{title:ONBOARD[i],client:name,owner:ADMIN_NAME,due:addD(TODAY,Math.round(i*14/ONBOARD.length)),prio:i<3?'High':'Normal',done:false,onboarding:true});
+  toast(name+' won. Onboarding is on your task list.');if(f.get('pr'))newProp(name)}}
+
+/* ---------- retainers: monthly deliverables ---------- */
+const ymNow=TODAY.slice(0,7);
+const retClients=()=>R.clients.filter(c=>c.status==='Active'&&(c.package||[]).length);
+const retPending=()=>retClients().filter(c=>!(c.months||[]).includes(ymNow));
+V.retainers=()=>{const cs=D.clients.filter(c=>c.status==='Active').sort(byName);const pend=retPending();
+ return head('Retainers',`Set what each client gets every month. One click creates that month's tasks for the right people, with due dates.`,pend.length?`<button class="btn" data-a="retall">Create ${mName(ymNow)} work for ${pend.length} client${pend.length===1?'':'s'}</button>`:'')+busy('ret')
+ +`<div class="rates">${cs.map(c=>{const pk=c.package||[];const done=(c.months||[]).includes(ymNow);return`<div class="card"><div style="display:flex;gap:10px;align-items:center;margin-bottom:10px">${av(c,32)}<div style="flex:1"><b>${esc(c.name)}</b><br><span class="mute" style="font-size:12px">${ME.admin&&c.fee?ksh(c.fee)+' a month':''}</span></div>${pk.length?(done?'<span class="tag ok">Created</span>':'<span class="tag warn">Not created</span>'):''}</div>
+ ${pk.length?pk.map(x=>`<div class="row" style="padding:6px 0"><div class="t"><b style="font-size:13px">${+x.q>1?esc(x.q)+' × ':''}${esc(x.t)}</b><em>${esc(x.o||ADMIN_NAME)} · due on the ${esc(x.d||25)}${['st','nd','rd'][((+x.d||25)%10)-1]&&![11,12,13].includes(+x.d)?['st','nd','rd'][((+x.d||25)%10)-1]:'th'}</em></div></div>`).join(''):empty('No monthly package yet.')}
+ <div class="acts" style="margin-top:10px"><button class="btn ghost sm" data-a="pkg:${esc(c.id)}">${pk.length?'Edit package':'Set package'}</button>${pk.length&&!done?`<button class="btn sm" data-a="ret:${esc(c.id)}">Create ${esc(mName(ymNow).split(' ')[0])} work</button>`:''}</div></div>`}).join('')||empty('No active clients.')}</div>`};
+function pkgForm(c){const pk=(c.package||[]).length?c.package:[{t:'',q:1,o:ADMIN_NAME,d:25}];
+ const row=x=>`<div class="li" style="grid-template-columns:minmax(0,1fr) 64px 150px 70px 38px"><input placeholder="e.g. Instagram carousels" value="${esc(x.t)}" aria-label="Deliverable"><input type="number" min="1" value="${esc(x.q||1)}" aria-label="How many"><select aria-label="Owner">${opt([...new Set([...teamNames(),x.o].filter(Boolean))],x.o||ADMIN_NAME)}</select><input type="number" min="1" max="31" value="${esc(x.d||25)}" aria-label="Due day"><button type="button" data-x aria-label="Remove">×</button></div>`;
+ dlg.innerHTML=`<form id="pkf"><h2>${esc(c.name)}: monthly package</h2><p class="mute" style="margin-top:-6px;font-size:13px">One line per deliverable: what it is, how many a month, who does it, and the day of the month it's due.</p><div class="lbl" style="display:grid;grid-template-columns:minmax(0,1fr) 64px 150px 70px 38px;gap:6px"><span>Deliverable</span><span>A month</span><span>Owner</span><span>Due day</span><span></span></div><div class="items" id="pk">${pk.map(row).join('')}</div><button type="button" class="btn ghost sm" id="ap" style="margin-top:8px">+ Add line</button><div class="dft"><button type="button" class="btn ghost" id="cx">Cancel</button><button class="btn">Save package</button></div></form>`;dlg.showModal();
+ const box=$('#pk');box.addEventListener('click',e=>{if(e.target.matches('[data-x]'))e.target.parentElement.remove()});$('#ap').onclick=()=>box.insertAdjacentHTML('beforeend',row({t:'',q:1,o:ADMIN_NAME,d:25}));$('#cx').onclick=()=>dlg.close();
+ $('#pkf').onsubmit=e=>{e.preventDefault();const p=[...box.querySelectorAll('.li')].map(r=>{const i=r.querySelectorAll('input,select');return{t:i[0].value.trim(),q:Math.max(1,+i[1].value||1),o:i[2].value,d:Math.min(31,Math.max(1,+i[3].value||25))}}).filter(x=>x.t);save('clients',{...c,package:p});dlg.close();toast('Package saved')}}
+async function makeRetainer(c){const ym=ymNow;if((c.months||[]).includes(ym))return 0;const last=new Date(+ym.slice(0,4),+ym.slice(5,7),0).getDate();let n=0;
+ for(const x of c.package||[]){await save('tasks',{title:`${+x.q>1?x.q+' × ':''}${x.t} (${mName(ym)})`,client:c.name,owner:x.o||ADMIN_NAME,due:ym+'-'+pad(Math.min(+x.d||25,last)),prio:'Normal',done:false,retainer:ym});n++}
+ await save('clients',{...R.clients.find(y=>y.id===c.id)||c,months:[...(c.months||[]),ym]});return n}
+
+/* ---------- client health ---------- */
+function health(c){let s=100;const why=[];const od=R.tasks.filter(t=>t.client===c.name&&!t.done&&late(t.due)).length;if(od){s-=Math.min(45,od*15);why.push(od+' overdue task'+(od===1?'':'s'))}
+ const lateInv=ME.admin&&R.invoices.some(i=>i.client===c.name&&i.status==='Sent'&&late(i.due));if(lateInv){s-=25;why.push('invoice overdue')}
+ if(c.status==='Active'&&!R.posts.some(p=>p.client===c.name&&p.date>=TODAY&&p.date<=addD(TODAY,7))){s-=15;why.push('nothing planned this week')}
+ if(pct(c)<50){s-=10;why.push('brain under half full')}
+ if(c.status==='Active'&&R.results.some(r=>r.client===c.name)&&!R.results.some(r=>r.client===c.name&&r.date>=addD(TODAY,-30))){s-=10;why.push('no results logged in 30 days')}
+ s=Math.max(0,s);return{s,why,label:s>=75?'Healthy':s>=50?'Watch':'At risk',cls:s>=75?'ok':s>=50?'warn':'bad'}}
+
+/* ---------- payment chasing, business details, receipts ---------- */
+const biz=()=>D.settings.find(x=>x.id==='main')||{};
+function payLine(){const b=biz();const p=[];if(b.paybill)p.push(`M-Pesa Paybill ${b.paybill}${b.account?', account '+b.account:''}`);if(b.till)p.push(`M-Pesa Till ${b.till}`);if(b.bank)p.push(b.bank);return p.join(' · ')}
+function remindMsg(i){const c=R.clients.find(x=>x.name===i.client)||{};const d=Math.round((pd(TODAY)-pd(i.due))/864e5);const pl=payLine();
+ return`Hi ${(c.contact||i.client).split(' ')[0]}, a friendly reminder that invoice ${i.no} for ${ksh(invTotal(i).t)} ${d>0?`was due on ${fd(i.due)}`:d===0?'is due today':`is due on ${fd(i.due)}`}.${pl?' You can pay via '+pl+'.':''} Thank you! Danmike, Atei Devops`}
+function bizForm(){const b=biz();
+ dlg.innerHTML=`<form id="bf"><h2>Business and payment details</h2><p class="mute" style="margin-top:-6px;font-size:13px">Shown on every invoice, receipt and payment reminder.</p><div class="fg"><label><span>Your KRA PIN</span><input name="kra" value="${esc(b.kra||'')}"></label><label><span>Registered business name</span><input name="biz" value="${esc(b.biz||'Atei Devops')}"></label><label><span>M-Pesa Paybill</span><input name="paybill" value="${esc(b.paybill||'')}"></label><label><span>Paybill account number</span><input name="account" value="${esc(b.account||'')}"></label><label><span>M-Pesa Till (Buy Goods)</span><input name="till" value="${esc(b.till||'')}"></label><label class="full"><span>Bank details (bank, account name, number, branch)</span><input name="bank" value="${esc(b.bank||'')}"></label></div><div class="dft"><button type="button" class="btn ghost" id="cx">Cancel</button><button class="btn">Save</button></div></form>`;dlg.showModal();
+ $('#cx').onclick=()=>dlg.close();$('#bf').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);save('settings',{...b,id:'main',...Object.fromEntries(['kra','biz','paybill','account','till','bank'].map(k=>[k,String(f.get(k)||'').trim()]))});dlg.close();toast('Saved')}}
+function chaseList(){const soon=addD(TODAY,3);return D.invoices.filter(i=>i.status==='Sent'&&i.due&&i.due<=soon).sort((a,b)=>a.due.localeCompare(b.due))}
+function chaseHtml(){const l=chaseList();if(!l.length)return'';
+ return`<section class="card" style="margin-bottom:16px"><h2>Chase payments <span class="tag bad">${l.filter(i=>late(i.due)).length} overdue</span></h2>${l.map(i=>{const c=R.clients.find(x=>x.name===i.client)||{};const d=Math.round((pd(TODAY)-pd(i.due))/864e5);const rem=(i.reminders||[]).slice(-1)[0];
+ return`<div class="row"><div class="t"><b>${esc(i.client)} · ${esc(i.no)} · ${ksh(invTotal(i).t)}</b><em class="${d>0?'late':''}">${d>0?d+' day'+(d===1?'':'s')+' overdue':d===0?'Due today':'Due '+fd(i.due)}${rem?' · last reminded '+fd(rem):''}</em></div><span class="acts">${c.phone?`<a class="btn sm" style="background:#1fa855" href="${esc(waLink(c.phone,remindMsg(i)))}" target="_blank" rel="noopener" data-a="remind:${esc(i.id)}">WhatsApp</a>`:''}<button class="btn ghost sm" data-a="remcopy:${esc(i.id)}">Copy reminder</button></span></div>`}).join('')}${l.some(i=>!(R.clients.find(x=>x.name===i.client)||{}).phone)?'<p class="note">Add a phone number to a client to remind them on WhatsApp in one click.</p>':''}</section>`}
+
+/* ---------- client approval links (live site with Supabase) ---------- */
+let APPR=[],apprAt=0;
+async function loadAppr(force){if(!sb||!ME)return;if(!force&&Date.now()-apprAt<20000)return;apprAt=Date.now();const since=new Date(Date.now()-60*864e5).toISOString();const{data}=await sb.from('approvals').select('*').gte('created_at',since).order('created_at',{ascending:false});APPR=data||[];render()}
+const apprFor=(col,id)=>APPR.find(a=>a.collection===col&&a.item_id===id);
+const apprLink=t=>location.origin+location.pathname.replace(/[^/]*$/,'')+'approve.html?t='+t;
+function apprUI(col,id){if(!sb)return'<p class="note">Client approval links work on your live site (agency.danmikeatei.co.ke).</p>';loadAppr();const a=apprFor(col,id);
+ return`<div class="nbm" style="margin-top:12px"><b>Client approval</b><br>${a?`<span class="tag ${a.status==='approved'?'ok':a.status==='changes'?'bad':'warn'}">${a.status==='approved'?'Approved':a.status==='changes'?'Changes requested':'Waiting for the client'}</span>${a.decided_at?' <span class="mute">'+fd(ymd(new Date(a.decided_at)))+'</span>':''}${a.comment?`<div class="out" style="margin-top:8px">${esc(a.comment)}</div>`:''}`:'<span class="mute">Send the client a link to approve this or ask for changes. No login needed.</span>'}<div class="acts" style="margin-top:8px"><button class="btn sm" data-a="appr:${col}:${esc(id)}">${a?'New approval link':'Get approval link'}</button>${a&&a.status==='pending'?`<button class="btn ghost sm" data-a="apprcopy:${esc(a.token)}">Copy link</button>`:''}</div></div>`}
+async function makeAppr(col,id){const item=D[col].find(x=>x.id===id);if(!item)return;const c=R.clients.find(x=>x.name===item.client)||{};
+ let payload;if(col==='scripts')payload={type:'script',hook:item.hook,body:item.body,cta:item.cta,caption:item.caption};
+ else if(col==='carousels')payload={type:'carousel',slides:item.slides||[],caption:item.caption,bg:theme(item,c).bg,ink:theme(item,c).ink,acc:theme(item,c).acc};
+ else{const v=(item.versions||[]).slice(-1)[0];if(!v)return toast('Upload a cut first');payload={type:'video',videoUrl:blobUrl(v.asset),version:(item.versions||[]).length}}
+ const a=new Uint8Array(18);crypto.getRandomValues(a);const token=btoa(String.fromCharCode(...a)).replace(/[+/=]/g,m=>({'+':'-','/':'_','=':''}[m]));
+ const{error}=await sb.from('approvals').insert({token,collection:col,item_id:id,client:item.client||'',title:item.title||'',payload});if(error)return toast('Could not create the link: '+error.message);
+ await loadAppr(true);const link=apprLink(token);const msg=`Hi ${(c.contact||c.name||'').split(' ')[0]||'there'}, here's "${item.title||'the latest work'}" for your approval: ${link}`;
+ dlg.innerHTML=`<form method="dialog"><h2>Approval link ready</h2><p class="mute" style="margin-top:-6px">The client opens it, sees the work and taps Approve or Request changes. Their answer shows here.</p><input readonly value="${esc(link)}" style="font-size:14px" aria-label="Link"><div class="dft"><button type="button" class="btn ghost" id="cpl">Copy link</button>${c.phone?`<a class="btn" style="background:#1fa855" href="${esc(waLink(c.phone,msg))}" target="_blank" rel="noopener">Send on WhatsApp</a>`:''}<button class="btn ghost">Done</button></div></form>`;dlg.showModal();$('#cpl').onclick=()=>copy(link)}
+
+/* ---------- SOPs ---------- */
+let selSop=null,sopEdit=false;
+V.sops=()=>{const ls=D.sops.filter(match).sort((a,b)=>(a.category||'').localeCompare(b.category||'')||(a.title||'').localeCompare(b.title||''));const s=D.sops.find(x=>x.id===selSop);
+ const cats=[...new Set(ls.map(x=>x.category||'Other'))];
+ return head('SOPs','How Atei Devops does things: the steps, checklists and standards everyone follows.',`<button class="btn" data-a="newsop">New SOP</button>`)
+ +`<div class="tools"><input id="q" placeholder="Search SOPs" value="${esc(q)}" aria-label="Search"></div><div class="split"><div>${cats.map(cat=>`<h3 class="gh" style="margin-top:10px">${esc(cat)}</h3><div class="g3">${ls.filter(x=>(x.category||'Other')===cat).map(x=>`<button class="sc ${x.id===selSop?'on':''}" data-a="sop:${esc(x.id)}"><b>${esc(x.title)}</b><em>${esc(String(x.body||'').slice(0,90))}</em></button>`).join('')}</div>`).join('')||empty('No SOPs yet. Start with how you onboard a client.')}</div>
+ ${s?`<section class="card side">${sopEdit?`<div class="fl"><span class="lbl">Title</span><input id="soT" value="${esc(s.title)}"></div><div class="fl"><span class="lbl">Category</span><select id="soC">${opt(['Onboarding','Content','Design','Video','Ads','Clients','Finance','Tools','Other'],s.category||'Other')}</select></div><div class="fl"><span class="lbl">Steps</span><textarea id="soB" rows="16">${esc(s.body)}</textarea></div><div class="acts" style="margin-top:10px"><button class="btn" data-a="sopsave">Save</button><button class="btn ghost" data-a="sopai">✦ Draft the steps</button><button class="lnk" style="color:var(--red);margin-left:auto" data-a="sopdel">Delete</button></div>${busy('sop')}`
+ :`<div class="acts" style="justify-content:space-between"><span class="tag">${esc(s.category||'Other')}</span><span class="acts"><button class="btn ghost sm" data-a="sopedit">Edit</button><button class="lnk" data-a="sopclose">Close</button></span></div><h2>${esc(s.title)}</h2><div style="white-space:pre-wrap;font-size:14px;line-height:1.65">${esc(s.body||'')}</div><p class="note">Updated ${ago(s.updated)}${s.by?' by '+esc(s.by):''}</p>`}</section>`:''}</div>`};
+
+/* ---------- team & logins ---------- */
+const CODECH='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const newCode=()=>{const a=new Uint32Array(6);crypto.getRandomValues(a);return[...a].map(x=>CODECH[x%CODECH.length]).join('')};
+async function sha(t){t=String(t).trim().toUpperCase();try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('atei:'+t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){let h=5381;for(const ch of t)h=(h*33^ch.charCodeAt(0))>>>0;return'h'+h}}
+const memberStats=m=>{const wk=addD(TODAY,-6);const ts=R.tasks.filter(t=>t.owner===m.name);const act=COLS.flatMap(k=>R[k].filter(x=>x.by===m.name&&x.updated)).sort((a,b)=>b.updated-a.updated);
+ return{open:ts.filter(t=>!t.done).length,late:ts.filter(t=>!t.done&&late(t.due)).length,done:ts.filter(t=>t.done&&t.doneAt>=wk).length,hrs:R.time.filter(x=>x.member===m.id&&x.date>=wk).reduce((a,x)=>a+(+x.hours||0),0),edits:R.reviews.filter(r=>r.owner===m.name&&r.status!=='Approved').length,last:act[0]&&act[0].updated}};
+const joined=m=>sb?SBM.some(x=>x.tid===m.id):R.claims.some(c=>c.tid===m.id&&c.hash===m.codeHash);
+const LBL=k=>({clients:'client',projects:'project',tasks:'task',posts:'post',scripts:'script',carousels:'carousel',reviews:'edit',broll:'clip',results:'post result',brains:'brain',proposals:'proposal',reports:'report',time:'time entry',invoices:'invoice'})[k];
+const ttl=x=>x.title||x.name||x.no||(x.content&&x.content.title)||x.client||'';
+const agoT=ts=>{const m=Math.floor((Date.now()-ts)/6e4);return m<1?'just now':m<60?m+' min ago':m<1440?Math.floor(m/60)+' h ago':Math.floor(m/1440)+' d ago'};
+V.team=()=>{const ms=R.team.slice().sort(byName);const feed=COLS.filter(LBL).flatMap(k=>R[k].filter(x=>x.by&&x.updated).map(x=>({k,x}))).sort((a,b)=>b.x.updated-a.x.updated).slice(0,25);
+ return head('Team',`Add your people, give each a role and their clients, and see everyone's workload. ${sb?'Each person signs in with their own email and password':'Each person joins with an invite code'}; they see only their clients.`,`<button class="btn" data-a="addmember">Add team member</button>`)
+ +`<div class="kpis"><div class="kpi"><span>Team members</span><b>${ms.length+1}</b><span>${ms.filter(joined).length} signed in</span></div><div class="kpi"><span>Open tasks</span><b>${R.tasks.filter(t=>!t.done).length}</b><span class="${R.tasks.some(t=>!t.done&&late(t.due))?'late':''}">${R.tasks.filter(t=>!t.done&&late(t.due)).length} overdue</span></div><div class="kpi"><span>Done this week</span><b>${R.tasks.filter(t=>t.done&&t.doneAt>=addD(TODAY,-6)).length}</b></div><div class="kpi"><span>Hours this week</span><b>${R.time.filter(x=>x.date>=addD(TODAY,-6)).reduce((a,x)=>a+(+x.hours||0),0).toFixed(1)}</b></div></div>
+ <section class="card" style="padding:0;overflow:hidden;margin-bottom:16px"><div class="scroll"><table style="border:0;border-radius:0;min-width:860px"><thead><tr><th>Person</th><th>Clients</th><th style="text-align:right">Open</th><th style="text-align:right">Overdue</th><th style="text-align:right">Done this week</th><th style="text-align:right">Hours this week</th><th>Last active</th><th></th></tr></thead><tbody>
+ <tr style="cursor:default"><td><span style="display:flex;gap:10px;align-items:center">${av({name:ADMIN_NAME,color:'#111114'},30)}<span><b>${ADMIN_NAME}</b><br><span class="mute" style="font-size:12px">Super admin · sees everything</span></span></span></td><td class="mute">All</td>${(st=>`<td class="n">${st.open}</td><td class="n ${st.late?'neg':''}">${st.late}</td><td class="n">${st.done}</td><td class="n">—</td><td class="mute">${st.last?agoT(st.last):'—'}</td>`)(memberStats({name:ADMIN_NAME,id:'admin'}))}<td></td></tr>
+ ${ms.map(m=>{const st=memberStats(m);return`<tr data-a="editmember:${esc(m.id)}"><td><span style="display:flex;gap:10px;align-items:center">${av(m,30)}<span><b>${esc(m.name)}</b><br><span class="mute" style="font-size:12px">${esc(m.role)} · ${joined(m)?'<span style="color:var(--grn)">signed in</span>':'not signed in yet'}</span></span></span></td><td style="font-size:13px">${(m.clients||[]).length?esc(m.clients.join(', ')):'<span class="mute">None yet</span>'}</td><td class="n">${st.open}</td><td class="n ${st.late?'neg':''}">${st.late}</td><td class="n">${st.done}</td><td class="n">${st.hrs?st.hrs.toFixed(1):'—'}</td><td class="mute" style="font-size:13px">${st.last?agoT(st.last):'—'}</td><td style="white-space:nowrap"><button class="btn ghost sm" data-a="assign:${esc(m.id)}">Assign task</button></td></tr>`}).join('')}
+ </tbody></table></div>${ms.length?'':`<div style="padding:16px">${empty('No team members yet. Add your social media managers, account executives and editors.')}</div>`}</section>
+ <div class="cols2"><section class="card"><h2>Everyone's open tasks</h2>${teamNames().map(n=>{const ts=R.tasks.filter(t=>!t.done&&t.owner===n).sort((a,b)=>(a.due||'9').localeCompare(b.due||'9'));return ts.length?`<h3 style="font-size:13px;letter-spacing:0;margin:14px 0 4px">${esc(n)} <span class="mute">${ts.length}</span></h3>${ts.slice(0,6).map(t=>`<div class="row" data-a="edit:tasks:${esc(t.id)}" style="cursor:pointer"><div class="t"><b>${esc(t.title)}</b><em>${esc(t.client||'Internal')}</em></div>${t.prio==='High'?'<span class="tag bad">High</span>':''}<span class="due ${late(t.due)?'late':''}">${dueTxt(t.due)||'No date'}</span></div>`).join('')}`:''}).join('')||empty('No open tasks.')}</section>
+ <section class="card"><h2>Recent activity</h2>${feed.map(({k,x})=>`<div class="row"><div class="t"><b>${esc(x.by)}</b><em>${x.created&&Math.abs(x.created-x.updated)<1500?'added':'updated'} ${LBL(k)} "${esc(String(ttl(x)).slice(0,60))}"${x.client&&k!=='clients'?' · '+esc(x.client):''}</em></div><span class="due mute" style="font-weight:500">${agoT(x.updated)}</span></div>`).join('')||empty('Activity shows here as people work.')}</section></div>
+ ${sb?(loadMembers(),`<section class="card" style="margin-top:16px"><h2>Logins</h2><p class="mute" style="font-size:13px;margin:0 0 10px">Everyone who has created an account. Link each one to their place on the team so they can see their work.</p>${SBM.map(x=>`<div class="row"><div class="t"><b>${esc(x.email||'')}</b><em>${x.is_admin?'Super admin':x.tid?'Linked':'Waiting to be linked'}</em></div>${x.is_admin?'':`<select data-link="${esc(x.user_id)}" style="width:auto;min-height:36px;font-size:14px" aria-label="Link ${esc(x.email||'')}"><option value="">Not linked</option>${R.team.map(m=>`<option value="${esc(m.id)}" ${x.tid===m.id?'selected':''}>${esc(m.name)}</option>`).join('')}</select>`}</div>`).join('')||empty('No one has signed up yet.')}</section>`):''}
+ <section class="card" style="margin-top:16px"><h2>Your data</h2><p class="mute" style="font-size:13px;margin:0 0 10px">Download everything as one file to back it up or move it to Supabase, or load a file exported from another copy of the OS.</p><div class="acts"><button class="btn ghost" data-a="exportall">Export all data</button><button class="btn ghost" data-a="importall">Import data</button></div>${busy('imp')}</section>
+ <p class="note">${sb?'How people get in: add them here, send them the link to this OS, and ask them to create an account with their email. Then link their login to their name under Logins. Invoices, profit and settings stay visible to you alone.':'How people get in: add them here and send them their invite code, then share this page with them on claude.ai from the Share menu, giving them access that lets them edit data. Each person needs a Claude account. Invoices, profit and settings stay visible to you alone.'}</p>`};
+function memberForm(m){const isNew=!m;m=m||{role:'Social media manager',clients:[]};const cl=R.clients.slice().sort(byName);
+ dlg.innerHTML=`<form id="mf"><h2>${isNew?'Add team member':'Edit '+esc(m.name)}</h2><div class="fg"><label><span>Name</span><input name="name" required value="${esc(m.name||'')}"></label><label><span>Role</span><select name="role">${opt(Object.keys(ROLES),m.role)}</select></label><p class="full mute" id="rn" style="margin:-4px 0 0;font-size:13px">${esc(ROLE_NOTE[m.role]||'')}</p>
+ <div class="full"><span class="lbl">Clients they work on</span><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px">${cl.map(c=>`<label style="display:flex;gap:8px;align-items:center;font-size:14px;border:1px solid var(--line);border-radius:10px;padding:6px 10px"><input type="checkbox" class="chk" name="c" value="${esc(c.name)}" ${(m.clients||[]).includes(c.name)?'checked':''}> ${esc(c.name)}</label>`).join('')}</div></div></div>
+ <div class="dft">${isNew?'':'<button type="button" class="btn ghost del" id="rm">Remove from team</button><button type="button" class="btn ghost" id="nc">New invite code</button>'}<button type="button" class="btn ghost" id="cx">Cancel</button><button class="btn">${isNew?'Add and get invite code':'Save'}</button></div></form>`;dlg.showModal();
+ $('#mf').role.onchange=e=>{$('#rn').textContent=ROLE_NOTE[e.target.value]||''};
+ $('#cx').onclick=()=>dlg.close();
+ if(!isNew){$('#rm').onclick=()=>{dlg.close();del('team',m.id);toast(m.name+' removed. Their invite code no longer works.')};$('#nc').onclick=async()=>{const code=newCode();await save('team',{...m,codeHash:await sha(code)});showCode(m.name,code,true)}}
+ $('#mf').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);const o={...m,name:String(f.get('name')).trim(),role:f.get('role'),clients:f.getAll('c')};
+  if(R.team.some(x=>x.id!==m.id&&x.name.toLowerCase()===o.name.toLowerCase())||o.name.toLowerCase()===ADMIN_NAME.toLowerCase())return toast('Someone already has that name');
+  if(!isNew&&m.name!==o.name)for(const t of R.tasks.filter(t=>t.owner===m.name))await save('tasks',{...t,owner:o.name});
+  if(isNew){const code=newCode();o.codeHash=await sha(code);await save('team',o);dlg.close();showCode(o.name,code)}else{await save('team',o);dlg.close();toast('Saved')}}}
+function showCode(name,code,again){if(sb){dlg.innerHTML=`<form method="dialog"><h2>${esc(name)} added</h2><p>Send them the link to this OS and ask them to create an account with their email. When they have, link their login to their name under <b>Logins</b> on this page.</p><div class="dft"><button type="button" class="btn ghost" id="cpm">Copy message</button><button class="btn">Done</button></div></form>`;dlg.showModal();$('#cpm').onclick=()=>copy(`Hi ${name}, you're on the Atei Devops OS team. Open ${location.href.split('#')[0]} and create an account with your email. I'll give you access once you have.`);return}const msg=`Hi ${name}, you're on the Atei Devops OS team. Open the link I've shared with you on claude.ai and enter this invite code: ${code}`;
+ dlg.innerHTML=`<form method="dialog"><h2>${again?'New':''} Invite code for ${esc(name)}</h2><p class="mute" style="margin-top:-6px">Send them this code. It's shown only now${again?'; their old code has stopped working':''}.</p><div style="font-size:44px;font-weight:800;letter-spacing:.18em;text-align:center;padding:18px;background:var(--soft);border-radius:14px;margin:10px 0">${esc(code)}</div>
+ <p style="font-size:14px"><b>Then:</b> open this page's Share menu on claude.ai and add ${esc(name)} with access that lets them edit data. They need a Claude account.</p><div class="dft"><button type="button" class="btn ghost" id="cpm">Copy message</button><button class="btn">Done</button></div></form>`;dlg.showModal();$('#cpm').onclick=()=>copy(msg)}
+V.join=()=>`<section class="card" style="max-width:460px;margin:12vh auto 0;text-align:center;padding:34px"><div class="logo" style="justify-content:center;font-size:22px">atei os</div><h1 style="font-size:30px;margin:10px 0 8px">Join the team</h1><p class="mute" style="margin:0 0 20px">Enter the invite code from Danmike.</p><form id="joinF" class="acts" style="flex-wrap:nowrap"><input name="code" placeholder="ABC123" autocomplete="off" aria-label="Invite code" style="text-transform:uppercase;letter-spacing:.15em;text-align:center;font-weight:700"><button class="btn">Join</button></form>${busy('join')}<p class="note">Codes are 6 letters and numbers. Ask for a new one if yours doesn't work.</p></section>`;
+async function joinWith(code){const h=await sha(code);const m=R.team.find(x=>x.codeHash===h);if(!m)return toast('That code didn\'t match. Check it, or ask for a new one.');
+ try{localStorage.setItem('ateiMember',JSON.stringify({tid:m.id,hash:h}))}catch(e){}
+ if(UID&&db){try{await db.doc('claims/'+UID).set({tid:m.id,hash:h,at:Date.now()})}catch(e){}}
+ resolveMe();toast('Welcome, '+m.name)}
+function resolveMe(){if(sb){const m=SBUSER&&SBUSER.mem;if(m&&m.is_admin){ME={admin:true,name:ADMIN_NAME,role:'Super admin',tid:null,clients:null}}else{const t=m&&m.tid&&R.team.find(x=>x.id===m.tid);ME=t?{admin:false,member:true,name:t.name,role:t.role,tid:t.id,clients:t.clients||[]}:null}if(ME&&!D.clients.some(c=>c.id===cid))cid='';scopeAll();render();return}
+ if(ME&&ME.admin&&!ME.member)return;let cl=null;
+ const dbc=UID&&R.claims.find(c=>c.id===UID);if(dbc)cl=dbc;else{try{cl=JSON.parse(localStorage.getItem('ateiMember')||'null')}catch(e){}}
+ const m=cl&&R.team.find(x=>x.id===cl.tid&&x.codeHash===cl.hash);
+ ME=m?{admin:false,member:true,name:m.name,role:m.role,tid:m.id,clients:m.clients||[]}:null;
+ if(ME&&!D.clients.some(c=>c.id===cid))cid='';scopeAll();render()}
+function signOut(){if(sb){sb.auth.signOut().finally(()=>location.reload());return}try{localStorage.removeItem('ateiMember')}catch(e){}if(UID&&db){db.doc('claims/'+UID).delete().catch(()=>{})}ME=null;scopeAll();location.hash='join';render()}
+
+/* ---------- my work ---------- */
+let mtimer=null;try{mtimer=JSON.parse(localStorage.getItem('ateiMTimer')||'null')}catch(e){}
+V.mywork=()=>{const nm=ME.name,wk=addD(TODAY,-6);const ts=D.tasks.filter(t=>t.owner===nm);const open=ts.filter(t=>!t.done).sort((a,b)=>(a.due||'9').localeCompare(b.due||'9'));
+ const myCl=ME.admin?D.clients.filter(c=>c.status==='Active'):D.clients;const hrs=R.time.filter(x=>x.member===(ME.tid||'admin')&&x.date>=wk).reduce((a,x)=>a+(+x.hours||0),0);
+ const edits=D.reviews.filter(r=>r.owner===nm&&r.status!=='Approved');const posts=D.posts.filter(p=>p.date>=TODAY&&p.date<=addD(TODAY,7)&&pst(p.status)!=='Posted'&&myC(p.client)&&(ME.admin?false:true)).sort((a,b)=>a.date.localeCompare(b.date));
+ const h=new Date().getHours();
+ return head(`${h<12?'Morning':h<17?'Afternoon':'Evening'}, ${esc(nm.split(' ')[0])}`,`${ME.role}${ME.admin?'':' · '+(ME.clients||[]).length+' client'+((ME.clients||[]).length===1?'':'s')}. Here's your work.`,`<button class="btn" data-a="new:tasks">Add a task</button>`)
+ +`<div class="kpis"><div class="kpi"><span>Open tasks</span><b>${open.length}</b><span class="${open.some(t=>late(t.due))?'late':''}">${open.filter(t=>late(t.due)).length} overdue</span></div><div class="kpi"><span>Done this week</span><b>${ts.filter(t=>t.done&&t.doneAt>=wk).length}</b></div><div class="kpi"><span>Edits to work on</span><b>${edits.length}</b></div><div class="kpi"><span>Hours this week</span><b>${hrs.toFixed(1)}</b></div></div>
+ <div class="cols2"><section class="card"><h2>My tasks</h2>${open.map(t=>`<div class="row"><input type="checkbox" class="chk" data-a="done:${esc(t.id)}" aria-label="Mark done"><div class="t" data-a="edit:tasks:${esc(t.id)}" style="cursor:pointer"><b>${esc(t.title)}</b><em>${esc(t.client||'Internal')}${t.by&&t.by!==nm?' · from '+esc(t.by):''}</em></div>${t.prio==='High'?'<span class="tag bad">High</span>':''}<span class="due ${late(t.due)?'late':''}">${dueTxt(t.due)||'No date'}</span></div>`).join('')||empty('Nothing on your list. Nice.')}
+ ${edits.length?`<h2 style="margin-top:20px">Edits assigned to me</h2>${edits.map(r=>`<div class="row" data-a="rev:${esc(r.id)}" style="cursor:pointer"><span class="tag ${r.status==='Needs changes'?'bad':'warn'}">${esc(r.status||'Editing')}</span><div class="t"><b>${esc(r.title)}</b><em>${esc(r.client)} · ${(r.notes||[]).filter(n=>!n.done).length} open notes</em></div><span class="due">${dueTxt(r.due)}</span></div>`).join('')}`:''}</section>
+ <div style="display:grid;gap:16px;align-content:start"><section class="card"><h2>Time</h2>${mtimer?`<p class="mute" style="margin:0">Working on <b style="color:var(--ink)">${esc(mtimer.client)}</b></p><div class="tmr" id="tmr2">${hms(Date.now()-mtimer.start)}</div><button class="btn" style="margin-top:10px" data-a="mstop">Stop and log</button>`:`<div class="acts" style="flex-wrap:nowrap"><select id="mC" aria-label="Client">${opt(D.clients.map(c=>c.name).sort(),'','Choose a client')}</select><button class="btn" data-a="mstart">Start timer</button></div><form id="timeF" class="acts" style="margin-top:10px;flex-wrap:nowrap"><input name="h" type="number" step="0.25" min="0" placeholder="Hours" aria-label="Hours" style="width:110px;flex:none"><select name="c" aria-label="Client">${opt(D.clients.map(c=>c.name).sort(),'','Client')}</select><button class="btn ghost">Log</button></form>`}</section>
+ <section class="card"><h2>My clients</h2>${myCl.map(c=>{const nx=D.posts.filter(p=>p.client===c.name&&p.date>=TODAY&&pst(p.status)!=='Posted').sort((a,b)=>a.date.localeCompare(b.date))[0];return`<button class="cl" data-a="pick:${esc(c.id)}">${av(c,32)}<span><b>${esc(c.name)}</b><em>Brain ${pct(c)}% · ${nx?'next post '+fd(nx.date):'nothing planned'}</em></span></button>`}).join('')||empty('No clients assigned yet.')}</section>
+ ${posts.length?`<section class="card"><h2>Going out this week</h2>${posts.slice(0,8).map(p=>`<div class="row" data-a="edit:posts:${esc(p.id)}" style="cursor:pointer"><span class="tag ${esc(p.funnel)}">${esc(pst(p.status))}</span><div class="t"><b style="font-size:13px">${esc(p.title||p.caption)}</b><em>${esc(p.client)}</em></div><span class="due mute" style="font-weight:500">${fd(p.date)}</span></div>`).join('')}</section>`:''}</div></div>`};
+setInterval(()=>{const e=$('#tmr2');if(e&&mtimer)e.textContent=hms(Date.now()-mtimer.start)},1000);
+
 /* ---------- render ---------- */
-const ICONS={home:'M3 11l9-8 9 8v10h-6v-6H9v6H3z',target:'M12 3a9 9 0 100 18 9 9 0 000-18zm0 4a5 5 0 100 10 5 5 0 000-10zm0 4a1 1 0 100 2 1 1 0 000-2z',pen:'M4 20l4-1 11-11-3-3L5 16zM14 6l3 3',cards:'M4 6h11v13H4zM8 3h12v13',film:'M3 5h18v14H3zM7 5v14M17 5v14M3 9h4M3 15h4M17 9h4M17 15h4',cal:'M4 5h16v15H4zM4 10h16M9 3v4M15 3v4',users:'M9 11a4 4 0 100-8 4 4 0 000 8zM2 21a7 7 0 0114 0M17 11a3 3 0 000-6M22 21a6 6 0 00-5-6',board:'M4 4h5v16H4zM10 4h5v10h-5zM16 4h4v7h-4z',check:'M4 12l5 5L20 6',doc:'M6 3h9l4 4v14H6zM9 12h7M9 16h7',tag:'M3 12V3h9l9 9-9 9z',folder:'M3 6h7l2 2h9v11H3z',prop:'M5 3h10l4 4v14H5zM9 10h6M9 14h6M9 18h3',profit:'M4 20h16M7 17v-6M12 17V7M17 17v-9',report:'M4 4h16v16H4zM8 16v-3M12 16V9M16 16v-6',brain:'M12 3a9 9 0 100 18 9 9 0 000-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18'};
+const ICONS={home:'M3 11l9-8 9 8v10h-6v-6H9v6H3z',target:'M12 3a9 9 0 100 18 9 9 0 000-18zm0 4a5 5 0 100 10 5 5 0 000-10zm0 4a1 1 0 100 2 1 1 0 000-2z',pen:'M4 20l4-1 11-11-3-3L5 16zM14 6l3 3',cards:'M4 6h11v13H4zM8 3h12v13',film:'M3 5h18v14H3zM7 5v14M17 5v14M3 9h4M3 15h4M17 9h4M17 15h4',cal:'M4 5h16v15H4zM4 10h16M9 3v4M15 3v4',users:'M9 11a4 4 0 100-8 4 4 0 000 8zM2 21a7 7 0 0114 0M17 11a3 3 0 000-6M22 21a6 6 0 00-5-6',board:'M4 4h5v16H4zM10 4h5v10h-5zM16 4h4v7h-4z',check:'M4 12l5 5L20 6',doc:'M6 3h9l4 4v14H6zM9 12h7M9 16h7',tag:'M3 12V3h9l9 9-9 9z',folder:'M3 6h7l2 2h9v11H3z',prop:'M5 3h10l4 4v14H5zM9 10h6M9 14h6M9 18h3',profit:'M4 20h16M7 17v-6M12 17V7M17 17v-9',report:'M4 4h16v16H4zM8 16v-3M12 16V9M16 16v-6',leads:'M3 5h18l-7 8v6l-4 2v-8z',retainers:'M4 4v6h6M20 20v-6h-6M5.5 15a7.5 7.5 0 0013.5 2.5M18.5 9A7.5 7.5 0 005 6.5',sops:'M5 4a1 1 0 011-1h12v18H6a1 1 0 01-1-1zM9 8h6M9 12h6M9 16h4',me:'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0',team:'M8 11a3 3 0 100-6 3 3 0 000 6zM16 11a3 3 0 100-6 3 3 0 000 6zM2 20a6 6 0 0112 0M10 20a6 6 0 0112 0',brain:'M12 3a9 9 0 100 18 9 9 0 000-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18'};
 $$('aside a[data-i]').forEach(a=>a.insertAdjacentHTML('afterbegin',`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICONS[a.dataset.i]}"/></svg>`));
-const view=()=>V[location.hash.slice(1)]?location.hash.slice(1):'home';
+const view=()=>V[location.hash.slice(1)]&&location.hash!=='#join'?location.hash.slice(1):(ME&&!ME.admin?'mywork':'home');
 let lastV='',pending=false;
 const typing=()=>{const a=document.activeElement;return a&&$('#main').contains(a)&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&!['checkbox','date','color'].includes(a.type)&&a.id!=='noteT'};
 function render(){
- const v=view();if(v!==lastV){q='';lastV=v}
+ if(!ME){$$('aside a,aside .grp,#who,.newb').forEach(x=>x.hidden=true);$('#meLine').textContent='';if(mode!=='loading')$('#main').innerHTML=sb?(SBUSER?V.pending():V.signin()):V.join();return}
+ $$('aside a').forEach(a=>{const h=(a.getAttribute('href')||'#').slice(1);a.hidden=!canSee(h)});
+ $$('aside .grp').forEach(g=>{let n=g.nextElementSibling,any=false;while(n&&!n.classList.contains('grp')&&n.tagName==='A'){if(!n.hidden)any=true;n=n.nextElementSibling}g.hidden=!any});
+ $('#who').hidden=false;$('.newb').hidden=!canSee('scripts');
+ $('#meLine').innerHTML=`<b>${esc(ME.name)}</b> · ${esc(ME.role)}${ME.admin?'':' · <button class="lnk" data-a="signout" style="font-size:12px;color:var(--mute)">Sign out</button>'}`;
+ let v=view();if(!canSee(v)){v=ME.admin?'home':'mywork';if(location.hash.slice(1)!==v){location.hash=v;return}}
+ if(v!==lastV){q='';lastV=v}
  $$('aside a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));
  const c=C();$('#who').innerHTML=`${av(c,34)}<div><b>${esc(c.name)}</b><span>Switch client</span></div>`;
  $('#nBr').textContent=D.clients.length?pct(c)+'%':'';
  const n=D.tasks.filter(t=>!t.done&&t.due&&t.due<=TODAY).length;$('#nTk').textContent=n||'';
- const e=D.reviews.filter(r=>r.status&&r.status!=='Approved').length;$('#nEd').textContent=e||'';$('#nPr').textContent=timer?'timer on':'';
+ const e=D.reviews.filter(r=>r.status&&r.status!=='Approved').length;$('#nEd').textContent=e||'';$('#nMw').textContent=D.tasks.filter(t=>!t.done&&t.owner===ME.name&&t.due&&t.due<=TODAY).length||'';$('#nPr').textContent=timer?'timer on':'';
  if(mode==='loading')return;
  const ae=document.activeElement;
  if(ae&&ae.id==='q'&&L[v]){$('#list').innerHTML=L[v]();return}
@@ -781,18 +1006,22 @@ function render(){
 }
 document.addEventListener('focusin',e=>{if(e.target.id==='noteT'){const v=$('#vid');if(v)v.pause()}});
 document.addEventListener('focusout',()=>setTimeout(()=>{if(pending&&!typing())render()},0));
-addEventListener('hashchange',()=>{render();scrollTo(0,0)});
+addEventListener('hashchange',()=>{const a=document.activeElement;if(a&&a!==document.body&&a.blur)a.blur();pending=false;render();scrollTo(0,0)});
 document.addEventListener('input',e=>{if(e.target.id==='q'){q=e.target.value;$('#list').innerHTML=L[view()]()}});
 document.addEventListener('change',e=>{const t=e.target;
  if(t.id==='pc'){pClient=t.value;$('#list').innerHTML=L.projects()}
  if(t.id==='verS'){selVer=+t.value;render()}
  if(t.id==='repC'){rClient=t.value;render()}
+ if(t.dataset&&t.dataset.link&&sb){sb.from('members').update({tid:t.value||null}).eq('user_id',t.dataset.link).then(({error})=>{if(error)toast(error.message);else{toast(t.value?'Linked':'Unlinked');loadMembers(true)}})}
  if(t.id==='repM'){rMonth=t.value;render()}
  if(t.id==='sSt'){const s=D.scripts.find(x=>x.id===selScript);if(s)save('scripts',{...s,status:t.value})}
 });
 
 /* ---------- forms submit ---------- */
-document.addEventListener('submit',e=>{const f=e.target;const id=f.id;if(id==='costF'){e.preventDefault();quickCost(f);return}
+document.addEventListener('submit',e=>{const f=e.target;const id=f.id;if(id==='sbF'){e.preventDefault();sbAuth(f,(e.submitter&&e.submitter.value)||'in');return}
+ if(id==='costF'){e.preventDefault();quickCost(f);return}
+ if(id==='joinF'){e.preventDefault();const c=String(new FormData(f).get('code')||'').trim();if(c)joinWith(c);return}
+ if(id==='timeF'){e.preventDefault();const d=new FormData(f);const h=+d.get('h'),cl=d.get('c');if(!h||!cl)return toast('Enter hours and pick a client');save('time',{member:ME.tid||'admin',client:cl,date:TODAY,hours:h,note:''});f.reset();toast('Logged');return}
  if(!['qa','ideaF','dumpF','chatF','fbF','carF','noteF'].includes(id))return;e.preventDefault();const t=String(new FormData(f).get('t')||'').trim();const c=C();
  if(id==='qa'){if(t)save('tasks',{title:t,due:new FormData(f).get('d')||'',owner:'Danmike',prio:'Normal',done:false});f.reset()}
  if(id==='ideaF'){if(!t)return;if(imode==='Slides')genCarousel(c,t);else genScripts(c,`Turn this idea into ${imode==='Reel'?'reel scripts':'whatever fits best (reel or talking head)'}: ${t}`)}
@@ -818,12 +1047,40 @@ document.addEventListener('drop',e=>{const d=e.target.closest&&e.target.closest(
 
 document.addEventListener('click',async e=>{
  const el=e.target.closest('[data-a]');if(!el)return;
- if(el.tagName==='A')return;
+ if(el.tagName==='A'&&!(el.dataset.a||'').startsWith('remind'))return;
  const [a,b,c2]=el.dataset.a.split(':');const c=C();
  if(el.classList.contains('dc')&&e.target.closest('.pc'))return;
  switch(a){
  case 'go':location.hash=b;break;
  case 'resetdemo':resetDemo();break;
+ case 'lwon':{const l=D.leads.find(x=>x.id===b);if(l)wonLead(l);break}
+ case 'lmv':{const l=D.leads.find(x=>x.id===b);if(l){const i=Math.max(0,Math.min(2,LSTAGES.indexOf(l.stage||'New')+(+c2)));save('leads',{...l,stage:LSTAGES[i]})}break}
+ case 'pkg':{const c=R.clients.find(x=>x.id===b);if(c)pkgForm(c);break}
+ case 'ret':{const c=R.clients.find(x=>x.id===b);if(c)run('ret','Creating this month\'s work…',async()=>{const n=await makeRetainer(c);toast(n+' task'+(n===1?'':'s')+' created for '+c.name)});break}
+ case 'retall':run('ret','Creating this month\'s work…',async()=>{let n=0;for(const c of retPending())n+=await makeRetainer(c);toast(n+' task'+(n===1?'':'s')+' created')});break;
+ case 'bizform':bizForm();break;
+ case 'remind':{const i=R.invoices.find(x=>x.id===b);if(i)save('invoices',{...i,reminders:[...(i.reminders||[]),TODAY]});break}
+ case 'remcopy':{const i=R.invoices.find(x=>x.id===b);if(i){copy(remindMsg(i));save('invoices',{...i,reminders:[...(i.reminders||[]),TODAY]})}break}
+ case 'appr':makeAppr(b,c2);break;
+ case 'apprcopy':copy(apprLink(b));break;
+ case 'newsop':{const id=await save('sops',{title:'New SOP',category:'Other',body:''});selSop=id;sopEdit=true;render();break}
+ case 'sop':selSop=b;sopEdit=false;render();break;
+ case 'sopclose':selSop=null;render();break;
+ case 'sopedit':sopEdit=true;render();break;
+ case 'sopsave':{const s=D.sops.find(x=>x.id===selSop);if(s){await save('sops',{...s,title:$('#soT').value.trim()||'Untitled',category:$('#soC').value,body:$('#soB').value});sopEdit=false;render();toast('SOP saved')}break}
+ case 'sopdel':{const id=selSop;selSop=null;sopEdit=false;del('sops',id);break}
+ case 'sopai':{const t=$('#soT').value.trim();if(!t)break;const cur=$('#soB').value;run('sop','Drafting the steps…',async()=>{const r=await ait(`Write a clear standard operating procedure for a Nairobi digital agency (Atei Devops) titled "${t}". Numbered steps, each one line, with who does it and any tool used. Then a short checklist of what "done" looks like. Plain text, no markdown headings.${cur?'\n\nKeep and improve these existing notes:\n'+cur:''}`);const s=D.sops.find(x=>x.id===selSop);if(s)await save('sops',{...s,title:t,body:r.text})})}break;
+ case 'addmember':memberForm();break;
+ case 'editmember':{if(e.target.closest('[data-a^="assign:"]'))break;const m=R.team.find(x=>x.id===b);if(m)memberForm(m);break}
+ case 'assign':{const m=R.team.find(x=>x.id===b);if(m)openForm('tasks',null,{owner:m.name,client:(m.clients||[])[0]||'',due:addD(TODAY,1)});break}
+ case 'signout':signOut();break;
+ case 'reload':location.reload();break;
+ case 'exportall':{const out={app:'atei-devops-os',exported:new Date().toISOString(),data:Object.fromEntries(COLS.filter(k=>k!=='claims').map(k=>[k,R[k]]))};await saveFile('atei-os-data-'+TODAY+'.json',new Blob([JSON.stringify(out,null,1)],{type:'application/json'}));break}
+ case 'importall':{const inp=document.createElement('input');inp.type='file';inp.accept='.json,application/json';inp.onchange=async()=>{const f=inp.files[0];if(!f)return;let j;try{j=JSON.parse(await f.text())}catch(er){return toast('That file isn\'t an OS export')}if(!j||j.app!=='atei-devops-os'||!j.data)return toast('That file isn\'t an OS export');
+  await run('imp','Importing…',async()=>{let n=0;for(const k of COLS){if(k==='claims')continue;for(const o of (j.data[k]||[])){if(!o||!o.id)continue;const{by,byTid,...rest}=o;await save(k,rest);n++;if(n%20===0){busyMsg.imp='Importing… '+n;render()}}}toast('Imported '+n+' items')})};inp.click();break}
+ case 'pick':cid=b;try{localStorage.setItem('ateiDemoCid',cid)}catch(er){}location.hash=canSee('home')?'home':'calendar';render();break;
+ case 'mstart':{const cl=$('#mC').value;if(!cl)return toast('Pick a client first');mtimer={client:cl,start:Date.now()};try{localStorage.setItem('ateiMTimer',JSON.stringify(mtimer))}catch(er){}render();break}
+ case 'mstop':{if(!mtimer)break;const h=Math.max(.05,(Date.now()-mtimer.start)/36e5);await save('time',{member:ME.tid||'admin',client:mtimer.client,date:TODAY,hours:+h.toFixed(2),note:'Timer'});toast(`Logged ${h.toFixed(2)} h on ${mtimer.client}`);mtimer=null;try{localStorage.removeItem('ateiMTimer')}catch(er){}render();break}
  case 'rgen':genReport();break;
  case 'rsave':{const c=D.clients.find(x=>x.name===rClient)||C();const id=slug(c.id+'-'+rMonth);const o=D.reports.find(x=>x.id===id)||{id,client:c.name,month:rMonth};const lines=v=>v.split('\n').map(x=>x.trim()).filter(Boolean);await save('reports',{...o,summary:$('#rS').value,learned:lines($('#rL').value),next:lines($('#rN').value)});toast('Report saved');break}
  case 'rpdf':{const c=D.clients.find(x=>x.name===rClient)||C();pdfOf('doc',slug(c.name+' report '+rMonth)+'.pdf','rep');break}
@@ -850,7 +1107,7 @@ document.addEventListener('click',async e=>{
  case 'newpost':openForm('posts',null,{date:b,client:c.name});break;
  case 'edit':openForm(b,c2);break;
  case 'flt':flt=b;render();break;
- case 'done':{const t=D.tasks.find(x=>x.id===b);if(t)save('tasks',{...t,done:!t.done});break}
+ case 'done':{const t=D.tasks.find(x=>x.id===b);if(t)save('tasks',{...t,done:!t.done,doneAt:t.done?'':TODAY});break}
  case 'mv':{const p=D.projects.find(x=>x.id===b);if(p){const i=Math.max(0,Math.min(3,STAGES.indexOf(p.stage||'Brief')+(+c2)));save('projects',{...p,stage:STAGES[i]})}break}
  case 'view':viewInv(b);break;
  case 'weekly':weeklyReview(c);break;
@@ -951,7 +1208,7 @@ function pickFiles(k){if(!assets)return toast('Uploads need editor access to thi
 $('#up').addEventListener('change',async e=>{const files=[...e.target.files];if(!files.length)return;const c=C();
  if(upFor==='broll'){await run('up',`Uploading ${files.length} clips…`,async()=>{let i=0;for(const f of files){if(!/^(image|video)\//.test(f.type))continue;busyMsg.up=`Uploading ${++i} of ${files.length}…`;const r=await assets.upload(f);await save('broll',{client:c.name,asset:r.id,kind:f.type.startsWith('video')?'video':'image',name:f.name,folder:'',tags:[]})}toast(`${i} clips added to the pile`)})}
  else{const r0=D.reviews.find(x=>x.id===selRev);if(!r0)return;await run('upv','Uploading the cut…',async()=>{const r=await assets.upload(files[0]);const rv=D.reviews.find(x=>x.id===selRev);const vs=[...(rv.versions||[]),{asset:r.id,name:files[0].name,at:Date.now()}];selVer=vs.length-1;await save('reviews',{...rv,versions:vs,status:'Editing'});toast('v'+vs.length+' uploaded')})}});
-async function frameBlob(b){const url='/_blob/'+b.asset;let src,w,h;
+async function frameBlob(b){const url=blobUrl(b.asset);let src,w,h;
  if(b.kind==='video'){const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';v.src=url;await new Promise((r,j)=>{v.onloadeddata=r;v.onerror=()=>j(new Error('Could not read '+b.name));setTimeout(r,8000)});v.currentTime=Math.min(1,(v.duration||2)/2);await new Promise(r=>{v.onseeked=r;setTimeout(r,4000)});src=v;w=v.videoWidth;h=v.videoHeight}
  else{const im=new Image();im.src=url;await im.decode();src=im;w=im.naturalWidth;h=im.naturalHeight}
  if(!w||!h)throw new Error('Could not read '+b.name);const s=Math.min(1,512/Math.max(w,h));const cv=document.createElement('canvas');cv.width=Math.round(w*s);cv.height=Math.round(h*s);cv.getContext('2d').drawImage(src,0,0,cv.width,cv.height);return await new Promise(r=>cv.toBlob(r,'image/jpeg',.8))}
@@ -963,7 +1220,7 @@ async function sortBroll(c){if(!aiImg)return toast('Claude can\'t look at images
   for(const x of (r&&r.clips)||[]){const b=ok[x.i];if(b&&x.folder){await save('broll',{...b,folder:String(x.folder).slice(0,30),tags:(x.tags||[]).slice(0,4).map(t=>String(t).toLowerCase().slice(0,20))});done++}}}
   toast(`Sorted ${done} clips`)})}
 function clipModal(id){const b=D.broll.find(x=>x.id===id);if(!b)return;const fs=[...new Set([...FOLDERS,...D.broll.map(x=>x.folder).filter(Boolean)])];
- dlg.innerHTML=`<form id="clf"><h2 style="font-size:18px">${esc(b.name||'Clip')}</h2>${b.kind==='video'?`<video class="vid" src="/_blob/${esc(b.asset)}" controls playsinline></video>`:`<img src="/_blob/${esc(b.asset)}" alt="" style="width:100%;max-height:60vh;object-fit:contain;border-radius:12px;background:#000">`}
+ dlg.innerHTML=`<form id="clf"><h2 style="font-size:18px">${esc(b.name||'Clip')}</h2>${b.kind==='video'?`<video class="vid" src="${esc(blobUrl(b.asset))}" controls playsinline></video>`:`<img src="${esc(blobUrl(b.asset))}" alt="" style="width:100%;max-height:60vh;object-fit:contain;border-radius:12px;background:#000">`}
  <div class="fg" style="margin-top:12px"><label><span>Folder</span><select name="f">${opt(fs,b.folder,'Not sorted')}</select></label><label><span>Tags (comma separated)</span><input name="t" value="${esc((b.tags||[]).join(', '))}"></label></div>
  <div class="dft"><button type="button" class="btn ghost del" id="dl">Delete for good</button><button type="button" class="btn ghost" id="cx">Cancel</button><button class="btn">Save</button></div></form>`;dlg.showModal();
  $('#cx').onclick=()=>dlg.close();
@@ -982,10 +1239,10 @@ async function slidePng(car,c,i){const th=theme(car,c),s=car.slides[i],n=car.sli
  g.font='500 34px Inter';g.globalAlpha=.7;g.textBaseline='alphabetic';g.fillText(c.site||c.name,P,H-P);const r=i===0?'swipe →':`${i+1}/${n}`;g.fillText(r,W-P-g.measureText(r).width,H-P);
  return await new Promise(r=>cv.toBlob(r,'image/png'))}
 function loadZip(){return window.JSZip?Promise.resolve():new Promise((r,j)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';s.onload=r;s.onerror=()=>j(new Error('Could not load the zip tool'));document.head.appendChild(s)})}
-async function dlCarousel(car,c){if(!downloads)return toast('Downloads aren\'t available in this view');
+async function dlCarousel(car,c){
  await run('dl','Drawing slides…',async()=>{await Promise.all([document.fonts.load('800 92px Inter'),document.fonts.load('400 44px Inter'),document.fonts.load('600 52px Caveat')]);await loadZip();const z=new window.JSZip();
   for(let i=0;i<car.slides.length;i++)z.file(`${pad(i+1)}.png`,await slidePng(car,c,i));const blob=await z.generateAsync({type:'blob'});
-  try{await downloads.save({filename:slug(c.name+'-'+car.title)+'.zip',data:blob})}catch(e){if(e.code!=='declined')throw new Error(e.message||e.code)}})}
+  await saveFile(slug(c.name+'-'+car.title)+'.zip',blob)})}
 
 /* ---------- client switch ---------- */
 function switchClient(){const l=D.clients.slice().sort((a,b)=>(a.id==='atei'?-1:b.id==='atei'?1:0)||((a.status==='Active'?0:1)-(b.status==='Active'?0:1))||byName(a,b));
@@ -999,14 +1256,16 @@ const dlg=$('#dlg');
 function fields(col,o){return S[col].f.map(([k,l,t])=>{const v=o[k]??'';let i;
  if(Array.isArray(t))i=`<select name="${k}">${opt(t,col==='posts'&&k==='status'?pst(v):v)}</select>`;
  else if(t==='client')i=`<select name="${k}">${opt(clientNames(),v,'Internal / none')}</select>`;
+ else if(t==='team')i=`<select name="${k}">${opt([...new Set([...teamNames(),v].filter(Boolean))],v||(ME&&ME.name)||ADMIN_NAME)}</select>`;
  else if(t==='area')i=`<textarea name="${k}" rows="3">${esc(v)}</textarea>`;
  else if(t==='color')i=`<input name="${k}" type="color" value="${/^#[0-9a-f]{6}$/i.test(v)?esc(v):'#ff6a13'}">`;
  else i=`<input name="${k}" type="${t==='num'?'number':t==='date'?'date':'text'}" value="${esc(v)}" ${k==='name'||k==='title'?'required':''}>`;
  return`<label class="${t==='area'?'full':''}"><span>${esc(l)}</span>${i}</label>`}).join('')}
-function defaults(col){return({clients:{status:'Active',sector:'Other'},projects:{stage:'Brief',owner:'Danmike'},tasks:{owner:'Danmike',prio:'Normal',due:TODAY,done:false},posts:{date:TODAY,platform:'Instagram',format:'Reel',funnel:'TOFU',status:'Idea'},rates:{group:'Social media',unit:'per month'},results:{date:TODAY,format:'Reel',funnel:'TOFU'},reviews:{owner:'Danmike',status:'Editing',versions:[],notes:[]},costs:{date:TODAY,kind:'Hours'}})[col]||{}}
+function defaults(col){return({clients:{status:'Active',sector:'Other'},projects:{stage:'Brief',owner:'Danmike'},tasks:{owner:'Danmike',prio:'Normal',due:TODAY,done:false},posts:{date:TODAY,platform:'Instagram',format:'Reel',funnel:'TOFU',status:'Idea'},rates:{group:'Social media',unit:'per month'},results:{date:TODAY,format:'Reel',funnel:'TOFU'},reviews:{owner:'Danmike',status:'Editing',versions:[],notes:[]},costs:{date:TODAY,kind:'Hours'},leads:{stage:'New',source:'Referral',next:addD(TODAY,2)}})[col]||{}}
 function openForm(col,id,preset={}){
  const o=id?D[col].find(x=>x.id===id):{...defaults(col),...preset};if(!o)return;
  if(col==='invoices')return invForm(o,!!id);
+ if(!ME.admin&&['rates','team','costs','settings'].includes(col))return toast('Only the super admin can change this');
  const extra=col==='posts'&&id?`<button type="button" class="btn ghost" id="ps">Script it</button>`:'';
  dlg.innerHTML=`<form id="ef"><h2>${id?'Edit':'New'} ${S[col].label.toLowerCase()}</h2><div class="fg">${fields(col,o)}</div><div class="dft">${id?'<button type="button" class="btn ghost del" id="dl">Delete</button>':''}${extra}<button type="button" class="btn ghost" id="cx">Cancel</button><button class="btn">Save</button></div></form>`;
  dlg.showModal();$('#cx').onclick=()=>dlg.close();
@@ -1018,7 +1277,7 @@ function openForm(col,id,preset={}){
 function nextNo(){const y=TODAY.slice(0,4);const n=D.invoices.filter(i=>(i.no||'').startsWith('AD-'+y)).map(i=>+i.no.split('-')[2]||0);return`AD-${y}-${String(Math.max(0,...n)+1).padStart(3,'0')}`}
 function invForm(o,isEdit){const inv={no:nextNo(),date:TODAY,due:addD(TODAY,14),status:'Draft',vat:false,items:[{d:'',q:1,r:''}],...o};
  const row=i=>`<div class="li"><input placeholder="Description" value="${esc(i.d)}" aria-label="Description"><input type="number" value="${esc(i.q)}" aria-label="Quantity"><input type="number" placeholder="Rate" value="${esc(i.r)}" aria-label="Rate"><button type="button" data-x aria-label="Remove line">×</button></div>`;
- dlg.innerHTML=`<form id="ef"><h2>${isEdit?'Edit':'New'} invoice</h2><div class="fg"><label><span>Invoice no.</span><input name="no" value="${esc(inv.no)}" required></label><label><span>Client</span><select name="client" required>${opt(clientNames(),inv.client,'Choose client')}</select></label><label><span>Issued</span><input type="date" name="date" value="${esc(inv.date)}"></label><label><span>Due</span><input type="date" name="due" value="${esc(inv.due)}"></label><label><span>Status</span><select name="status">${opt(['Draft','Sent','Paid'],inv.status)}</select></label><label><span>Add from rate card</span><select id="rc"><option value="">Choose a service…</option>${D.rates.map(r=>`<option value="${esc(r.id)}">${esc(r.name)}${r.price?' — '+ksh(r.price):''}</option>`).join('')}</select></label>
+ dlg.innerHTML=`<form id="ef"><h2>${isEdit?'Edit':'New'} invoice</h2><div class="fg"><label><span>Invoice no.</span><input name="no" value="${esc(inv.no)}" required></label><label><span>Client</span><select name="client" required>${opt(clientNames(),inv.client,'Choose client')}</select></label><label><span>Issued</span><input type="date" name="date" value="${esc(inv.date)}"></label><label><span>Due</span><input type="date" name="due" value="${esc(inv.due)}"></label><label><span>Status</span><select name="status">${opt(['Draft','Sent','Paid'],inv.status)}</select></label><label><span>eTIMS invoice number (optional)</span><input name="etims" value="${esc(inv.etims||'')}"></label><label><span>Add from rate card</span><select id="rc"><option value="">Choose a service…</option>${D.rates.map(r=>`<option value="${esc(r.id)}">${esc(r.name)}${r.price?' — '+ksh(r.price):''}</option>`).join('')}</select></label>
  <div class="items" id="its">${inv.items.map(row).join('')}</div><div class="full"><button type="button" class="btn ghost sm" id="al">+ Add line</button> <label style="display:inline-flex;gap:8px;align-items:center;margin-left:10px"><input type="checkbox" name="vat" ${inv.vat?'checked':''} style="width:20px;min-height:20px"> Add VAT 16%</label></div><label class="full"><span>Notes / payment details</span><textarea name="notes">${esc(inv.notes||'')}</textarea></label><div class="tot" id="tt"></div></div>
  <div class="dft">${isEdit?'<button type="button" class="btn ghost del" id="dl">Delete</button>':''}<button type="button" class="btn ghost" id="cx">Cancel</button><button class="btn">Save</button></div></form>`;dlg.showModal();
  const its=$('#its');const read=()=>[...its.querySelectorAll('.li')].map(r=>{const x=r.querySelectorAll('input');return{d:x[0].value,q:x[1].value===''?'':+x[1].value,r:x[2].value===''?'':+x[2].value}}).filter(i=>i.d||i.r);
@@ -1027,15 +1286,15 @@ function invForm(o,isEdit){const inv={no:nextNo(),date:TODAY,due:addD(TODAY,14),
  $('#al').onclick=()=>its.insertAdjacentHTML('beforeend',row({d:'',q:1,r:''}));
  $('#rc').onchange=e=>{const r=D.rates.find(x=>x.id===e.target.value);if(!r)return;const bl=[...its.querySelectorAll('.li')].find(x=>!x.querySelector('input').value);const h=row({d:r.name+(r.unit==='per month'?' — monthly':''),q:1,r:r.price||''});if(bl)bl.outerHTML=h;else its.insertAdjacentHTML('beforeend',h);e.target.value='';tot()};
  $('#cx').onclick=()=>dlg.close();if(isEdit)$('#dl').onclick=()=>{dlg.close();del('invoices',inv.id)};
- $('#ef').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);const r={...inv,no:f.get('no'),client:f.get('client'),date:f.get('date'),due:f.get('due'),status:f.get('status'),vat:!!f.get('vat'),notes:f.get('notes'),items:read()};if(r.status==='Paid'&&inv.status!=='Paid')r.paidOn=TODAY;save('invoices',r);dlg.close()}}
+ $('#ef').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);const r={...inv,no:f.get('no'),client:f.get('client'),date:f.get('date'),due:f.get('due'),status:f.get('status'),vat:!!f.get('vat'),notes:f.get('notes'),etims:String(f.get('etims')||'').trim(),items:read()};if(r.status==='Paid'&&inv.status!=='Paid')r.paidOn=TODAY;save('invoices',r);dlg.close()}}
 function invText(i){const t=invTotal(i);return`ATEI DEVOPS — INVOICE ${i.no}\nBill to: ${i.client}\nIssued: ${fd(i.date)}   Due: ${fd(i.due)}\n\n${(i.items||[]).map(x=>`${x.d}  x${x.q}  @ ${ksh(x.r)}  = ${ksh((+x.q||0)*(+x.r||0))}`).join('\n')}\n\nSubtotal: ${ksh(t.s)}${t.v?`\nVAT 16%: ${ksh(t.v)}`:''}\nTOTAL: ${ksh(t.t)}\n${i.notes?'\n'+i.notes+'\n':''}\nAtei Devops · ateidevops.co.ke · 0795203468 · danmikeatei952@gmail.com`}
-function viewInv(id){const i=D.invoices.find(x=>x.id===id);if(!i)return;const t=invTotal(i);const c=D.clients.find(x=>x.name===i.client)||{};
- dlg.innerHTML=`<form method="dialog"><div class="invoice"><div class="top"><div><b>Atei Devops</b><i>We did it before</i><span style="font-size:13px">ateidevops.co.ke · 0795203468<br>danmikeatei952@gmail.com · Nairobi</span></div><div style="text-align:right"><b>INVOICE</b><br>${esc(i.no)}<br><span style="font-size:13px">Issued ${fd(i.date)} · Due ${fd(i.due)}</span></div></div>
- <p style="margin:0 0 14px"><span style="font-size:12px;color:#666">Bill to</span><br><b>${esc(i.client)}</b>${c.contact?'<br>'+esc(c.contact):''}${c.email?'<br>'+esc(c.email):''}</p>
+function viewInv(id,rcpt){const i=D.invoices.find(x=>x.id===id);if(!i)return;const t=invTotal(i);const c=D.clients.find(x=>x.name===i.client)||{};
+ dlg.innerHTML=`<form method="dialog"><div class="invoice" id="invdoc"><div class="top" data-blk><div><b>Atei Devops</b><i>We did it before</i><span style="font-size:13px">ateidevops.co.ke · 0795203468<br>danmikeatei952@gmail.com · Nairobi</span></div><div style="text-align:right"><b>${rcpt?'RECEIPT':'INVOICE'}</b><br>${esc(i.no)}<br><span style="font-size:13px">${rcpt?'Paid '+fd(i.paidOn||TODAY):'Issued '+fd(i.date)+' · Due '+fd(i.due)}</span>${biz().kra?`<br><span style="font-size:12px">KRA PIN ${esc(biz().kra)}</span>`:''}${i.etims?`<br><span style="font-size:12px">eTIMS ${esc(i.etims)}</span>`:''}</div></div>
+ <p style="margin:0 0 14px" data-blk><span style="font-size:12px;color:#666">${rcpt?'Received from':'Bill to'}</span><br><b>${esc(i.client)}</b>${c.contact?'<br>'+esc(c.contact):''}${c.email?'<br>'+esc(c.email):''}${c.kra?'<br>KRA PIN '+esc(c.kra):''}</p>
  <table><thead><tr><th>Description</th><th style="text-align:right">Qty</th><th style="text-align:right">Rate</th><th style="text-align:right">Amount</th></tr></thead><tbody>${(i.items||[]).map(x=>`<tr style="cursor:default"><td>${esc(x.d)}</td><td class="n">${esc(x.q)}</td><td class="n">${ksh(x.r)}</td><td class="n">${ksh((+x.q||0)*(+x.r||0))}</td></tr>`).join('')}</tbody></table>
- <div class="sum"><div><span>Subtotal</span><span>${ksh(t.s)}</span></div>${t.v?`<div><span>VAT 16%</span><span>${ksh(t.v)}</span></div>`:''}<div><span>Total</span><span>${ksh(t.t)}</span></div></div>${i.notes?`<p style="font-size:13px;white-space:pre-line">${esc(i.notes)}</p>`:''}</div>
- <div class="dft"><button type="button" class="btn ghost" id="cp">Copy as text</button>${i.status!=='Paid'?'<button type="button" class="btn ghost" id="pdb">Mark paid</button>':''}<button type="button" class="btn ghost" id="ed">Edit</button><button class="btn">Close</button></div></form>`;dlg.showModal();
- $('#cp').onclick=()=>copy(invText(i));if($('#pdb'))$('#pdb').onclick=()=>{save('invoices',{...i,status:'Paid',paidOn:TODAY});dlg.close();toast('Marked paid')};$('#ed').onclick=()=>{dlg.close();invForm(i,true)}}
+ <div class="sum"><div><span>Subtotal</span><span>${ksh(t.s)}</span></div>${t.v?`<div><span>VAT 16%</span><span>${ksh(t.v)}</span></div>`:''}<div><span>Total</span><span>${ksh(t.t)}</span></div></div>${i.notes?`<p style="font-size:13px;white-space:pre-line">${esc(i.notes)}</p>`:''}${rcpt?`<p data-blk style="margin-top:16px;font-weight:700;color:#137a3a">Payment received in full. Thank you.</p>`:payLine()?`<div data-blk style="margin-top:16px;padding:12px;border:1px solid #eee;border-radius:8px;font-size:13px"><b>How to pay</b><br>${esc(payLine())}<br>Reference: ${esc(i.no)}</div>`:''}</div>
+ <div class="dft"><button type="button" class="btn ghost" id="cp">Copy as text</button><button type="button" class="btn ghost" id="ipdf">Download PDF</button>${i.status==='Paid'&&!rcpt?'<button type="button" class="btn ghost" id="rcb">Receipt</button>':''}${i.status!=='Paid'?'<button type="button" class="btn ghost" id="pdb">Mark paid</button>':''}<button type="button" class="btn ghost" id="ed">Edit</button><button class="btn">Close</button></div></form>`;dlg.showModal();
+ $('#cp').onclick=()=>copy(invText(i));if($('#pdb'))$('#pdb').onclick=()=>{save('invoices',{...i,status:'Paid',paidOn:TODAY});dlg.close();toast('Marked paid')};$('#ed').onclick=()=>{dlg.close();invForm(i,true)};$('#ipdf').onclick=()=>pdfOf('invdoc',slug((rcpt?'receipt ':'invoice ')+i.no+' '+i.client)+'.pdf','inv');if($('#rcb'))$('#rcb').onclick=()=>{dlg.close();viewInv(i.id,true)}}
 
 /* ---------- boot ---------- */
 setStat();render();
@@ -1045,10 +1304,15 @@ use('sample').then(async s=>{sample=s;if(s){try{const l=await s.limits();aiImg=!
 use('downloads').then(d=>{downloads=d});
 (async()=>{
  const tm=setTimeout(()=>{if(mode==='loading'){mode='slow';setStat();$('#main').innerHTML='<p class="empty">Still connecting to your saved data… nothing is lost, it will appear as soon as the connection answers.</p>'}},10000);
- db=null;
- if(!db){clearTimeout(tm);mode='local';loadLocal();setStat();render();return}
- const seen=new Set();
- COLS.forEach(k=>{try{db.collection(k).onSnapshot(s=>{D[k]=s.docs.map(d=>({id:d.id,...d.data()}));seen.add(k);if(seen.size===COLS.length&&mode!=='live'){clearTimeout(tm);mode='live';setStat()}if(mode==='live')render()},err=>{clearTimeout(tm);mode='error';setStat();$('#main').innerHTML='<p class="empty">Could not reach the database: '+esc(err&&err.message||err)+'</p>'})}catch(e){clearTimeout(tm);mode='error';setStat()}});
+ db=null;let owner;
+ if(SBC){try{const ok=await sbBoot();clearTimeout(tm);if(!ok){ME=null;mode='live';setStat();render();return}db=sbDb();assets=sbAssets();sample=sbSample();aiImg=true;aiWeb=true;owner=!!SBUSER.mem.is_admin}catch(e){clearTimeout(tm);mode='error';setStat();$('#main').innerHTML='<p class="empty">Could not connect to Supabase: '+esc(e.message||e)+'. Check config.js.</p>';return}}
+ else{if(!db){clearTimeout(tm);mode='local';loadLocal();setStat();render();return}
+ USER=await use('user');owner=USER?await USER.isOwner():true;UID=USER?await USER.id():null}
+ if(sb)resolveMe();else if(!owner){ME=null;resolveMe()}
+ const subs=COLS.filter(k=>owner||!ADMIN_ONLY.includes(k));const seen=new Set();
+ subs.forEach(k=>{try{db.collection(k).onSnapshot(s=>{R[k]=s.docs.map(d=>({id:d.id,...d.data()}));scope(k);seen.add(k);
+  if((sb||!owner)&&(k==='team'||k==='claims'))resolveMe();
+  if(seen.size===subs.length&&mode!=='live'){clearTimeout(tm);mode='live';setStat()}if(mode==='live')render()},err=>{seen.add(k);if(seen.size===subs.length&&mode!=='live'){clearTimeout(tm);mode='live';setStat();render()}console.warn('db',k,err)})}catch(e){clearTimeout(tm);mode='error';setStat()}});
 })();
 }
 </script>
