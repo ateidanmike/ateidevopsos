@@ -100,6 +100,13 @@ language sql stable security definer set search_path = public as $$
   end
 $$;
 
+-- ---------- Let signed-in users reach the tables through the API
+-- (needed when "Grant API access to new tables automatically" is off)
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on public.records to authenticated;
+grant select, update on public.members to authenticated;
+grant execute on function public.is_admin(), public.my_team(), public.can_see(text,text,text,uuid), public.can_write(text,text,text) to authenticated;
+
 -- ---------- 4. Row level security
 alter table public.records enable row level security;
 alter table public.members enable row level security;
