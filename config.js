@@ -1,8 +1,7 @@
 // Atei Devops OS — connection settings for the self-hosted version.
-// Paste your Supabase Project URL and anon public key below (Supabase → Project Settings → API).
-// The anon key is safe to publish: the database's access rules protect your data.
-// Leave both empty to run without Supabase (data saved in each browser only).
+// The publishable key is safe to publish: the database's access rules protect your data.
+// Never put a secret key (sb_secret_...) or service_role key here.
 window.ATEI_CONFIG = {
-  url: '',      // e.g. 'https://abcdefghijkl.supabase.co'
-  anonKey: ''   // the long key labelled "anon" / "public"
+  url: 'https://odmjjlajnuplkrwtctrg.supabase.co',
+  anonKey: 'sb_publishable_GBcI9wGwdPT6Lo-5HvmKuA_EFm1XDOl'
 };
