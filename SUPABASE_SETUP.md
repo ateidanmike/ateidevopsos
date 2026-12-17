@@ -8,7 +8,7 @@ This connects the self-hosted OS (GitHub Pages or your own domain) to a Supabase
 
 About 20 minutes. You need a GitHub account and an email address.
 
-> The claude.ai version of the OS can't talk to outside databases, so it keeps its own storage. Supabase powers the version you host yourself. AI writing (scripts, carousels, plans, summaries) only works inside claude.ai.
+> The claude.ai version of the OS can't talk to outside databases, so it keeps its own storage. Supabase powers the version you host yourself. AI writing on the self-hosted version runs through your own Anthropic API key (Step 9).
 
 ---
 
@@ -93,6 +93,21 @@ For each person:
 
 To take access away, set their login back to **Not linked**, or remove them from the team.
 
+## Step 9: Turn on the AI team (scripts, carousels, plans, reports)
+
+The self-hosted OS calls Claude through a small server function in Supabase, using your own Anthropic API key. The key stays on the server, and only signed-in team members can use it. You pay Anthropic for what the team uses.
+
+1. **Get an API key.** Go to **console.anthropic.com**, sign up, add credit under **Billing** (a few dollars covers a lot of scripts), then **API Keys › Create Key**. Copy it; it starts with `sk-ant-`.
+2. **Add it to Supabase.** Go to **Edge Functions › Secrets** (or **Project Settings › Edge Functions**), click **Add new secret**, enter Name `ANTHROPIC_API_KEY` and paste the key as the Value, then save.
+3. **Create the function.**
+   - Go to **Edge Functions › Deploy a new function › Via Editor**.
+   - Name it exactly `ai`.
+   - Delete the sample code and paste everything from `supabase/functions/ai/index.ts` in this repo.
+   - Click **Deploy function**.
+4. Reload the OS. The Scriptwriter, Carousel builder, Strategist, month planner, reports and proposals now write.
+
+Never put the Anthropic key in `config.js` or anywhere in the website, only in Supabase Secrets.
+
 ---
 
 ## Who can see what
@@ -108,6 +123,8 @@ To take access away, set their login back to **Not linked**, or remove them from
 The database enforces these rules, not just the app. Even someone technical can't read another client's work or your invoices.
 
 ## Troubleshooting
+
+- **"The ANTHROPIC_API_KEY secret isn't set"** or the AI won't write: check Step 9. The function must be named `ai`, and the secret `ANTHROPIC_API_KEY`.
 
 - **"Could not connect to Supabase"**: check the URL and key in `config.js`. The URL starts with `https://` and ends with `.supabase.co`.
 - **Signed in but stuck on "You're signed up"**: link their login under **Team → Logins**, or for yourself, run the Step 6 SQL.

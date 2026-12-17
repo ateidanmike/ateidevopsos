@@ -760,6 +760,17 @@ function sbDb(){const hs={};
    hs[k]=p=>{if(p.eventType==='DELETE')m.delete(p.old.id);else m.set(p.new.id,p.new);emit()};
    (async()=>{let from=0;for(;;){const{data,error}=await sb.from('records').select('id,data').eq('collection',k).range(from,from+999);if(error){err&&err(error);return}data.forEach(x=>m.set(x.id,x));if(data.length<1000)break;from+=1000}emit()})()}}),
   doc:path=>{const i=path.indexOf('/'),k=path.slice(0,i),id=path.slice(i+1);return{set:async rec=>{const{error}=await sb.from('records').upsert({collection:k,id,data:rec});if(error)throw error},delete:async()=>{const{error}=await sb.from('records').delete().eq('collection',k).eq('id',id);if(error)throw error}}}}}
+function sbSample(){const b64=b=>new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(String(fr.result).split(',')[1]);fr.onerror=rej;fr.readAsDataURL(b)});
+ const f=async(input,opts={})=>{const msgs=typeof input==='string'?[{role:'user',content:input}]:input.map(m=>({role:m.role,content:m.content}));
+  if(opts.images&&opts.images.length){const imgs=await Promise.all(opts.images.map(async b=>({type:'image',source:{type:'base64',media_type:b.type||'image/jpeg',data:await b64(b)}})));const last=msgs[msgs.length-1];last.content=[...imgs,{type:'text',text:String(last.content)}]}
+  const{data,error}=await sb.functions.invoke('ai',{body:{messages:msgs,tier:opts.modelTier||'default',webSearch:!!opts.webSearch}});
+  if(error){let msg=error.message||'The AI service is not set up yet';try{const j=await error.context.json();if(j&&j.error)msg=j.error}catch(e){}throw{code:'error',message:msg}}
+  if(!data||data.error)throw{code:'error',message:(data&&data.error)||'No reply from the AI service'};
+  if(opts.onText)opts.onText({text:data.text,delta:data.text});return{text:data.text||'',truncated:!!data.truncated,sources:data.sources||[]}};
+ f.json=async(input,opts={})=>{const add='\n\nReply with only valid JSON: no code fences, no other text.';const inp=typeof input==='string'?input+add:input.map((m,i,a)=>i===a.length-1?{...m,content:m.content+add}:m);
+  const r=await f(inp,opts);const t=r.text.trim().replace(/^```(?:json)?\s*/i,'').replace(/```\s*$/,'');const a=t.indexOf('{'),z=t.lastIndexOf('}');
+  try{return JSON.parse(a>=0&&z>a?t.slice(a,z+1):t)}catch(e){throw{code:'error',message:'The AI reply could not be read. Try again.'}}};
+ f.limits=async()=>({images:true,webSearch:true});return f}
 const sbAssets=()=>({upload:async f=>{const path=Date.now().toString(36)+'-'+rid()+'-'+String(f.name||'file').replace(/[^\w.-]+/g,'_');const{error}=await sb.storage.from('media').upload(path,f,{contentType:f.type});if(error)throw error;return{id:path,url:blobUrl(path)}},delete:async id=>{await sb.storage.from('media').remove([id])}});
 async function sbBoot(){await loadJs('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js',()=>window.supabase);
  sb=window.supabase.createClient(SBC.url,SBC.anonKey);const{data:{session}}=await sb.auth.getSession();if(!session)return false;
@@ -1149,7 +1160,7 @@ use('downloads').then(d=>{downloads=d});
 (async()=>{
  const tm=setTimeout(()=>{if(mode==='loading'){mode='slow';setStat();$('#main').innerHTML='<p class="empty">Still connecting to your saved data… nothing is lost, it will appear as soon as the connection answers.</p>'}},10000);
  db=await use('db');let owner;
- if(SBC){try{const ok=await sbBoot();clearTimeout(tm);if(!ok){ME=null;mode='live';setStat();render();return}db=sbDb();assets=sbAssets();owner=!!SBUSER.mem.is_admin}catch(e){clearTimeout(tm);mode='error';setStat();$('#main').innerHTML='<p class="empty">Could not connect to Supabase: '+esc(e.message||e)+'. Check config.js.</p>';return}}
+ if(SBC){try{const ok=await sbBoot();clearTimeout(tm);if(!ok){ME=null;mode='live';setStat();render();return}db=sbDb();assets=sbAssets();sample=sbSample();aiImg=true;aiWeb=true;owner=!!SBUSER.mem.is_admin}catch(e){clearTimeout(tm);mode='error';setStat();$('#main').innerHTML='<p class="empty">Could not connect to Supabase: '+esc(e.message||e)+'. Check config.js.</p>';return}}
  else{if(!db){clearTimeout(tm);mode='local';loadLocal();setStat();render();return}
  USER=await use('user');owner=USER?await USER.isOwner():true;UID=USER?await USER.id():null}
  if(sb)resolveMe();else if(!owner){ME=null;resolveMe()}
