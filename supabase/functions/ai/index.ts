@@ -30,7 +30,7 @@ async function callClaude(body: Record<string, unknown>) {
 }
 
 // ---------- Gemini (free tier) ----------
-const GEMINI_MODELS = [Deno.env.get("GEMINI_MODEL"), "gemini-flash-latest", "gemini-3.8-flash", "gemini-3.6-flash", "gemini-flash-lite-latest"].filter(Boolean) as string[];
+const GEMINI_MODELS = [Deno.env.get("GEMINI_MODEL"), "gemini-flash-latest", "gemini-flash-lite-latest", "gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite"].filter(Boolean) as string[];
 function toGemini(messages: Array<{ role: string; content: unknown }>) {
   return messages.map((m) => ({
     role: m.role === "assistant" ? "model" : "user",
@@ -41,26 +41,34 @@ function toGemini(messages: Array<{ role: string; content: unknown }>) {
 async function callGemini(messages: Array<{ role: string; content: unknown }>, webSearch: boolean, maxTokens: number) {
   const key = Deno.env.get("GEMINI_API_KEY")!;
   let last = "The free AI service didn't answer.";
+  let limited = false;
+  const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
   for (const model of GEMINI_MODELS) {
     for (const search of webSearch ? [true, false] : [false]) {
-      const body: Record<string, unknown> = { contents: toGemini(messages), generationConfig: { maxOutputTokens: maxTokens } };
-      if (search) body.tools = [{ google_search: {} }];
-      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-        method: "POST", headers: { "x-goog-api-key": key, "content-type": "application/json" }, body: JSON.stringify(body),
-      });
-      const d = await r.json().catch(() => ({}));
-      if (r.ok) {
-        const c = d.candidates?.[0] ?? {};
-        const text = (c.content?.parts ?? []).map((p: any) => p.text ?? "").join("");
-        const sources = (c.groundingMetadata?.groundingChunks ?? []).filter((g: any) => g.web?.uri).map((g: any) => ({ url: g.web.uri, title: g.web.title ?? g.web.uri }));
-        return { text, sources, truncated: c.finishReason === "MAX_TOKENS" };
+      for (let attempt = 0; attempt < 2; attempt++) {
+        const body: Record<string, unknown> = { contents: toGemini(messages), generationConfig: { maxOutputTokens: maxTokens } };
+        if (search) body.tools = [{ google_search: {} }];
+        const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+          method: "POST", headers: { "x-goog-api-key": key, "content-type": "application/json" }, body: JSON.stringify(body),
+        });
+        const d = await r.json().catch(() => ({}));
+        if (r.ok) {
+          const c = d.candidates?.[0] ?? {};
+          const text = (c.content?.parts ?? []).map((p: any) => p.text ?? "").join("");
+          if (!text && attempt === 0) continue; // empty reply: try once more
+          const sources = (c.groundingMetadata?.groundingChunks ?? []).filter((g: any) => g.web?.uri).map((g: any) => ({ url: g.web.uri, title: g.web.title ?? g.web.uri }));
+          return { text, sources, truncated: c.finishReason === "MAX_TOKENS" };
+        }
+        last = d?.error?.message ?? last;
+        if (r.status === 503 || r.status === 500) { if (attempt === 0) { await wait(1500); continue; } break; } // busy: retry, then next model
+        if (r.status === 429) { limited = true; break; }   // this model's free limit: try the next model
+        if (r.status === 400 && search) break;              // search not allowed: try without it
+        if (r.status === 404 || r.status === 400) break;    // model not available: next model
+        return { error: last };
       }
-      last = d?.error?.message ?? last;
-      if (r.status === 429) return { error: "The free AI limit is used up for now. Wait a minute and try again (or a few hours if the daily limit is reached)." };
-      if (r.status !== 404 && r.status !== 400) return { error: last };
     }
   }
-  return { error: last };
+  return { error: limited ? "The free AI limit is used up for now. Wait a minute and try again (or a few hours if the daily limit is reached)." : "Google's free AI models are busy right now. Try again in a minute. (" + last + ")" };
 }
 
 Deno.serve(async (req) => {
