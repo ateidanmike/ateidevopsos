@@ -32,6 +32,9 @@ It combines an AI content team, which works per client, with the tools for runni
 | --- | --- |
 | `index.html` | The full workspace. One self-contained HTML file. |
 | `demo/index.html` | Public demo with sample clients and numbers (made up). |
+| `config.js` | Your Supabase URL and anon key for the self-hosted version. |
+| `supabase/schema.sql` | Database tables, access rules, live updates and file storage. |
+| `SUPABASE_SETUP.md` | Step-by-step Supabase setup guide. |
 
 ## Running it
 
@@ -41,7 +44,9 @@ It combines an AI content team, which works per client, with the tools for runni
 - `assets`: video and b-roll uploads
 - `downloads`: PNG and PDF downloads
 
-**Anywhere else (GitHub Pages, a local file, any web host).** Open `index.html` in a browser. Without claude.ai the app runs in browser-only mode:
+**With Supabase (recommended for the team).** Follow [SUPABASE_SETUP.md](SUPABASE_SETUP.md): real logins, live sync, file uploads and access rules enforced by the database.
+
+**Anywhere else without Supabase (GitHub Pages, a local file, any web host).** Open `index.html` in a browser. Without claude.ai the app runs in browser-only mode:
 - Data is saved in that browser's local storage.
 - Clients, projects, tasks, calendar, invoices, proposals, profit and reports all work.
 - Features that need Claude or uploads show a note saying they're unavailable.

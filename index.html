@@ -21,6 +21,7 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<script>if(!(window.claude&&window.claude.use)){document.write('<script src="config.js"><\/script>')}</script>
 </head>
 <body>
 <style>
@@ -385,7 +386,7 @@ let homeStory='',busyMsg={},weekly='',trend=[],trendSrc=[],flop={},chat=[];
 let cid='';try{cid=localStorage.getItem('ateiCid')||''}catch(e){}
 
 /* ---------- storage ---------- */
-const setStat=()=>{$('#stat').textContent={live:'Synced',local:'Saved in this browser only',loading:'Connecting…',slow:'Still connecting…',error:'Database unreachable'}[mode]+(sample?' · Claude on':'')};
+const setStat=()=>{$('#stat').textContent={live:sb?'Synced with Supabase':'Synced',local:'Saved in this browser only',loading:'Connecting…',slow:'Still connecting…',error:'Database unreachable'}[mode]+(sample?' · Claude on':'')};
 function loadLocal(){try{const j=JSON.parse(localStorage.getItem('ateiOS')||'null');if(j)COLS.forEach(c=>R[c]=j[c]||[])}catch(e){}scopeAll()}
 function saveLocal(){try{localStorage.setItem('ateiOS',JSON.stringify(R))}catch(e){}}
 async function save(col,o){
@@ -550,7 +551,7 @@ V.editor=()=>{const c=C();const list=D.reviews.filter(r=>r.client===c.name).sort
  const stTag=s=>`<span class="tag ${s==='Approved'?'ok':s==='Needs changes'?'bad':'warn'}">${esc(s||'Editing')}</span>`;
  let det='';if(r){const vs=r.versions||[];const vi=selVer<0||selVer>=vs.length?vs.length-1:selVer;const v=vs[vi];const ns=(r.notes||[]).filter(n=>n.v===vi);
   det=`<div class="split" style="margin-top:16px"><section class="card"><div class="acts" style="justify-content:space-between;margin-bottom:10px"><div class="acts"><select id="verS" style="width:auto;min-height:34px;font-size:13px" aria-label="Version">${vs.map((x,i)=>`<option value="${i}" ${i===vi?'selected':''}>v${i+1}${i===vs.length-1?' · newest':''}</option>`).join('')}</select><b>${esc(r.title)}</b></div><button class="lnk" data-a="closerev">Close</button></div>
-  ${v?`<video class="vid" id="vid" src="/_blob/${esc(v.asset)}" controls playsinline preload="metadata"></video><form id="noteF" class="acts" style="margin-top:10px;flex-wrap:nowrap"><input name="t" id="noteT" placeholder="Pause anywhere, type what should change, press Enter" aria-label="Note"><button class="btn">Add</button></form>`:empty('No cut uploaded yet. Upload the first version.')}
+  ${v?`<video class="vid" id="vid" src="${esc(blobUrl(v.asset))}" controls playsinline preload="metadata"></video><form id="noteF" class="acts" style="margin-top:10px;flex-wrap:nowrap"><input name="t" id="noteT" placeholder="Pause anywhere, type what should change, press Enter" aria-label="Note"><button class="btn">Add</button></form>`:empty('No cut uploaded yet. Upload the first version.')}
   <div class="acts" style="margin-top:10px"><button class="btn ghost sm" data-a="upver" ${assets?'':'disabled'}>Upload ${vs.length?'new version':'first cut'}</button>${!assets?'<span class="note" style="margin:0">Uploads need editor access to this page.</span>':''}</div>${busy('upv')}</section>
   <section class="card side"><h2 style="font-size:18px">Your notes</h2><p class="mute" style="font-size:13px;margin:0">${ns.length?'':'No notes on this version yet. '}When you're done, send them all at once.</p><div class="notes">${ns.sort((a,b)=>a.t-b.t).map(n=>`<div class="nt ${n.done?'done':''}"><button data-a="seek:${n.t}">${ftm(n.t)}</button><span style="flex:1">${esc(n.text)}</span><input type="checkbox" class="chk" ${n.done?'checked':''} data-a="ndone:${esc(n.id)}" aria-label="Resolved"></div>`).join('')}</div>
   <button class="btn" style="width:100%;justify-content:center" data-a="sendback" ${ns.filter(n=>!n.done).length?'':'disabled'}>Send back to editor</button>
@@ -562,7 +563,7 @@ V.editor=()=>{const c=C();const list=D.reviews.filter(r=>r.client===c.name).sort
 V.broll=()=>{const c=C();const all=D.broll.filter(b=>b.client===c.name);const sorted=all.filter(b=>b.folder);
  const fold={};sorted.forEach(b=>(fold[b.folder]=fold[b.folder]||[]).push(b));const un=all.filter(b=>!b.folder);
  const tags={};all.forEach(b=>(b.tags||[]).forEach(t=>tags[t]=(tags[t]||0)+1));const tt=Object.entries(tags).sort((a,b)=>b[1]-a[1]).slice(0,10);
- const th=b=>`<button data-a="clip:${esc(b.id)}" aria-label="${esc(b.name||'clip')}">${b.kind==='video'?`<video src="/_blob/${esc(b.asset)}#t=0.5" muted preload="metadata"></video>`:`<img src="/_blob/${esc(b.asset)}" alt="" loading="lazy">`}</button>`;
+ const th=b=>`<button data-a="clip:${esc(b.id)}" aria-label="${esc(b.name||'clip')}">${b.kind==='video'?`<video src="${esc(blobUrl(b.asset))}#t=0.5" muted preload="metadata"></video>`:`<img src="${esc(blobUrl(b.asset))}" alt="" loading="lazy">`}</button>`;
  const box=(n,l)=>`<section class="card fd"><h3><span>${esc(n)}</span><small>${l.length}</small></h3><div class="thumbs">${l.slice(0,18).map(th).join('')}</div></section>`;
  return head(`Sorting ${esc(c.name)}'s <span>b-roll</span>`,`${all.length} clips, ${sorted.length} sorted. Upload photos and videos; Claude looks at each one and files it.`,`<button class="btn ghost" data-a="upload" ${assets?'':'disabled'}>Upload clips</button><button class="btn" data-a="sortb" ${un.length?'':'disabled'}>Sort my b-roll</button>`)
  +(!assets?'<p class="note">Uploads need editor access to this page.</p>':'')+busy('up')+busy('sort')
@@ -615,7 +616,7 @@ const nextYm=ym=>{const d=pd(ym+'-01');d.setMonth(d.getMonth()+1);return ymd(d).
 const DOCHEAD=(l,r)=>`<div class="dh" data-blk><div><b>Atei Devops</b><i>We did it before</i></div><div style="text-align:right" class="mu">${l}<br><b style="font-size:15px">${r}</b></div></div>`;
 const DOCFOOT=r=>`<div class="ft" data-blk><span>Atei Devops · ateidevops.co.ke · 0795203468 · danmikeatei952@gmail.com</span><span>${r}</span></div>`;
 function loadJs(src,ok){return ok()?Promise.resolve():new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('Could not load the PDF tool'));document.head.appendChild(s)})}
-async function pdfOf(id,filename,key){if(!downloads)return toast('Downloads aren\'t available in this view');
+async function pdfOf(id,filename,key){
  await run(key,'Making the PDF…',async()=>{
   await loadJs('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',()=>window.html2canvas);
   await loadJs('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',()=>window.jspdf);
@@ -629,7 +630,7 @@ async function pdfOf(id,filename,key){if(!downloads)return toast('Downloads aren
    if(en<H){const cut=blks.filter(([t,bm])=>t>st+60&&t<en&&bm>en).map(x=>x[0]);if(cut.length)en=Math.max(...cut)-6}
    const sc=document.createElement('canvas');sc.width=cv.width;sc.height=Math.max(1,Math.ceil((en-st)*s));const g=sc.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,sc.width,sc.height);g.drawImage(cv,0,-Math.round(st*s));
    if(!first)pdf.addPage();pdf.addImage(sc.toDataURL('image/jpeg',.92),'JPEG',0,mt,pw,(en-st)*pw/W);first=false;st=en}
-  try{await downloads.save({filename,data:pdf.output('blob')})}catch(e){if(e.code!=='declined')throw new Error(e.message||e.code)}})}
+  await saveFile(filename,pdf.output('blob'))})}
 
 /* ---------- reports ---------- */
 function mstats(c,ym){const l=D.results.filter(r=>r.client===c.name&&ymOf(r.date)===ym);const sm=k=>l.reduce((a,r)=>a+(+r[k]||0),0);const v=sm('views');return{l,views:v,fol:sm('followers'),ss:sm('saves')+sm('shares'),eng:v?l.reduce((a,r)=>a+eng(r),0)/v*100:0,n:l.length}}
@@ -747,18 +748,42 @@ V.profit=()=>{const rs=profitRows(pPer),tt=profitTotals(pPer);const[a]=prange(pP
  <section class="card"><h2>Your internal hourly rate</h2><p class="mute" style="font-size:13px;margin:0 0 10px">What an hour of your team's time costs you, in KSh. Hours are costed at this rate unless an entry says otherwise.</p><div class="acts" style="flex-wrap:nowrap"><input id="rateI" type="number" value="${rate0()}" aria-label="Internal hourly rate"><button class="btn" data-a="srate">Save</button></div></section></div></div>`};
 
 
+/* ---------- Supabase (self-hosted version: GitHub Pages or your own domain) ---------- */
+const SBC=(()=>{try{const c=window.ATEI_CONFIG;return c&&c.url&&c.anonKey&&!(window.claude&&window.claude.use)?c:null}catch(e){return null}})();
+let sb=null,SBUSER=null,SBM=[],sbmAt=0;
+const blobUrl=id=>sb?sb.storage.from('media').getPublicUrl(id).data.publicUrl:'/_blob/'+id;
+async function saveFile(filename,blob){if(downloads){try{await downloads.save({filename,data:blob})}catch(e){if(e.code!=='declined')throw new Error(e.message||e.code)}return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},3000)}
+function sbDb(){const hs={};
+ sb.channel('records').on('postgres_changes',{event:'*',schema:'public',table:'records'},p=>{const row=p.eventType==='DELETE'?p.old:p.new;const h=row&&hs[row.collection];if(h)h(p)}).subscribe();
+ return{collection:k=>({onSnapshot:(cb,err)=>{const m=new Map();const emit=()=>cb({docs:[...m.values()].map(r=>({id:r.id,data:()=>r.data})),metadata:{fromCache:false}});
+   hs[k]=p=>{if(p.eventType==='DELETE')m.delete(p.old.id);else m.set(p.new.id,p.new);emit()};
+   (async()=>{let from=0;for(;;){const{data,error}=await sb.from('records').select('id,data').eq('collection',k).range(from,from+999);if(error){err&&err(error);return}data.forEach(x=>m.set(x.id,x));if(data.length<1000)break;from+=1000}emit()})()}}),
+  doc:path=>{const i=path.indexOf('/'),k=path.slice(0,i),id=path.slice(i+1);return{set:async rec=>{const{error}=await sb.from('records').upsert({collection:k,id,data:rec});if(error)throw error},delete:async()=>{const{error}=await sb.from('records').delete().eq('collection',k).eq('id',id);if(error)throw error}}}}}
+const sbAssets=()=>({upload:async f=>{const path=Date.now().toString(36)+'-'+rid()+'-'+String(f.name||'file').replace(/[^\w.-]+/g,'_');const{error}=await sb.storage.from('media').upload(path,f,{contentType:f.type});if(error)throw error;return{id:path,url:blobUrl(path)}},delete:async id=>{await sb.storage.from('media').remove([id])}});
+async function sbBoot(){await loadJs('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js',()=>window.supabase);
+ sb=window.supabase.createClient(SBC.url,SBC.anonKey);const{data:{session}}=await sb.auth.getSession();if(!session)return false;
+ const{data:mem}=await sb.from('members').select('*').eq('user_id',session.user.id).maybeSingle();SBUSER={id:session.user.id,email:session.user.email,mem:mem||{}};return true}
+async function loadMembers(force){if(!sb||!ME||!ME.admin)return;if(!force&&Date.now()-sbmAt<15000)return;sbmAt=Date.now();const{data}=await sb.from('members').select('*').order('created_at');SBM=data||[];render()}
+V.signin=()=>`<section class="card" style="max-width:440px;margin:10vh auto 0;padding:32px"><div class="logo" style="justify-content:center;font-size:22px">atei os</div><h1 style="font-size:28px;margin:10px 0 6px;text-align:center">Sign in</h1><p class="mute" style="margin:0 0 18px;text-align:center">New to the team? Create an account with your work email, then Danmike gives you access.</p>
+ <form id="sbF" style="display:grid;gap:10px"><input name="email" type="email" required placeholder="Email" autocomplete="email" aria-label="Email"><input name="pw" type="password" required minlength="8" placeholder="Password, at least 8 characters" autocomplete="current-password" aria-label="Password"><div class="acts"><button class="btn" value="in">Sign in</button><button class="btn ghost" value="up">Create account</button></div></form>${busy('auth')}</section>`;
+V.pending=()=>`<section class="card" style="max-width:460px;margin:12vh auto 0;text-align:center;padding:34px"><h1 style="font-size:28px;margin:0 0 8px">You're signed up</h1><p class="mute" style="margin:0 0 18px">Signed in as ${esc(SBUSER&&SBUSER.email)}. Danmike needs to link your account to your place on the team. Once he has, reload this page.</p><div class="acts" style="justify-content:center"><button class="btn" data-a="reload">Reload</button><button class="btn ghost" data-a="signout">Sign out</button></div></section>`;
+async function sbAuth(f,act){const d=new FormData(f);const email=String(d.get('email')).trim(),password=String(d.get('pw'));
+ await run('auth',act==='up'?'Creating your account…':'Signing in…',async()=>{const{error}=act==='up'?await sb.auth.signUp({email,password}):await sb.auth.signInWithPassword({email,password});
+  if(error)throw new Error(error.message);if(act==='up'){const{data:{session}}=await sb.auth.getSession();if(!session){toast('Check your email to confirm your account, then sign in.');return}}location.reload()})}
+
 /* ---------- team & logins ---------- */
 const CODECH='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const newCode=()=>{const a=new Uint32Array(6);crypto.getRandomValues(a);return[...a].map(x=>CODECH[x%CODECH.length]).join('')};
 async function sha(t){t=String(t).trim().toUpperCase();try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('atei:'+t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){let h=5381;for(const ch of t)h=(h*33^ch.charCodeAt(0))>>>0;return'h'+h}}
 const memberStats=m=>{const wk=addD(TODAY,-6);const ts=R.tasks.filter(t=>t.owner===m.name);const act=COLS.flatMap(k=>R[k].filter(x=>x.by===m.name&&x.updated)).sort((a,b)=>b.updated-a.updated);
  return{open:ts.filter(t=>!t.done).length,late:ts.filter(t=>!t.done&&late(t.due)).length,done:ts.filter(t=>t.done&&t.doneAt>=wk).length,hrs:R.time.filter(x=>x.member===m.id&&x.date>=wk).reduce((a,x)=>a+(+x.hours||0),0),edits:R.reviews.filter(r=>r.owner===m.name&&r.status!=='Approved').length,last:act[0]&&act[0].updated}};
-const joined=m=>R.claims.some(c=>c.tid===m.id&&c.hash===m.codeHash);
+const joined=m=>sb?SBM.some(x=>x.tid===m.id):R.claims.some(c=>c.tid===m.id&&c.hash===m.codeHash);
 const LBL=k=>({clients:'client',projects:'project',tasks:'task',posts:'post',scripts:'script',carousels:'carousel',reviews:'edit',broll:'clip',results:'post result',brains:'brain',proposals:'proposal',reports:'report',time:'time entry',invoices:'invoice'})[k];
 const ttl=x=>x.title||x.name||x.no||(x.content&&x.content.title)||x.client||'';
 const agoT=ts=>{const m=Math.floor((Date.now()-ts)/6e4);return m<1?'just now':m<60?m+' min ago':m<1440?Math.floor(m/60)+' h ago':Math.floor(m/1440)+' d ago'};
 V.team=()=>{const ms=R.team.slice().sort(byName);const feed=COLS.filter(LBL).flatMap(k=>R[k].filter(x=>x.by&&x.updated).map(x=>({k,x}))).sort((a,b)=>b.x.updated-a.x.updated).slice(0,25);
- return head('Team',`Add your people, give each a role and their clients, and see everyone's workload. Each person joins with an invite code; they see only their clients.`,`<button class="btn" data-a="addmember">Add team member</button>`)
+ return head('Team',`Add your people, give each a role and their clients, and see everyone's workload. ${sb?'Each person signs in with their own email and password':'Each person joins with an invite code'}; they see only their clients.`,`<button class="btn" data-a="addmember">Add team member</button>`)
  +`<div class="kpis"><div class="kpi"><span>Team members</span><b>${ms.length+1}</b><span>${ms.filter(joined).length} signed in</span></div><div class="kpi"><span>Open tasks</span><b>${R.tasks.filter(t=>!t.done).length}</b><span class="${R.tasks.some(t=>!t.done&&late(t.due))?'late':''}">${R.tasks.filter(t=>!t.done&&late(t.due)).length} overdue</span></div><div class="kpi"><span>Done this week</span><b>${R.tasks.filter(t=>t.done&&t.doneAt>=addD(TODAY,-6)).length}</b></div><div class="kpi"><span>Hours this week</span><b>${R.time.filter(x=>x.date>=addD(TODAY,-6)).reduce((a,x)=>a+(+x.hours||0),0).toFixed(1)}</b></div></div>
  <section class="card" style="padding:0;overflow:hidden;margin-bottom:16px"><div class="scroll"><table style="border:0;border-radius:0;min-width:860px"><thead><tr><th>Person</th><th>Clients</th><th style="text-align:right">Open</th><th style="text-align:right">Overdue</th><th style="text-align:right">Done this week</th><th style="text-align:right">Hours this week</th><th>Last active</th><th></th></tr></thead><tbody>
  <tr style="cursor:default"><td><span style="display:flex;gap:10px;align-items:center">${av({name:ADMIN_NAME,color:'#111114'},30)}<span><b>${ADMIN_NAME}</b><br><span class="mute" style="font-size:12px">Super admin · sees everything</span></span></span></td><td class="mute">All</td>${(st=>`<td class="n">${st.open}</td><td class="n ${st.late?'neg':''}">${st.late}</td><td class="n">${st.done}</td><td class="n">—</td><td class="mute">${st.last?agoT(st.last):'—'}</td>`)(memberStats({name:ADMIN_NAME,id:'admin'}))}<td></td></tr>
@@ -766,7 +791,9 @@ V.team=()=>{const ms=R.team.slice().sort(byName);const feed=COLS.filter(LBL).fla
  </tbody></table></div>${ms.length?'':`<div style="padding:16px">${empty('No team members yet. Add your social media managers, account executives and editors.')}</div>`}</section>
  <div class="cols2"><section class="card"><h2>Everyone's open tasks</h2>${teamNames().map(n=>{const ts=R.tasks.filter(t=>!t.done&&t.owner===n).sort((a,b)=>(a.due||'9').localeCompare(b.due||'9'));return ts.length?`<h3 style="font-size:13px;letter-spacing:0;margin:14px 0 4px">${esc(n)} <span class="mute">${ts.length}</span></h3>${ts.slice(0,6).map(t=>`<div class="row" data-a="edit:tasks:${esc(t.id)}" style="cursor:pointer"><div class="t"><b>${esc(t.title)}</b><em>${esc(t.client||'Internal')}</em></div>${t.prio==='High'?'<span class="tag bad">High</span>':''}<span class="due ${late(t.due)?'late':''}">${dueTxt(t.due)||'No date'}</span></div>`).join('')}`:''}).join('')||empty('No open tasks.')}</section>
  <section class="card"><h2>Recent activity</h2>${feed.map(({k,x})=>`<div class="row"><div class="t"><b>${esc(x.by)}</b><em>${x.created&&Math.abs(x.created-x.updated)<1500?'added':'updated'} ${LBL(k)} "${esc(String(ttl(x)).slice(0,60))}"${x.client&&k!=='clients'?' · '+esc(x.client):''}</em></div><span class="due mute" style="font-weight:500">${agoT(x.updated)}</span></div>`).join('')||empty('Activity shows here as people work.')}</section></div>
- <p class="note">How people get in: add them here and send them their invite code, then share this page with them on claude.ai from the Share menu, giving them access that lets them edit data. Each person needs a Claude account. Invoices, profit and settings stay visible to you alone.</p>`};
+ ${sb?(loadMembers(),`<section class="card" style="margin-top:16px"><h2>Logins</h2><p class="mute" style="font-size:13px;margin:0 0 10px">Everyone who has created an account. Link each one to their place on the team so they can see their work.</p>${SBM.map(x=>`<div class="row"><div class="t"><b>${esc(x.email||'')}</b><em>${x.is_admin?'Super admin':x.tid?'Linked':'Waiting to be linked'}</em></div>${x.is_admin?'':`<select data-link="${esc(x.user_id)}" style="width:auto;min-height:36px;font-size:14px" aria-label="Link ${esc(x.email||'')}"><option value="">Not linked</option>${R.team.map(m=>`<option value="${esc(m.id)}" ${x.tid===m.id?'selected':''}>${esc(m.name)}</option>`).join('')}</select>`}</div>`).join('')||empty('No one has signed up yet.')}</section>`):''}
+ <section class="card" style="margin-top:16px"><h2>Your data</h2><p class="mute" style="font-size:13px;margin:0 0 10px">Download everything as one file to back it up or move it to Supabase, or load a file exported from another copy of the OS.</p><div class="acts"><button class="btn ghost" data-a="exportall">Export all data</button><button class="btn ghost" data-a="importall">Import data</button></div>${busy('imp')}</section>
+ <p class="note">${sb?'How people get in: add them here, send them the link to this OS, and ask them to create an account with their email. Then link their login to their name under Logins. Invoices, profit and settings stay visible to you alone.':'How people get in: add them here and send them their invite code, then share this page with them on claude.ai from the Share menu, giving them access that lets them edit data. Each person needs a Claude account. Invoices, profit and settings stay visible to you alone.'}</p>`};
 function memberForm(m){const isNew=!m;m=m||{role:'Social media manager',clients:[]};const cl=R.clients.slice().sort(byName);
  dlg.innerHTML=`<form id="mf"><h2>${isNew?'Add team member':'Edit '+esc(m.name)}</h2><div class="fg"><label><span>Name</span><input name="name" required value="${esc(m.name||'')}"></label><label><span>Role</span><select name="role">${opt(Object.keys(ROLES),m.role)}</select></label><p class="full mute" id="rn" style="margin:-4px 0 0;font-size:13px">${esc(ROLE_NOTE[m.role]||'')}</p>
  <div class="full"><span class="lbl">Clients they work on</span><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px">${cl.map(c=>`<label style="display:flex;gap:8px;align-items:center;font-size:14px;border:1px solid var(--line);border-radius:10px;padding:6px 10px"><input type="checkbox" class="chk" name="c" value="${esc(c.name)}" ${(m.clients||[]).includes(c.name)?'checked':''}> ${esc(c.name)}</label>`).join('')}</div></div></div>
@@ -778,7 +805,7 @@ function memberForm(m){const isNew=!m;m=m||{role:'Social media manager',clients:
   if(R.team.some(x=>x.id!==m.id&&x.name.toLowerCase()===o.name.toLowerCase())||o.name.toLowerCase()===ADMIN_NAME.toLowerCase())return toast('Someone already has that name');
   if(!isNew&&m.name!==o.name)for(const t of R.tasks.filter(t=>t.owner===m.name))await save('tasks',{...t,owner:o.name});
   if(isNew){const code=newCode();o.codeHash=await sha(code);await save('team',o);dlg.close();showCode(o.name,code)}else{await save('team',o);dlg.close();toast('Saved')}}}
-function showCode(name,code,again){const msg=`Hi ${name}, you're on the Atei Devops OS team. Open the link I've shared with you on claude.ai and enter this invite code: ${code}`;
+function showCode(name,code,again){if(sb){dlg.innerHTML=`<form method="dialog"><h2>${esc(name)} added</h2><p>Send them the link to this OS and ask them to create an account with their email. When they have, link their login to their name under <b>Logins</b> on this page.</p><div class="dft"><button type="button" class="btn ghost" id="cpm">Copy message</button><button class="btn">Done</button></div></form>`;dlg.showModal();$('#cpm').onclick=()=>copy(`Hi ${name}, you're on the Atei Devops OS team. Open ${location.href.split('#')[0]} and create an account with your email. I'll give you access once you have.`);return}const msg=`Hi ${name}, you're on the Atei Devops OS team. Open the link I've shared with you on claude.ai and enter this invite code: ${code}`;
  dlg.innerHTML=`<form method="dialog"><h2>${again?'New':''} Invite code for ${esc(name)}</h2><p class="mute" style="margin-top:-6px">Send them this code. It's shown only now${again?'; their old code has stopped working':''}.</p><div style="font-size:44px;font-weight:800;letter-spacing:.18em;text-align:center;padding:18px;background:var(--soft);border-radius:14px;margin:10px 0">${esc(code)}</div>
  <p style="font-size:14px"><b>Then:</b> open this page's Share menu on claude.ai and add ${esc(name)} with access that lets them edit data. They need a Claude account.</p><div class="dft"><button type="button" class="btn ghost" id="cpm">Copy message</button><button class="btn">Done</button></div></form>`;dlg.showModal();$('#cpm').onclick=()=>copy(msg)}
 V.join=()=>`<section class="card" style="max-width:460px;margin:12vh auto 0;text-align:center;padding:34px"><div class="logo" style="justify-content:center;font-size:22px">atei os</div><h1 style="font-size:30px;margin:10px 0 8px">Join the team</h1><p class="mute" style="margin:0 0 20px">Enter the invite code from Danmike.</p><form id="joinF" class="acts" style="flex-wrap:nowrap"><input name="code" placeholder="ABC123" autocomplete="off" aria-label="Invite code" style="text-transform:uppercase;letter-spacing:.15em;text-align:center;font-weight:700"><button class="btn">Join</button></form>${busy('join')}<p class="note">Codes are 6 letters and numbers. Ask for a new one if yours doesn't work.</p></section>`;
@@ -786,12 +813,13 @@ async function joinWith(code){const h=await sha(code);const m=R.team.find(x=>x.c
  try{localStorage.setItem('ateiMember',JSON.stringify({tid:m.id,hash:h}))}catch(e){}
  if(UID&&db){try{await db.doc('claims/'+UID).set({tid:m.id,hash:h,at:Date.now()})}catch(e){}}
  resolveMe();toast('Welcome, '+m.name)}
-function resolveMe(){if(ME&&ME.admin&&!ME.member)return;let cl=null;
+function resolveMe(){if(sb){const m=SBUSER&&SBUSER.mem;if(m&&m.is_admin){ME={admin:true,name:ADMIN_NAME,role:'Super admin',tid:null,clients:null}}else{const t=m&&m.tid&&R.team.find(x=>x.id===m.tid);ME=t?{admin:false,member:true,name:t.name,role:t.role,tid:t.id,clients:t.clients||[]}:null}if(ME&&!D.clients.some(c=>c.id===cid))cid='';scopeAll();render();return}
+ if(ME&&ME.admin&&!ME.member)return;let cl=null;
  const dbc=UID&&R.claims.find(c=>c.id===UID);if(dbc)cl=dbc;else{try{cl=JSON.parse(localStorage.getItem('ateiMember')||'null')}catch(e){}}
  const m=cl&&R.team.find(x=>x.id===cl.tid&&x.codeHash===cl.hash);
  ME=m?{admin:false,member:true,name:m.name,role:m.role,tid:m.id,clients:m.clients||[]}:null;
  if(ME&&!D.clients.some(c=>c.id===cid))cid='';scopeAll();render()}
-function signOut(){try{localStorage.removeItem('ateiMember')}catch(e){}if(UID&&db){db.doc('claims/'+UID).delete().catch(()=>{})}ME=null;scopeAll();location.hash='join';render()}
+function signOut(){if(sb){sb.auth.signOut().finally(()=>location.reload());return}try{localStorage.removeItem('ateiMember')}catch(e){}if(UID&&db){db.doc('claims/'+UID).delete().catch(()=>{})}ME=null;scopeAll();location.hash='join';render()}
 
 /* ---------- my work ---------- */
 let mtimer=null;try{mtimer=JSON.parse(localStorage.getItem('ateiMTimer')||'null')}catch(e){}
@@ -815,7 +843,7 @@ const view=()=>V[location.hash.slice(1)]&&location.hash!=='#join'?location.hash.
 let lastV='',pending=false;
 const typing=()=>{const a=document.activeElement;return a&&$('#main').contains(a)&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&!['checkbox','date','color'].includes(a.type)&&a.id!=='noteT'};
 function render(){
- if(!ME){$$('aside a,aside .grp,#who,.newb').forEach(x=>x.hidden=true);$('#meLine').textContent='';if(mode!=='loading')$('#main').innerHTML=V.join();return}
+ if(!ME){$$('aside a,aside .grp,#who,.newb').forEach(x=>x.hidden=true);$('#meLine').textContent='';if(mode!=='loading')$('#main').innerHTML=sb?(SBUSER?V.pending():V.signin()):V.join();return}
  $$('aside a').forEach(a=>{const h=(a.getAttribute('href')||'#').slice(1);a.hidden=!canSee(h)});
  $$('aside .grp').forEach(g=>{let n=g.nextElementSibling,any=false;while(n&&!n.classList.contains('grp')&&n.tagName==='A'){if(!n.hidden)any=true;n=n.nextElementSibling}g.hidden=!any});
  $('#who').hidden=false;$('.newb').hidden=!canSee('scripts');
@@ -840,18 +868,20 @@ function render(){
 }
 document.addEventListener('focusin',e=>{if(e.target.id==='noteT'){const v=$('#vid');if(v)v.pause()}});
 document.addEventListener('focusout',()=>setTimeout(()=>{if(pending&&!typing())render()},0));
-addEventListener('hashchange',()=>{render();scrollTo(0,0)});
+addEventListener('hashchange',()=>{const a=document.activeElement;if(a&&a!==document.body&&a.blur)a.blur();pending=false;render();scrollTo(0,0)});
 document.addEventListener('input',e=>{if(e.target.id==='q'){q=e.target.value;$('#list').innerHTML=L[view()]()}});
 document.addEventListener('change',e=>{const t=e.target;
  if(t.id==='pc'){pClient=t.value;$('#list').innerHTML=L.projects()}
  if(t.id==='verS'){selVer=+t.value;render()}
  if(t.id==='repC'){rClient=t.value;render()}
+ if(t.dataset&&t.dataset.link&&sb){sb.from('members').update({tid:t.value||null}).eq('user_id',t.dataset.link).then(({error})=>{if(error)toast(error.message);else{toast(t.value?'Linked':'Unlinked');loadMembers(true)}})}
  if(t.id==='repM'){rMonth=t.value;render()}
  if(t.id==='sSt'){const s=D.scripts.find(x=>x.id===selScript);if(s)save('scripts',{...s,status:t.value})}
 });
 
 /* ---------- forms submit ---------- */
-document.addEventListener('submit',e=>{const f=e.target;const id=f.id;if(id==='costF'){e.preventDefault();quickCost(f);return}
+document.addEventListener('submit',e=>{const f=e.target;const id=f.id;if(id==='sbF'){e.preventDefault();sbAuth(f,(e.submitter&&e.submitter.value)||'in');return}
+ if(id==='costF'){e.preventDefault();quickCost(f);return}
  if(id==='joinF'){e.preventDefault();const c=String(new FormData(f).get('code')||'').trim();if(c)joinWith(c);return}
  if(id==='timeF'){e.preventDefault();const d=new FormData(f);const h=+d.get('h'),cl=d.get('c');if(!h||!cl)return toast('Enter hours and pick a client');save('time',{member:ME.tid||'admin',client:cl,date:TODAY,hours:h,note:''});f.reset();toast('Logged');return}
  if(!['qa','ideaF','dumpF','chatF','fbF','carF','noteF'].includes(id))return;e.preventDefault();const t=String(new FormData(f).get('t')||'').trim();const c=C();
@@ -888,6 +918,10 @@ document.addEventListener('click',async e=>{
  case 'editmember':{if(e.target.closest('[data-a^="assign:"]'))break;const m=R.team.find(x=>x.id===b);if(m)memberForm(m);break}
  case 'assign':{const m=R.team.find(x=>x.id===b);if(m)openForm('tasks',null,{owner:m.name,client:(m.clients||[])[0]||'',due:addD(TODAY,1)});break}
  case 'signout':signOut();break;
+ case 'reload':location.reload();break;
+ case 'exportall':{const out={app:'atei-devops-os',exported:new Date().toISOString(),data:Object.fromEntries(COLS.filter(k=>k!=='claims').map(k=>[k,R[k]]))};await saveFile('atei-os-data-'+TODAY+'.json',new Blob([JSON.stringify(out,null,1)],{type:'application/json'}));break}
+ case 'importall':{const inp=document.createElement('input');inp.type='file';inp.accept='.json,application/json';inp.onchange=async()=>{const f=inp.files[0];if(!f)return;let j;try{j=JSON.parse(await f.text())}catch(er){return toast('That file isn\'t an OS export')}if(!j||j.app!=='atei-devops-os'||!j.data)return toast('That file isn\'t an OS export');
+  await run('imp','Importing…',async()=>{let n=0;for(const k of COLS){if(k==='claims')continue;for(const o of (j.data[k]||[])){if(!o||!o.id)continue;const{by,byTid,...rest}=o;await save(k,rest);n++;if(n%20===0){busyMsg.imp='Importing… '+n;render()}}}toast('Imported '+n+' items')})};inp.click();break}
  case 'pick':cid=b;try{localStorage.setItem('ateiCid',cid)}catch(er){}location.hash=canSee('home')?'home':'calendar';render();break;
  case 'mstart':{const cl=$('#mC').value;if(!cl)return toast('Pick a client first');mtimer={client:cl,start:Date.now()};try{localStorage.setItem('ateiMTimer',JSON.stringify(mtimer))}catch(er){}render();break}
  case 'mstop':{if(!mtimer)break;const h=Math.max(.05,(Date.now()-mtimer.start)/36e5);await save('time',{member:ME.tid||'admin',client:mtimer.client,date:TODAY,hours:+h.toFixed(2),note:'Timer'});toast(`Logged ${h.toFixed(2)} h on ${mtimer.client}`);mtimer=null;try{localStorage.removeItem('ateiMTimer')}catch(er){}render();break}
@@ -1018,7 +1052,7 @@ function pickFiles(k){if(!assets)return toast('Uploads need editor access to thi
 $('#up').addEventListener('change',async e=>{const files=[...e.target.files];if(!files.length)return;const c=C();
  if(upFor==='broll'){await run('up',`Uploading ${files.length} clips…`,async()=>{let i=0;for(const f of files){if(!/^(image|video)\//.test(f.type))continue;busyMsg.up=`Uploading ${++i} of ${files.length}…`;const r=await assets.upload(f);await save('broll',{client:c.name,asset:r.id,kind:f.type.startsWith('video')?'video':'image',name:f.name,folder:'',tags:[]})}toast(`${i} clips added to the pile`)})}
  else{const r0=D.reviews.find(x=>x.id===selRev);if(!r0)return;await run('upv','Uploading the cut…',async()=>{const r=await assets.upload(files[0]);const rv=D.reviews.find(x=>x.id===selRev);const vs=[...(rv.versions||[]),{asset:r.id,name:files[0].name,at:Date.now()}];selVer=vs.length-1;await save('reviews',{...rv,versions:vs,status:'Editing'});toast('v'+vs.length+' uploaded')})}});
-async function frameBlob(b){const url='/_blob/'+b.asset;let src,w,h;
+async function frameBlob(b){const url=blobUrl(b.asset);let src,w,h;
  if(b.kind==='video'){const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';v.src=url;await new Promise((r,j)=>{v.onloadeddata=r;v.onerror=()=>j(new Error('Could not read '+b.name));setTimeout(r,8000)});v.currentTime=Math.min(1,(v.duration||2)/2);await new Promise(r=>{v.onseeked=r;setTimeout(r,4000)});src=v;w=v.videoWidth;h=v.videoHeight}
  else{const im=new Image();im.src=url;await im.decode();src=im;w=im.naturalWidth;h=im.naturalHeight}
  if(!w||!h)throw new Error('Could not read '+b.name);const s=Math.min(1,512/Math.max(w,h));const cv=document.createElement('canvas');cv.width=Math.round(w*s);cv.height=Math.round(h*s);cv.getContext('2d').drawImage(src,0,0,cv.width,cv.height);return await new Promise(r=>cv.toBlob(r,'image/jpeg',.8))}
@@ -1030,7 +1064,7 @@ async function sortBroll(c){if(!aiImg)return toast('Claude can\'t look at images
   for(const x of (r&&r.clips)||[]){const b=ok[x.i];if(b&&x.folder){await save('broll',{...b,folder:String(x.folder).slice(0,30),tags:(x.tags||[]).slice(0,4).map(t=>String(t).toLowerCase().slice(0,20))});done++}}}
   toast(`Sorted ${done} clips`)})}
 function clipModal(id){const b=D.broll.find(x=>x.id===id);if(!b)return;const fs=[...new Set([...FOLDERS,...D.broll.map(x=>x.folder).filter(Boolean)])];
- dlg.innerHTML=`<form id="clf"><h2 style="font-size:18px">${esc(b.name||'Clip')}</h2>${b.kind==='video'?`<video class="vid" src="/_blob/${esc(b.asset)}" controls playsinline></video>`:`<img src="/_blob/${esc(b.asset)}" alt="" style="width:100%;max-height:60vh;object-fit:contain;border-radius:12px;background:#000">`}
+ dlg.innerHTML=`<form id="clf"><h2 style="font-size:18px">${esc(b.name||'Clip')}</h2>${b.kind==='video'?`<video class="vid" src="${esc(blobUrl(b.asset))}" controls playsinline></video>`:`<img src="${esc(blobUrl(b.asset))}" alt="" style="width:100%;max-height:60vh;object-fit:contain;border-radius:12px;background:#000">`}
  <div class="fg" style="margin-top:12px"><label><span>Folder</span><select name="f">${opt(fs,b.folder,'Not sorted')}</select></label><label><span>Tags (comma separated)</span><input name="t" value="${esc((b.tags||[]).join(', '))}"></label></div>
  <div class="dft"><button type="button" class="btn ghost del" id="dl">Delete for good</button><button type="button" class="btn ghost" id="cx">Cancel</button><button class="btn">Save</button></div></form>`;dlg.showModal();
  $('#cx').onclick=()=>dlg.close();
@@ -1049,10 +1083,10 @@ async function slidePng(car,c,i){const th=theme(car,c),s=car.slides[i],n=car.sli
  g.font='500 34px Inter';g.globalAlpha=.7;g.textBaseline='alphabetic';g.fillText(c.site||c.name,P,H-P);const r=i===0?'swipe →':`${i+1}/${n}`;g.fillText(r,W-P-g.measureText(r).width,H-P);
  return await new Promise(r=>cv.toBlob(r,'image/png'))}
 function loadZip(){return window.JSZip?Promise.resolve():new Promise((r,j)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';s.onload=r;s.onerror=()=>j(new Error('Could not load the zip tool'));document.head.appendChild(s)})}
-async function dlCarousel(car,c){if(!downloads)return toast('Downloads aren\'t available in this view');
+async function dlCarousel(car,c){
  await run('dl','Drawing slides…',async()=>{await Promise.all([document.fonts.load('800 92px Inter'),document.fonts.load('400 44px Inter'),document.fonts.load('600 52px Caveat')]);await loadZip();const z=new window.JSZip();
   for(let i=0;i<car.slides.length;i++)z.file(`${pad(i+1)}.png`,await slidePng(car,c,i));const blob=await z.generateAsync({type:'blob'});
-  try{await downloads.save({filename:slug(c.name+'-'+car.title)+'.zip',data:blob})}catch(e){if(e.code!=='declined')throw new Error(e.message||e.code)}})}
+  await saveFile(slug(c.name+'-'+car.title)+'.zip',blob)})}
 
 /* ---------- client switch ---------- */
 function switchClient(){const l=D.clients.slice().sort((a,b)=>(a.id==='atei'?-1:b.id==='atei'?1:0)||((a.status==='Active'?0:1)-(b.status==='Active'?0:1))||byName(a,b));
@@ -1114,13 +1148,14 @@ use('assets').then(a=>{assets=a;render()});
 use('downloads').then(d=>{downloads=d});
 (async()=>{
  const tm=setTimeout(()=>{if(mode==='loading'){mode='slow';setStat();$('#main').innerHTML='<p class="empty">Still connecting to your saved data… nothing is lost, it will appear as soon as the connection answers.</p>'}},10000);
- db=await use('db');
- if(!db){clearTimeout(tm);mode='local';loadLocal();setStat();render();return}
- USER=await use('user');const owner=USER?await USER.isOwner():true;UID=USER?await USER.id():null;
- if(!owner){ME=null;resolveMe()}
+ db=await use('db');let owner;
+ if(SBC){try{const ok=await sbBoot();clearTimeout(tm);if(!ok){ME=null;mode='live';setStat();render();return}db=sbDb();assets=sbAssets();owner=!!SBUSER.mem.is_admin}catch(e){clearTimeout(tm);mode='error';setStat();$('#main').innerHTML='<p class="empty">Could not connect to Supabase: '+esc(e.message||e)+'. Check config.js.</p>';return}}
+ else{if(!db){clearTimeout(tm);mode='local';loadLocal();setStat();render();return}
+ USER=await use('user');owner=USER?await USER.isOwner():true;UID=USER?await USER.id():null}
+ if(sb)resolveMe();else if(!owner){ME=null;resolveMe()}
  const subs=COLS.filter(k=>owner||!ADMIN_ONLY.includes(k));const seen=new Set();
  subs.forEach(k=>{try{db.collection(k).onSnapshot(s=>{R[k]=s.docs.map(d=>({id:d.id,...d.data()}));scope(k);seen.add(k);
-  if(!owner&&(k==='team'||k==='claims'))resolveMe();
+  if((sb||!owner)&&(k==='team'||k==='claims'))resolveMe();
   if(seen.size===subs.length&&mode!=='live'){clearTimeout(tm);mode='live';setStat()}if(mode==='live')render()},err=>{seen.add(k);if(seen.size===subs.length&&mode!=='live'){clearTimeout(tm);mode='live';setStat();render()}console.warn('db',k,err)})}catch(e){clearTimeout(tm);mode='error';setStat()}});
 })();
 }

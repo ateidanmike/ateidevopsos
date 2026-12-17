@@ -1,0 +1,116 @@
+# Setting up Supabase for Atei Devops OS
+
+This connects the self-hosted OS (GitHub Pages or your own domain) to a Supabase database. You get:
+- real logins for each team member
+- live sync across devices and people
+- file storage for b-roll and video edits
+- access rules enforced by the database, so each person can only read and change their own clients' work
+
+About 20 minutes. You need a GitHub account and an email address.
+
+> The claude.ai version of the OS can't talk to outside databases, so it keeps its own storage. Supabase powers the version you host yourself. AI writing (scripts, carousels, plans, summaries) only works inside claude.ai.
+
+---
+
+## Step 1: Create the Supabase project
+
+1. Go to **supabase.com**, click **Start your project** and sign up (GitHub login is easiest).
+2. Click **New project**.
+   - **Name:** `atei-devops-os`
+   - **Database password:** click **Generate a password** and save it somewhere safe. You won't need it day to day.
+   - **Region:** the closest one offered, usually *Central EU (Frankfurt)* or *West EU (Ireland)*. Both are fine from Nairobi.
+   - **Plan:** Free is enough to start.
+3. Click **Create new project** and wait 1–2 minutes while it sets up.
+
+## Step 2: Create the tables and access rules
+
+1. In the left menu, open **SQL Editor** and click **New query**.
+2. Open `supabase/schema.sql` from this repo, copy **everything**, and paste it in.
+3. Click **Run**. You should see *Success. No rows returned*.
+
+This creates:
+- `records`: every client, task, post, script, invoice and so on
+- `members`: links each login to a person on your Team page
+- the rules for who can see and change what
+- live updates
+- a `media` storage bucket for uploads
+
+## Step 3: Set up logins
+
+1. Left menu → **Authentication** → **Sign In / Providers** → make sure **Email** is turned on.
+2. Pick how new accounts are confirmed:
+   - **Simplest:** turn **Confirm email** off. People can sign in straight after creating an account, and nobody gets access until you link them anyway (Step 7).
+   - **Stricter:** leave it on. Each person clicks a link in their email before they can sign in.
+3. **Authentication** → **URL Configuration** → **Site URL**: put your OS address, for example `https://ateidanmike.github.io/ateidevopsos/`. Confirmation emails will link there.
+
+## Step 4: Connect the OS to Supabase
+
+1. Left menu → **Project Settings** → **API** (in newer dashboards: **Data API** and **API Keys**).
+2. Copy the **Project URL** and the **anon / public** key. Never copy the `service_role` key: that one bypasses all your rules and must stay secret.
+3. In this GitHub repo, open `config.js` and click the pencil icon to edit it. Paste them in:
+
+   ```js
+   window.ATEI_CONFIG = {
+     url: 'https://YOUR-PROJECT.supabase.co',
+     anonKey: 'eyJhbGciOi...'
+   };
+   ```
+4. Click **Commit changes**.
+
+The anon key is designed to be public. Your access rules decide what anyone can read or write.
+
+## Step 5: Put the OS online (GitHub Pages)
+
+1. In this repo: **Settings** → **Pages**.
+2. **Source:** *Deploy from a branch* → **main** → **/ (root)** → **Save**.
+3. After a minute your OS is live at `https://ateidanmike.github.io/ateidevopsos/`.
+
+## Step 6: Make yourself super admin
+
+1. Open your OS link. You'll see the **Sign in** screen.
+2. Click **Create account** with your email (danmikeatei952@gmail.com) and a password.
+3. Back in Supabase → **SQL Editor** → **New query**. Run this (with your email):
+
+   ```sql
+   update public.members set is_admin = true where email = 'danmikeatei952@gmail.com';
+   ```
+4. Reload the OS. You're in as **Super admin** and can see everything.
+
+## Step 7: Move your existing data across (optional)
+
+1. In the **claude.ai** version of the OS, open **Team** → **Your data** → **Export all data**. A `.json` file downloads.
+2. In your new Supabase-powered OS, open **Team** → **Your data** → **Import data** and choose that file.
+
+Clients, brains, posts, scripts, invoices and the rest copy over. Uploaded videos and b-roll don't; upload those again.
+
+## Step 8: Add your team
+
+For each person:
+1. **Team** → **Add team member**: name, role, and the clients they work on.
+2. Click **Copy message** and send it to them (WhatsApp works). It has your OS link.
+3. They open the link, click **Create account**, and sign up with their email.
+4. Back on **Team** → **Logins**, find their email and choose their name from the drop-down. They're in.
+
+To take access away, set their login back to **Not linked**, or remove them from the team.
+
+---
+
+## Who can see what
+
+| | Super admin | Account exec | Social media mgr | Content creator | Video editor | Developer |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|
+| Their clients' brain, posts, scripts, carousels, b-roll | ✓ all | ✓ | ✓ | ✓ | ✓ | – |
+| Proposals | ✓ | ✓ | – | – | – | – |
+| Tasks & projects (theirs + their clients') | ✓ all | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Invoices, profit, money settings | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ |
+| Team list, rate card | edit | view | view | view | view | view |
+
+The database enforces these rules, not just the app. Even someone technical can't read another client's work or your invoices.
+
+## Troubleshooting
+
+- **"Could not connect to Supabase"**: check the URL and key in `config.js`. The URL starts with `https://` and ends with `.supabase.co`.
+- **Signed in but stuck on "You're signed up"**: link their login under **Team → Logins**, or for yourself, run the Step 6 SQL.
+- **Changes don't appear for others**: reload once. Live updates need the `supabase_realtime` step in `schema.sql`, so run the file again if you skipped it.
+- **Upload fails**: check that the `media` bucket exists under **Storage**. Run `schema.sql` again if it doesn't.
+- **Free plan pauses after a week of no use**: open the project in Supabase and click **Restore**, or upgrade to Pro ($25/month) when the team relies on it daily.
