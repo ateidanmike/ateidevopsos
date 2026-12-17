@@ -20,6 +20,7 @@ It combines an AI content team, which works per client, with the tools for runni
 - **Payment chasing:** overdue invoices with WhatsApp reminders that include your M-Pesa details; receipts and invoice PDFs with KRA PIN and eTIMS number.
 - **Client approval links** (live site): clients approve scripts, carousels and video cuts from a link, with no login.
 - **Email** (live site, via Resend): send invoices and receipts with the PDF attached, payment reminders, monthly reports, proposals, approval links and team invites from inside the OS. Free: 100 emails a day. Setup: Step 10 of `SUPABASE_SETUP.md`.
+- **Notifications** (bell + email): new assignments, client approvals and change requests, finished tasks, overdue work, and an 8am morning digest. Setup: Step 11.
 - **SOPs:** the agency's steps and checklists, with AI drafting.
 - Clients, projects board, tasks, rate card
 - **Proposals:** services from the rate card and Claude-written copy; accepting one creates a project and a draft invoice

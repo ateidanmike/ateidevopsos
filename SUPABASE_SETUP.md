@@ -129,6 +129,18 @@ Add each client's email on their Clients card so the To field fills in by itself
 
 Never put the Resend key in `config.js` or anywhere in the website, only in Supabase Secrets.
 
+## Step 11: Turn on notifications and the morning digest
+
+The bell at the top of the sidebar shows new tasks assigned to you, client approvals and change requests, tasks a team member finished, and anything overdue. The same updates go out by email (batched every 5 minutes), and at 8am Nairobi time everyone with work due today or late gets a morning digest. You get the whole team's view. Needs Step 10 (Resend) done first.
+
+1. Make up a secret. Any long random phrase, for example 30 random letters and numbers. You'll paste it in two places below. Don't share it.
+2. Add it as a secret. In Supabase, **Edge Functions → Secrets → Add**: name `CRON_SECRET`, value your phrase.
+3. Create the function. **Edge Functions → Deploy a new function → Via editor**, name it exactly `notify`, paste everything from `supabase/functions/notify/index.ts`, click **Deploy function**, then turn **Verify JWT** off in its Details.
+4. Run the SQL. Open `supabase/notifications.sql`, replace `PASTE-YOUR-CRON-SECRET` with your phrase (keep the quotes around it), paste it all into **SQL Editor → New query**, click **Run**. This makes notifications private to each person, alerts you when a client decides on an approval link, and runs `notify` every 5 minutes.
+5. Test it. Click the bell, then **Send today's digest now**. Anyone with work due today or late gets an email.
+
+Emails go to the address each person signs in with. Digests skip anyone with nothing due, which saves your 100-a-day Resend allowance.
+
 ---
 
 ## Who can see what
@@ -144,6 +156,8 @@ Never put the Resend key in `config.js` or anywhere in the website, only in Supa
 The database enforces these rules, not just the app. Even someone technical can't read another client's work or your invoices.
 
 ## Troubleshooting
+
+- **No notification emails**: check `notify` is deployed with Verify JWT off, the `CRON_SECRET` secret matches the phrase in `notifications.sql` exactly, and Step 10 is done. In Supabase, **Integrations → Cron** shows whether `atei-notify` is running.
 
 - **Email: "Email isn't set up yet"**: add `RESEND_API_KEY` and `RESEND_FROM` in Step 10, then try again.
 - **Email: "sending domain isn't verified"**: finish the DNS records in Step 10.3 and click Verify in Resend. `RESEND_FROM` must use that exact domain.

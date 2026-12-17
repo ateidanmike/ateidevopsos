@@ -74,6 +74,7 @@ language sql stable security definer set search_path = public as $$
   select case
     when public.is_admin() then true
     when public.my_team() is null then false                       -- not linked yet
+    when col = 'notes' then own = public.my_team()->>'name' or upd = auth.uid()
     when col in ('invoices','costs','settings') then false         -- money: admin only
     when col in ('team','rates','claims') then true                -- everyone on the team
     when col = 'time' then upd = auth.uid()                        -- own time entries

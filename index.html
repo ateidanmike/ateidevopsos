@@ -42,12 +42,14 @@ aside a .dotg{margin-left:auto;width:7px;height:7px;border-radius:50%;background
 .av{display:inline-grid;place-items:center;border-radius:50%;color:#fff;font-weight:700;font-style:normal;flex:none;text-transform:uppercase}
 .av.lg{background:#fff;border:1px solid var(--line);overflow:hidden}.av.lg img{width:80%;height:80%;object-fit:contain}
 .logof{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.lgp{width:56px;height:56px;border-radius:12px;border:1px dashed var(--line);display:grid;place-items:center;background:#fff;overflow:hidden;flex:none}.lgp img{max-width:86%;max-height:86%;object-fit:contain}.lgp em{font-size:10px;color:#888;font-style:normal}
+.bell{margin-left:auto;position:relative;background:none;border:1px solid var(--line);border-radius:10px;width:36px;height:36px;display:grid;place-items:center;color:var(--ink);cursor:pointer;flex:none}.bell:hover{background:var(--bg)}.bell i{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#ff3b30;color:#fff;font:700 11px/18px Inter,sans-serif;font-style:normal;text-align:center;display:none}.bell.has i{display:block}
+.ndlg{min-width:min(460px,86vw)}.nh{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin:16px 0 6px}.nh.late{color:var(--red)}.nrow{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:10px 4px;color:var(--ink);cursor:pointer;font:inherit}.nrow:hover{background:var(--bg)}.nrow b{display:block;font-size:14px;font-weight:500}.nrow.unread b{font-weight:700}.nrow.unread b::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--acc,#ff6a13);margin-right:7px;vertical-align:middle}.nrow span{font-size:12px;color:var(--mute)}
 .sync{font-size:12px;color:var(--mute);padding:6px 10px 0}
 @media(max-width:860px){.app{grid-template-columns:1fr;padding:8px}aside{position:sticky;top:0;z-index:6;height:auto;flex-direction:row;overflow-x:auto;align-items:center;padding:8px;border-radius:14px}.logo{padding:0 6px;flex:none}.logo span,.grp,.sync,aside a svg{display:none}aside a{flex:none}.newb{margin:0;flex:none}.who{margin:0;border:0;padding:0 6px;width:auto;flex:none}.who div{display:none}}
 </style>
 <div class="app">
 <aside id="side">
- <div class="logo"><svg width="30" height="18" viewBox="0 0 30 18" aria-hidden="true"><circle cx="8" cy="9" r="7" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="22" cy="9" r="7" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="10" cy="9" r="2.6" fill="currentColor"/><circle cx="24" cy="9" r="2.6" fill="currentColor"/></svg><span>atei os</span></div>
+ <div class="logo"><svg width="30" height="18" viewBox="0 0 30 18" aria-hidden="true"><circle cx="8" cy="9" r="7" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="22" cy="9" r="7" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="10" cy="9" r="2.6" fill="currentColor"/><circle cx="24" cy="9" r="2.6" fill="currentColor"/></svg><span>atei os</span><button type="button" class="bell" data-a="notes" id="bell" aria-label="Notifications" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><i id="bellN"></i></button></div>
  <button class="newb" data-a="newidea">+ New idea</button>
  <a href="#home" data-i="home">Home</a>
  <a href="#mywork" data-i="me">My work <small id="nMw"></small></a>
@@ -374,7 +376,7 @@ const S={
  time:{label:'Time entry',f:[['client','Client','client'],['date','Date','date'],['hours','Hours','num'],['note','Note']]},
  team:{label:'Team member'},claims:{label:'Login'},
  leads:{label:'Lead',f:[['name','Contact person'],['company','Business'],['phone','Phone / WhatsApp'],['email','Email'],['source','Where they came from',LSRC_],['service','What they want'],['value','Estimated value (KSh)','num'],['stage','Stage',['New','Contacted','Proposal sent','Won','Lost']],['next','Next follow-up','date'],['notes','Notes','area']]},
- sops:{label:'SOP'},emails:{label:'Email'},
+ sops:{label:'SOP'},emails:{label:'Email'},notes:{label:'Notification'},
  reports:{label:'Report'},proposals:{label:'Proposal'},settings:{label:'Settings'},
  invoices:{label:'Invoice'},brains:{label:'Brain'},scripts:{label:'Script'},carousels:{label:'Carousel'},broll:{label:'Clip'}
 };
@@ -401,10 +403,12 @@ const setStat=()=>{$('#stat').textContent={live:sb?'Synced with Supabase':'Synce
 function loadLocal(){try{const j=JSON.parse(localStorage.getItem('ateiOS')||'null');if(j)COLS.forEach(c=>R[c]=j[c]||[])}catch(e){}scopeAll()}
 function saveLocal(){try{localStorage.setItem('ateiOS',JSON.stringify(R))}catch(e){}}
 async function save(col,o){
- const id=o.id||rid();const rec={...o};delete rec.id;rec.updated=Date.now();if(!rec.created)rec.created=rec.updated;if(ME){rec.by=ME.name;rec.byTid=ME.tid||'admin'}if(col==='leads'&&['Won','Lost'].includes(rec.stage)&&!rec.closedOn)rec.closedOn=TODAY;
+ const id=o.id||rid();const prevRec=(R[col]&&R[col].find(x=>x.id===id))||{},prevOwner=prevRec.owner||'';const rec={...o};delete rec.id;rec.updated=Date.now();if(!rec.created)rec.created=rec.updated;if(ME){rec.by=ME.name;rec.byTid=ME.tid||'admin'}if(col==='leads'&&['Won','Lost'].includes(rec.stage)&&!rec.closedOn)rec.closedOn=TODAY;
  const i=R[col].findIndex(x=>x.id===id);const r={id,...rec};if(i>=0)R[col][i]=r;else R[col].push(r);scope(col);
  if(db&&mode!=='local'){try{await db.doc(col+'/'+id).set(rec)}catch(e){toast('Could not save — '+(e.message||e))}}
  else saveLocal();
+ if(['tasks','reviews','projects'].includes(col)&&rec.owner&&rec.owner!==prevOwner&&!rec.done&&ME&&rec.owner!==ME.name){const what={tasks:'a task',reviews:'an edit',projects:'a project'}[col];notify(rec.owner,`${ME.name} assigned you ${what}: "${rec.title||'Untitled'}"${rec.client?' for '+rec.client:''}${rec.due?', due '+fd(rec.due):''}`,col==='reviews'?'#editor':col==='projects'?'#projects':'#mywork','assign')}
+ if(col==='tasks'&&rec.done&&!prevRec.done&&prevRec.id&&ME&&!ME.admin)notify(ADMIN_NAME,`${ME.name} finished "${rec.title||'a task'}"${rec.client?' for '+rec.client:''}`,'#tasks','done');
  render();return id}
 async function del(col,id,undo=true){
  const o=R[col].find(x=>x.id===id);if(!o)return;
@@ -975,10 +979,11 @@ const view=()=>V[location.hash.slice(1)]&&location.hash!=='#join'?location.hash.
 let lastV='',pending=false;
 const typing=()=>{const a=document.activeElement;return a&&$('#main').contains(a)&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&!['checkbox','date','color'].includes(a.type)&&a.id!=='noteT'};
 function render(){
- if(!ME){$$('aside a,aside .grp,#who,.newb').forEach(x=>x.hidden=true);$('#meLine').textContent='';if(mode!=='loading')$('#main').innerHTML=sb?(SBUSER?V.pending():V.signin()):V.join();return}
+ if(!ME){$$('aside a,aside .grp,#who,.newb,#bell').forEach(x=>x.hidden=true);$('#meLine').textContent='';if(mode!=='loading')$('#main').innerHTML=sb?(SBUSER?V.pending():V.signin()):V.join();return}
  $$('aside a').forEach(a=>{const h=(a.getAttribute('href')||'#').slice(1);a.hidden=!canSee(h)});
  $$('aside .grp').forEach(g=>{let n=g.nextElementSibling,any=false;while(n&&!n.classList.contains('grp')&&n.tagName==='A'){if(!n.hidden)any=true;n=n.nextElementSibling}g.hidden=!any});
  $('#who').hidden=false;$('.newb').hidden=!canSee('scripts');
+ {const bc=bellCount(),bl=$('#bell');bl.hidden=false;$('#bellN').textContent=bc>99?'99+':bc||'';bl.classList.toggle('has',!!bc);bl.title=bc?bc+' need your attention':'Notifications'}
  $('#meLine').innerHTML=`<b>${esc(ME.name)}</b> · ${esc(ME.role)}${ME.admin?'':' · <button class="lnk" data-a="signout" style="font-size:12px;color:var(--mute)">Sign out</button>'}`;
  let v=view();if(!canSee(v)){v=ME.admin?'home':'mywork';if(location.hash.slice(1)!==v){location.hash=v;return}}
  if(v!==lastV){q='';lastV=v}
@@ -1046,6 +1051,7 @@ document.addEventListener('click',async e=>{
  if(el.classList.contains('dc')&&e.target.closest('.pc'))return;
  switch(a){
  case 'go':location.hash=b;break;
+ case 'notes':openNotes();break;
  case 'lwon':{const l=D.leads.find(x=>x.id===b);if(l)wonLead(l);break}
  case 'lmv':{const l=D.leads.find(x=>x.id===b);if(l){const i=Math.max(0,Math.min(2,LSTAGES.indexOf(l.stage||'New')+(+c2)));save('leads',{...l,stage:LSTAGES[i]})}break}
  case 'pkg':{const c=R.clients.find(x=>x.id===b);if(c)pkgForm(c);break}
@@ -1254,6 +1260,25 @@ async function shrinkLogo(file,max=320){const url=URL.createObjectURL(file);try{
 document.addEventListener('change',async e=>{const inp=e.target.closest&&e.target.closest('[data-logo]');if(!inp||!inp.files[0])return;const form=inp.closest('form'),k=inp.dataset.logo;
  try{const d=await shrinkLogo(inp.files[0]);form.querySelector(`input[type=hidden][name="${k}"]`).value=d;form.querySelector('.lgp').innerHTML=`<img src="${d}" alt="">`;toast('Logo ready. Save to keep it.')}catch(er){toast(er.message||String(er))}});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-logorm]');if(!b)return;const form=b.closest('form');form.querySelector(`input[type=hidden][name="${b.dataset.logorm}"]`).value='';form.querySelector('.lgp').innerHTML='<em>No logo</em>';b.remove()});
+
+/* ---------- notifications ---------- */
+const myNotes=()=>ME?R.notes.filter(n=>n.to===ME.name).sort((a,b)=>(b.created||0)-(a.created||0)):[];
+const myLate=()=>ME?R.tasks.filter(t=>!t.done&&t.due&&t.due<TODAY&&(ME.admin?true:t.owner===ME.name)):[];
+const myToday=()=>ME?R.tasks.filter(t=>!t.done&&t.due===TODAY&&t.owner===ME.name):[];
+function notify(to,text,link,kind){if(!to||(ME&&to===ME.name))return;return save('notes',{to,owner:to,text,link:link||'',kind:kind||'info',read:false})}
+const agoN=t=>{const m=Math.round((Date.now()-(+t||0))/6e4);return m<1?'now':m<60?m+' min':m<1440?Math.round(m/60)+' h':Math.round(m/1440)+' d'};
+function bellCount(){return myNotes().filter(n=>!n.read).length+myLate().filter(t=>ME.admin?true:t.owner===ME.name).length}
+function openNotes(){const ns=myNotes().slice(0,40),lt=myLate(),td=myToday();
+ const tl=t=>`<button type="button" class="nrow" data-go="#${ME.admin?'tasks':'mywork'}"><b>${esc(t.title||'Task')}</b><span>${esc([t.client,ME.admin&&t.owner,t.due===TODAY?'due today':'due '+fd(t.due)].filter(Boolean).join(' · '))}</span></button>`;
+ dlg.innerHTML=`<form method="dialog" class="ndlg"><h2>Notifications</h2>
+ ${lt.length?`<h3 class="nh late">Overdue${ME.admin?' across the team':''} · ${lt.length}</h3>${lt.slice(0,12).map(tl).join('')}`:''}
+ ${td.length?`<h3 class="nh">Due today · ${td.length}</h3>${td.map(tl).join('')}`:''}
+ <h3 class="nh">Updates</h3>${ns.length?ns.map(n=>`<button type="button" class="nrow ${n.read?'':'unread'}" data-go="${esc(n.link||'')}"><b>${esc(n.text)}</b><span>${(t=>t==='now'?'just now':t+' ago')(agoN(n.created))}</span></button>`).join(''):'<p class="mute" style="font-size:14px">Nothing yet. You\'ll see new tasks, client approvals and change requests here.</p>'}
+ ${sb?`<p class="note" style="margin-top:12px">${ME.admin?'Everyone also gets these by email, plus a morning digest at 8am of what\'s due and late.':'You also get these by email, plus a morning digest at 8am.'}</p>`:''}
+ <div class="dft">${ME.admin&&sb?'<button type="button" class="btn ghost" id="dgNow">Send today\'s digest now</button>':''}<button class="btn">Close</button></div></form>`;dlg.showModal();
+ dlg.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{dlg.close();const g=b.dataset.go;if(g)location.hash=g.replace(/^#/,'')});
+ if($('#dgNow'))$('#dgNow').onclick=async e=>{const bt=e.target;bt.disabled=true;bt.textContent='Sending…';try{const{data,error}=await sb.functions.invoke('notify',{body:{digest:'now'}});if(error)throw new Error(error.name==='FunctionsFetchError'?'Can\'t reach the notify function. Check it\'s deployed with Verify JWT off.':error.message);if(data&&data.error)throw new Error(data.error);toast(`Digest sent to ${(data&&data.digests)||0} people`)}catch(er){toast(er.message||String(er))}bt.disabled=false;bt.textContent='Send today\'s digest now'};
+ const unread=ns.filter(n=>!n.read);unread.forEach(n=>save('notes',{...n,read:true}))}
 
 /* ---------- generic forms ---------- */
 const dlg=$('#dlg');
