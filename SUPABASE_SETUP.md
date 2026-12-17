@@ -110,6 +110,25 @@ The self-hosted OS calls Claude through a small server function in Supabase, usi
 
 Never put the Anthropic key in `config.js` or anywhere in the website, only in Supabase Secrets.
 
+## Step 10: Turn on email (Resend)
+
+The OS can email invoices (PDF attached), receipts, payment reminders, monthly reports, proposals, approval links and team invites, straight from the app. It uses Resend. The free plan sends 100 emails a day and 3,000 a month, with one sending domain.
+
+1. Sign up free at **resend.com**.
+2. Add your domain. In Resend, open **Domains → Add domain** and enter `agency.danmikeatei.co.ke`. Using the subdomain keeps your main domain's email setup untouched.
+3. Prove you own it. Resend shows a few DNS records (MX, TXT for SPF, TXT for DKIM). Add each one in **Vercel → Domains → danmikeatei.co.ke → DNS records**, copying the name, type and value exactly. Leave out the `.danmikeatei.co.ke` part of the name if Vercel adds it for you. Back in Resend, click **Verify**. It usually turns green within minutes, sometimes up to a few hours.
+4. Create a key. In Resend, open **API Keys → Create API key**, permission **Sending access**. Copy it (starts with `re_`). Don't paste it anywhere else.
+5. Add the secrets. In Supabase, open **Edge Functions → Secrets** and add:
+   - `RESEND_API_KEY` = the key from step 4
+   - `RESEND_FROM` = `Atei Devops <hello@agency.danmikeatei.co.ke>` (any name before the @ works, the domain must be the verified one)
+   - `RESEND_REPLY_TO` = `danmikeatei952@gmail.com` (optional: where clients' replies land)
+6. Create the function. **Edge Functions → Deploy a new function → Via editor**, name it exactly `email`, paste everything from `supabase/functions/email/index.ts`, click **Deploy function**. Then open its **Details** and turn **Verify JWT** off (the function checks the login itself, like `ai`).
+7. Reload the OS. You'll see **Email** buttons on invoices and receipts, **Email** next to overdue invoices in Chase payments, **Email report**, **Email proposal**, **Email it** on approval links, and **Email invite** when adding a team member. Every email opens a draft you can edit first, and every send is logged.
+
+Add each client's email on their Clients card so the To field fills in by itself.
+
+Never put the Resend key in `config.js` or anywhere in the website, only in Supabase Secrets.
+
 ---
 
 ## Who can see what
@@ -125,6 +144,11 @@ Never put the Anthropic key in `config.js` or anywhere in the website, only in S
 The database enforces these rules, not just the app. Even someone technical can't read another client's work or your invoices.
 
 ## Troubleshooting
+
+- **Email: "Email isn't set up yet"**: add `RESEND_API_KEY` and `RESEND_FROM` in Step 10, then try again.
+- **Email: "sending domain isn't verified"**: finish the DNS records in Step 10.3 and click Verify in Resend. `RESEND_FROM` must use that exact domain.
+- **Email: "Can't reach the email function"**: the function must be named `email` and Verify JWT must be off.
+- **Email: "Today's free email limit is used up"**: the free plan resets at midnight UTC (3am Nairobi).
 
 - **"The ANTHROPIC_API_KEY secret isn't set"** or the AI won't write: check Step 9. The function must be named `ai`, and the secret `ANTHROPIC_API_KEY`.
 
