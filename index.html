@@ -764,7 +764,7 @@ function sbSample(){const b64=b=>new Promise((res,rej)=>{const fr=new FileReader
  const f=async(input,opts={})=>{const msgs=typeof input==='string'?[{role:'user',content:input}]:input.map(m=>({role:m.role,content:m.content}));
   if(opts.images&&opts.images.length){const imgs=await Promise.all(opts.images.map(async b=>({type:'image',source:{type:'base64',media_type:b.type||'image/jpeg',data:await b64(b)}})));const last=msgs[msgs.length-1];last.content=[...imgs,{type:'text',text:String(last.content)}]}
   const{data,error}=await sb.functions.invoke('ai',{body:{messages:msgs,tier:opts.modelTier||'default',webSearch:!!opts.webSearch}});
-  if(error){let msg=error.message||'The AI service is not set up yet';try{const j=await error.context.json();if(j&&j.error)msg=j.error}catch(e){}throw{code:'error',message:msg}}
+  if(error){let msg=error.name==='FunctionsFetchError'?'Can\'t reach the AI function. In Supabase, check a function named "ai" is deployed and its "Verify JWT" setting is off.':(error.message||'The AI service is not set up yet');try{const j=await error.context.json();if(j&&j.error)msg=j.error}catch(e){}throw{code:'error',message:msg}}
   if(!data||data.error)throw{code:'error',message:(data&&data.error)||'No reply from the AI service'};
   if(opts.onText)opts.onText({text:data.text,delta:data.text});return{text:data.text||'',truncated:!!data.truncated,sources:data.sources||[]}};
  f.json=async(input,opts={})=>{const add='\n\nReply with only valid JSON: no code fences, no other text.';const inp=typeof input==='string'?input+add:input.map((m,i,a)=>i===a.length-1?{...m,content:m.content+add}:m);
