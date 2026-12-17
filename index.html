@@ -40,8 +40,8 @@ aside a .dotg{margin-left:auto;width:7px;height:7px;border-radius:50%;background
 .who{margin-top:auto;border-top:1px solid var(--line);padding:12px 6px 0;display:flex;gap:10px;align-items:center;background:none;border-left:0;border-right:0;border-bottom:0;text-align:left;width:100%}
 .who b{display:block;font-size:14px}.who span{font-size:12px;color:var(--mute)}
 .av{display:inline-grid;place-items:center;border-radius:50%;color:#fff;font-weight:700;font-style:normal;flex:none;text-transform:uppercase}
-.av.lg{background:#fff;border:1px solid var(--line);overflow:hidden}.av.lg img{width:80%;height:80%;object-fit:contain}
-.logof{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.lgp{width:56px;height:56px;border-radius:12px;border:1px dashed var(--line);display:grid;place-items:center;background:#fff;overflow:hidden;flex:none}.lgp img{max-width:86%;max-height:86%;object-fit:contain}.lgp em{font-size:10px;color:#888;font-style:normal}
+.av.lg{background:#fff;border:1px solid var(--line);overflow:hidden}.av.lg img{width:100%;height:100%;object-fit:contain}
+.logof{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.lgp{width:56px;height:56px;border-radius:12px;border:1px dashed var(--line);display:grid;place-items:center;background:#fff;overflow:hidden;flex:none}.lgp img{width:100%;height:100%;object-fit:contain}.lgp em{font-size:10px;color:#888;font-style:normal}
 .bell{margin-left:auto;position:relative;background:none;border:1px solid var(--line);border-radius:10px;width:36px;height:36px;display:grid;place-items:center;color:var(--ink);cursor:pointer;flex:none}.bell:hover{background:var(--bg)}.bell i{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#ff3b30;color:#fff;font:700 11px/18px Inter,sans-serif;font-style:normal;text-align:center;display:none}.bell.has i{display:block}
 .ndlg{min-width:min(460px,86vw)}.nh{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin:16px 0 6px}.nh.late{color:var(--red)}.nrow{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:10px 4px;color:var(--ink);cursor:pointer;font:inherit}.nrow:hover{background:var(--bg)}.nrow b{display:block;font-size:14px;font-weight:500}.nrow.unread b{font-weight:700}.nrow.unread b::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--acc,#ff6a13);margin-right:7px;vertical-align:middle}.nrow span{font-size:12px;color:var(--mute)}
 .tmrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}.tmrow.tm3{grid-template-columns:88px minmax(0,1fr) auto}.tmrow>*{min-width:0;margin:0}.tmrow .btn{white-space:nowrap;justify-content:center;text-align:center;padding:0 18px}
@@ -404,6 +404,7 @@ const setStat=()=>{$('#stat').textContent={live:sb?'Synced with Supabase':'Synce
 function loadLocal(){try{const j=JSON.parse(localStorage.getItem('ateiOS')||'null');if(j)COLS.forEach(c=>R[c]=j[c]||[])}catch(e){}scopeAll()}
 function saveLocal(){try{localStorage.setItem('ateiOS',JSON.stringify(R))}catch(e){}}
 async function save(col,o){
+ if(col==='clients'&&o.logo&&o.logo.startsWith('data:'))o={...o,logoFit:o.logoFit||(R.clients.find(x=>x.id===o.id)||{}).logo!==o.logo||undefined};
  const id=o.id||rid();const prevRec=(R[col]&&R[col].find(x=>x.id===id))||{},prevOwner=prevRec.owner||'';const rec={...o};delete rec.id;rec.updated=Date.now();if(!rec.created)rec.created=rec.updated;if(ME){rec.by=ME.name;rec.byTid=ME.tid||'admin'}if(col==='leads'&&['Won','Lost'].includes(rec.stage)&&!rec.closedOn)rec.closedOn=TODAY;
  const i=R[col].findIndex(x=>x.id===id);const r={id,...rec};if(i>=0)R[col][i]=r;else R[col].push(r);scope(col);
  if(db&&mode!=='local'){try{await db.doc(col+'/'+id).set(rec)}catch(e){toast('Could not save — '+(e.message||e))}}
@@ -515,7 +516,7 @@ V.home=()=>{const c=C();const h=new Date().getHours();const gr=h<12?'Morning':h<
 
 function sphere(c){let d='';const N=520,g=Math.PI*(3-Math.sqrt(5));
  for(let i=0;i<N;i++){const y=1-i/(N-1)*2,r=Math.sqrt(1-y*y),t=g*i,x=Math.cos(t)*r,z=Math.sin(t)*r;if(z<-.15)continue;const w=1+.12*Math.sin(i*1.7);const px=170+x*140*w,py=170+y*140*w;const s=1.1+z*1.6;d+=`<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${s.toFixed(2)}" fill="${i%9===0?'#7b61ff':'currentColor'}" opacity="${(.35+z*.6).toFixed(2)}"/>`}
- return `<svg viewBox="0 0 340 340" role="img" aria-label="${esc(c.name)} brain">${d}${c.logo?`<circle cx="170" cy="170" r="62" fill="#fff" stroke="#e4e4ea" stroke-width="2"/><image href="${esc(c.logo)}" x="124" y="124" width="92" height="92" preserveAspectRatio="xMidYMid meet"/>`:`<circle cx="170" cy="170" r="62" fill="${col(c)}"/><text x="170" y="186" text-anchor="middle" fill="#fff" font-size="46" font-weight="700" font-family="Inter">${esc(ini(c.name).toUpperCase())}</text>`}</svg>`}
+ return `<svg viewBox="0 0 340 340" role="img" aria-label="${esc(c.name)} brain">${d}${c.logo?`<circle cx="170" cy="170" r="62" fill="#fff" stroke="#e4e4ea" stroke-width="2"/><image href="${esc(c.logo)}" x="116" y="116" width="108" height="108" preserveAspectRatio="xMidYMid meet"/>`:`<circle cx="170" cy="170" r="62" fill="${col(c)}"/><text x="170" y="186" text-anchor="middle" fill="#fff" font-size="46" font-weight="700" font-family="Inter">${esc(ini(c.name).toUpperCase())}</text>`}</svg>`}
 V.brain=()=>{const c=C(),b=brainOf(c),cur=SECS.find(s=>s[0]===selSec)||SECS[0];
  return head(`${esc(c.name)} <span>brain</span>`,`Everything the team knows about ${c.name}. Every script, carousel, plan and review reads this first.`,`<button class="btn ghost" data-a="readall">Read everything it knows</button><button class="btn" data-a="teach">✦ Teach it more</button>`)
  +busy('teach')+`<div class="brain"><div class="card orb">${sphere(c)}<b style="font-size:17px;margin-top:6px">${esc(c.name)}</b><span class="mute" style="font-size:13px">${esc(c.site||c.sector||'')}</span><div class="big">${pct(c)}%<small> known</small></div></div>
@@ -985,6 +986,7 @@ function render(){
  $$('aside .grp').forEach(g=>{let n=g.nextElementSibling,any=false;while(n&&!n.classList.contains('grp')&&n.tagName==='A'){if(!n.hidden)any=true;n=n.nextElementSibling}g.hidden=!any});
  $('#who').hidden=false;$('.newb').hidden=!canSee('scripts');
  {const bc=bellCount(),bl=$('#bell');bl.hidden=false;$('#bellN').textContent=bc>99?'99+':bc||'';bl.classList.toggle('has',!!bc);bl.title=bc?bc+' need your attention':'Notifications'}
+ setTimeout(fixOldLogos,1500);
  $('#meLine').innerHTML=`<b>${esc(ME.name)}</b> · ${esc(ME.role)}${ME.admin?'':' · <button class="lnk" data-a="signout" style="font-size:12px;color:var(--mute)">Sign out</button>'}`;
  let v=view();if(!canSee(v)){v=ME.admin?'home':'mywork';if(location.hash.slice(1)!==v){location.hash=v;return}}
  if(v!==lastV){q='';lastV=v}
@@ -1255,9 +1257,22 @@ function switchClient(){const l=D.clients.slice().sort((a,b)=>(a.id==='atei'?-1:
  $('#na').onclick=()=>{dlg.close();openForm('clients',null,{})}}
 
 /* ---------- client logos (stored small, inline) ---------- */
-async function shrinkLogo(file,max=320){const url=URL.createObjectURL(file);try{const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(new Error('That file isn\'t an image we can read'));i.src=url});
- const k=Math.min(1,max/Math.max(img.naturalWidth||max,img.naturalHeight||max));const w=Math.max(1,Math.round((img.naturalWidth||max)*k)),h=Math.max(1,Math.round((img.naturalHeight||max)*k));
- const cv=document.createElement('canvas');cv.width=w;cv.height=h;cv.getContext('2d').drawImage(img,0,0,w,h);let d=cv.toDataURL('image/png');if(d.length>180000)d=cv.toDataURL('image/webp',.9);return d}finally{URL.revokeObjectURL(url)}}
+const loadImg=src=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(new Error('That file isn\'t an image we can read'));i.src=src});
+/* Trim empty margins, then centre the mark in a square with even padding */
+function fitLogo(img,max=320,pad=.12){const W0=img.naturalWidth||max,H0=img.naturalHeight||max,k0=Math.min(1,1200/Math.max(W0,H0));const W=Math.max(1,Math.round(W0*k0)),H=Math.max(1,Math.round(H0*k0));
+ const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(img,0,0,W,H);const px=g.getImageData(0,0,W,H).data;
+ const at=(x,y)=>{const o=(y*W+x)*4;return[px[o],px[o+1],px[o+2],px[o+3]]};const cs=[at(0,0),at(W-1,0),at(0,H-1),at(W-1,H-1)];
+ const clear=cs.filter(p=>p[3]<24).length>=3;const bg=clear?null:cs.reduce((a,p)=>a.map((v,i)=>v+p[i]/4),[0,0,0,0]).map(Math.round);
+ const isBg=o=>clear?px[o+3]<24:px[o+3]<24||(Math.abs(px[o]-bg[0])+Math.abs(px[o+1]-bg[1])+Math.abs(px[o+2]-bg[2])<54);
+ let x0=W,y0=H,x1=-1,y1=-1;for(let y=0;y<H;y++)for(let x=0;x<W;x++){if(!isBg((y*W+x)*4)){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}}
+ if(x1<0){x0=0;y0=0;x1=W-1;y1=H-1}const cw=x1-x0+1,ch=y1-y0+1;
+ const out=document.createElement('canvas');out.width=out.height=max;const o=out.getContext('2d');if(bg){o.fillStyle=`rgb(${bg[0]},${bg[1]},${bg[2]})`;o.fillRect(0,0,max,max)}
+ const inner=max*(1-2*pad),k=Math.min(inner/cw,inner/ch),dw=cw*k,dh=ch*k;o.imageSmoothingQuality='high';o.drawImage(c,x0,y0,cw,ch,(max-dw)/2,(max-dh)/2,dw,dh);
+ let d=out.toDataURL('image/png');if(d.length>180000)d=out.toDataURL('image/webp',.9);return d}
+async function shrinkLogo(file){const url=URL.createObjectURL(file);try{return fitLogo(await loadImg(url))}finally{URL.revokeObjectURL(url)}}
+/* Logos saved before trimming existed get balanced once, automatically */
+let logoFixing=false;async function fixOldLogos(){if(logoFixing||!ME||!ME.admin)return;const l=R.clients.filter(c=>c.logo&&!c.logoFit);if(!l.length)return;logoFixing=true;
+ for(const c of l){try{await save('clients',{...c,logo:fitLogo(await loadImg(c.logo)),logoFit:true})}catch(e){}}logoFixing=false}
 document.addEventListener('change',async e=>{const inp=e.target.closest&&e.target.closest('[data-logo]');if(!inp||!inp.files[0])return;const form=inp.closest('form'),k=inp.dataset.logo;
  try{const d=await shrinkLogo(inp.files[0]);form.querySelector(`input[type=hidden][name="${k}"]`).value=d;form.querySelector('.lgp').innerHTML=`<img src="${d}" alt="">`;toast('Logo ready. Save to keep it.')}catch(er){toast(er.message||String(er))}});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-logorm]');if(!b)return;const form=b.closest('form');form.querySelector(`input[type=hidden][name="${b.dataset.logorm}"]`).value='';form.querySelector('.lgp').innerHTML='<em>No logo</em>';b.remove()});
