@@ -97,8 +97,10 @@ To take access away, set their login back to **Not linked**, or remove them from
 
 The self-hosted OS calls Claude through a small server function in Supabase, using your own Anthropic API key. The key stays on the server, and only signed-in team members can use it. You pay Anthropic for what the team uses.
 
-1. **Get an API key.** Go to **console.anthropic.com**, sign up, add credit under **Billing** (a few dollars covers a lot of scripts), then **API Keys › Create Key**. Copy it; it starts with `sk-ant-`.
-2. **Add it to Supabase.** Go to **Edge Functions › Secrets** (or **Project Settings › Edge Functions**), click **Add new secret**, enter Name `ANTHROPIC_API_KEY` and paste the key as the Value, then save.
+1. **Get an API key.**
+   - **Free option:** go to **aistudio.google.com**, sign in with Google, click **Get API key › Create API key**, and copy it. Save it in step 2 as `GEMINI_API_KEY`. On the free tier there are per-minute and daily limits, and Google may use what you send to improve its products, so avoid pasting anything clients have asked you to keep confidential.
+   - **Claude (paid):** go to **console.anthropic.com**, sign up, add credit under **Billing** (a few dollars covers a lot of scripts), then **API Keys › Create Key**. Copy it; it starts with `sk-ant-`.
+2. **Add it to Supabase.** Go to **Edge Functions › Secrets** (or **Project Settings › Edge Functions**), click **Add new secret**, enter Name `GEMINI_API_KEY` (free) or `ANTHROPIC_API_KEY` (Claude) and paste the key as the Value, then save.
 3. **Create the function.**
    - Go to **Edge Functions › Deploy a new function › Via Editor**.
    - Name it exactly `ai`.
