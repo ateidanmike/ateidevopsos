@@ -40,6 +40,8 @@ aside a .dotg{margin-left:auto;width:7px;height:7px;border-radius:50%;background
 .who{margin-top:auto;border-top:1px solid var(--line);padding:12px 6px 0;display:flex;gap:10px;align-items:center;background:none;border-left:0;border-right:0;border-bottom:0;text-align:left;width:100%}
 .who b{display:block;font-size:14px}.who span{font-size:12px;color:var(--mute)}
 .av{display:inline-grid;place-items:center;border-radius:50%;color:#fff;font-weight:700;font-style:normal;flex:none;text-transform:uppercase}
+.av.lg{background:#fff;border:1px solid var(--line);overflow:hidden}.av.lg img{width:80%;height:80%;object-fit:contain}
+.logof{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.lgp{width:56px;height:56px;border-radius:12px;border:1px dashed var(--line);display:grid;place-items:center;background:#fff;overflow:hidden;flex:none}.lgp img{max-width:86%;max-height:86%;object-fit:contain}.lgp em{font-size:10px;color:#888;font-style:normal}
 .sync{font-size:12px;color:var(--mute);padding:6px 10px 0}
 @media(max-width:860px){.app{grid-template-columns:1fr;padding:8px}aside{position:sticky;top:0;z-index:6;height:auto;flex-direction:row;overflow-x:auto;align-items:center;padding:8px;border-radius:14px}.logo{padding:0 6px;flex:none}.logo span,.grp,.sync,aside a svg{display:none}aside a{flex:none}.newb{margin:0;flex:none}.who{margin:0;border:0;padding:0 6px;width:auto;flex:none}.who div{display:none}}
 </style>
@@ -361,7 +363,7 @@ const PLAT=['Instagram','TikTok','Facebook','LinkedIn','X','WhatsApp'];
 const FOLDERS=['Best shots','People','Product','Work & office','Laptop & screens','Location','Talking head','City','Events','Details'];
 const SECS=[['brand','The brand','Who they are in one line, what they sell and where'],['page','Their pages','Handles, follower counts, which platforms matter'],['goals','Vision & goals','What winning looks like this quarter'],['offer','Offer & pricing','Products, packages, prices, promos running'],['audience','Audience','Who buys, what they worry about, where they are'],['stories','Story bank','Real moments, customer wins, founder stories, behind the scenes'],['voice','Voice & tone','How they sound; words they use and never use'],['pillars','Content pillars','The 3 to 5 themes every post comes from'],['works','What works','Posts and formats that performed, and why'],['visual','Visual & editing style','Colours, fonts, pacing, creators to copy the edit style of'],['avoid','Never do','Claims, topics, competitors or words to stay away from']];
 const S={
- clients:{label:'Client',f:[['name','Name'],['sector','Sector',['ISP','Fintech','Real estate','Healthcare','Commodities','Retail','Tech','Manufacturing','Media','Education','Nonprofit','Agency','Other']],['status','Status',['Active','Lead','Paused','Past']],['color','Brand colour','color'],['contact','Contact person'],['phone','Phone'],['email','Email'],['site','Website / handle'],['kra','KRA PIN'],['services','Services'],['fee','Monthly retainer (KSh)','num'],['notes','Notes','area']]},
+ clients:{label:'Client',f:[['name','Name'],['sector','Sector',['ISP','Fintech','Real estate','Healthcare','Commodities','Retail','Tech','Manufacturing','Media','Education','Nonprofit','Agency','Other']],['status','Status',['Active','Lead','Paused','Past']],['color','Brand colour','color'],['logo','Logo','logo'],['contact','Contact person'],['phone','Phone'],['email','Email'],['site','Website / handle'],['kra','KRA PIN'],['services','Services'],['fee','Monthly retainer (KSh)','num'],['notes','Notes','area']]},
  projects:{label:'Project',f:[['title','Project'],['client','Client','client'],['stage','Stage',STAGES],['due','Due','date'],['owner','Owner','team'],['value','Value (KSh)','num'],['notes','Notes','area']]},
  tasks:{label:'Task',f:[['title','Task'],['client','Client','client'],['due','Due','date'],['owner','Owner','team'],['prio','Priority',['Normal','High','Low']],['notes','Notes','area']]},
  posts:{label:'Post',f:[['title','Post'],['date','Date','date'],['client','Client','client'],['platform','Platform',PLAT],['format','Format',FMT],['funnel','Funnel',FUN],['status','Status',PST],['caption','Angle / caption','area']]},
@@ -417,7 +419,7 @@ function toast(msg,undo){const t=$('#toast');t.innerHTML='<span></span>'+(undo?'
 const PAL=['#ff6a13','#1d43c9','#0e8a79','#5b3fd9','#c42a6a','#a8670f','#2b7bd6','#111114'];
 const col=c=>/^#[0-9a-f]{6}$/i.test(c?.color||'')?c.color:PAL[[...String(c?.name||'x')].reduce((a,ch)=>a+ch.charCodeAt(0),0)%PAL.length];
 const ini=n=>String(n||'?').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('');
-const av=(c,s=28)=>`<i class="av" style="width:${s}px;height:${s}px;font-size:${Math.round(s*.4)}px;background:${col(c)}">${esc(ini(c?.name))}</i>`;
+const av=(c,s=28)=>c&&c.logo?`<i class="av lg" style="width:${s}px;height:${s}px"><img src="${esc(c.logo)}" alt=""></i>`:`<i class="av" style="width:${s}px;height:${s}px;font-size:${Math.round(s*.4)}px;background:${col(c)}">${esc(ini(c?.name))}</i>`;
 function C(){const l=D.clients;return l.find(c=>c.id===cid)||l.find(c=>c.id==='atei')||l.find(c=>c.status==='Active')||l[0]||{id:'none',name:'your first client'}}
 const brainOf=c=>(D.brains.find(b=>b.id===c.id)||{}).sections||{};
 const sScore=t=>!t||!String(t).trim()?0:String(t).trim().length<60?50:100;
@@ -508,7 +510,7 @@ V.home=()=>{const c=C();const h=new Date().getHours();const gr=h<12?'Morning':h<
 
 function sphere(c){let d='';const N=520,g=Math.PI*(3-Math.sqrt(5));
  for(let i=0;i<N;i++){const y=1-i/(N-1)*2,r=Math.sqrt(1-y*y),t=g*i,x=Math.cos(t)*r,z=Math.sin(t)*r;if(z<-.15)continue;const w=1+.12*Math.sin(i*1.7);const px=170+x*140*w,py=170+y*140*w;const s=1.1+z*1.6;d+=`<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${s.toFixed(2)}" fill="${i%9===0?'#7b61ff':'currentColor'}" opacity="${(.35+z*.6).toFixed(2)}"/>`}
- return `<svg viewBox="0 0 340 340" role="img" aria-label="${esc(c.name)} brain">${d}<circle cx="170" cy="170" r="62" fill="${col(c)}"/><text x="170" y="186" text-anchor="middle" fill="#fff" font-size="46" font-weight="700" font-family="Inter">${esc(ini(c.name).toUpperCase())}</text></svg>`}
+ return `<svg viewBox="0 0 340 340" role="img" aria-label="${esc(c.name)} brain">${d}${c.logo?`<circle cx="170" cy="170" r="62" fill="#fff" stroke="#e4e4ea" stroke-width="2"/><image href="${esc(c.logo)}" x="124" y="124" width="92" height="92" preserveAspectRatio="xMidYMid meet"/>`:`<circle cx="170" cy="170" r="62" fill="${col(c)}"/><text x="170" y="186" text-anchor="middle" fill="#fff" font-size="46" font-weight="700" font-family="Inter">${esc(ini(c.name).toUpperCase())}</text>`}</svg>`}
 V.brain=()=>{const c=C(),b=brainOf(c),cur=SECS.find(s=>s[0]===selSec)||SECS[0];
  return head(`${esc(c.name)} <span>brain</span>`,`Everything the team knows about ${c.name}. Every script, carousel, plan and review reads this first.`,`<button class="btn ghost" data-a="readall">Read everything it knows</button><button class="btn" data-a="teach">✦ Teach it more</button>`)
  +busy('teach')+`<div class="brain"><div class="card orb">${sphere(c)}<b style="font-size:17px;margin-top:6px">${esc(c.name)}</b><span class="mute" style="font-size:13px">${esc(c.site||c.sector||'')}</span><div class="big">${pct(c)}%<small> known</small></div></div>
@@ -1245,6 +1247,14 @@ function switchClient(){const l=D.clients.slice().sort((a,b)=>(a.id==='atei'?-1:
  $('#cq').oninput=e=>{const v=e.target.value.toLowerCase();$$('#cll .cl').forEach(b=>b.hidden=!b.textContent.toLowerCase().includes(v))};
  $('#na').onclick=()=>{dlg.close();openForm('clients',null,{})}}
 
+/* ---------- client logos (stored small, inline) ---------- */
+async function shrinkLogo(file,max=320){const url=URL.createObjectURL(file);try{const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(new Error('That file isn\'t an image we can read'));i.src=url});
+ const k=Math.min(1,max/Math.max(img.naturalWidth||max,img.naturalHeight||max));const w=Math.max(1,Math.round((img.naturalWidth||max)*k)),h=Math.max(1,Math.round((img.naturalHeight||max)*k));
+ const cv=document.createElement('canvas');cv.width=w;cv.height=h;cv.getContext('2d').drawImage(img,0,0,w,h);let d=cv.toDataURL('image/png');if(d.length>180000)d=cv.toDataURL('image/webp',.9);return d}finally{URL.revokeObjectURL(url)}}
+document.addEventListener('change',async e=>{const inp=e.target.closest&&e.target.closest('[data-logo]');if(!inp||!inp.files[0])return;const form=inp.closest('form'),k=inp.dataset.logo;
+ try{const d=await shrinkLogo(inp.files[0]);form.querySelector(`input[type=hidden][name="${k}"]`).value=d;form.querySelector('.lgp').innerHTML=`<img src="${d}" alt="">`;toast('Logo ready. Save to keep it.')}catch(er){toast(er.message||String(er))}});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-logorm]');if(!b)return;const form=b.closest('form');form.querySelector(`input[type=hidden][name="${b.dataset.logorm}"]`).value='';form.querySelector('.lgp').innerHTML='<em>No logo</em>';b.remove()});
+
 /* ---------- generic forms ---------- */
 const dlg=$('#dlg');
 function fields(col,o){return S[col].f.map(([k,l,t])=>{const v=o[k]??'';let i;
@@ -1252,6 +1262,7 @@ function fields(col,o){return S[col].f.map(([k,l,t])=>{const v=o[k]??'';let i;
  else if(t==='client')i=`<select name="${k}">${opt(clientNames(),v,'Internal / none')}</select>`;
  else if(t==='team')i=`<select name="${k}">${opt([...new Set([...teamNames(),v].filter(Boolean))],v||(ME&&ME.name)||ADMIN_NAME)}</select>`;
  else if(t==='area')i=`<textarea name="${k}" rows="3">${esc(v)}</textarea>`;
+ else if(t==='logo')i=`<input type="hidden" name="${k}" value="${esc(v)}"><div class="logof"><span class="lgp">${v?`<img src="${esc(v)}" alt="">`:'<em>No logo</em>'}</span><label class="btn ghost sm" style="cursor:pointer">Upload<input type="file" accept="image/*" data-logo="${k}" hidden></label>${v?`<button type="button" class="btn ghost sm" data-logorm="${k}">Remove</button>`:''}</div>`;
  else if(t==='color')i=`<input name="${k}" type="color" value="${/^#[0-9a-f]{6}$/i.test(v)?esc(v):'#ff6a13'}">`;
  else i=`<input name="${k}" type="${t==='num'?'number':t==='date'?'date':'text'}" value="${esc(v)}" ${k==='name'||k==='title'?'required':''}>`;
  return`<label class="${t==='area'?'full':''}"><span>${esc(l)}</span>${i}</label>`}).join('')}
