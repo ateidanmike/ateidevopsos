@@ -14,6 +14,12 @@ It combines an AI content team, which works per client, with the tools for runni
 - **Calendar:** a month view with funnel stages (TOFU, MOFU, BOFU), drag to move, and "Plan my month".
 
 **Agency**
+- **Leads:** pipeline from first message to won, with source and follow-up dates, win rate, WhatsApp in one click. Marking a lead won creates the client and a 10-step onboarding checklist.
+- **Retainers:** each client's monthly package; one click creates the month's tasks for the right people with due dates.
+- **Client health:** a score per client from overdue tasks, late payment, empty calendar, thin brain and missing results.
+- **Payment chasing:** overdue invoices with WhatsApp reminders that include your M-Pesa details; receipts and invoice PDFs with KRA PIN and eTIMS number.
+- **Client approval links** (live site): clients approve scripts, carousels and video cuts from a link, with no login.
+- **SOPs:** the agency's steps and checklists, with AI drafting.
 - Clients, projects board, tasks, rate card
 - **Proposals:** services from the rate card and Claude-written copy; accepting one creates a project and a draft invoice
 - **Invoices:** in KSh with optional 16% VAT
@@ -34,6 +40,8 @@ It combines an AI content team, which works per client, with the tools for runni
 | `demo/index.html` | Public demo with sample clients and numbers (made up). |
 | `config.js` | Your Supabase URL and anon key for the self-hosted version. |
 | `supabase/schema.sql` | Database tables, access rules, live updates and file storage. |
+| `approve.html` | The page clients open from an approval link. |
+| `supabase/approvals.sql` | Database setup for approval links (also included in `schema.sql`). |
 | `SUPABASE_SETUP.md` | Step-by-step Supabase setup guide. |
 
 ## Running it

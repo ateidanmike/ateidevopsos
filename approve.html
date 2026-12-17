@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Approve your content · Atei Devops</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ececef,#0f0f12);--card:light-dark(#fff,#1b1b20);--ink:light-dark(#111114,#f2f2f4);--mute:light-dark(#62626d,#a1a1ac);--line:light-dark(#e2e2e8,#2b2b32);--grn:light-dark(#137a3a,#5fd38d);--red:light-dark(#c42a2a,#ff7d7d)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif}
+main{max-width:720px;margin:0 auto;padding:28px 16px 60px}
+.brand{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:22px}
+.brand b{font-size:20px;font-weight:800}.brand i{font:600 20px Caveat,cursive;color:#ff6a13;font-style:normal}
+h1{font-size:clamp(26px,5vw,36px);line-height:1.1;letter-spacing:-.02em;margin:4px 0 6px}
+.mute{color:var(--mute)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-top:16px}
+.lbl{font-size:12px;color:var(--mute);margin:14px 0 4px;font-weight:600}
+.pre{white-space:pre-wrap}
+.slides{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(230px,280px);gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
+.sl{scroll-snap-align:start;aspect-ratio:4/5;border-radius:14px;padding:22px;display:flex;flex-direction:column;gap:10px}
+.sl .k{font:600 20px Caveat,cursive}.sl .h{font-weight:800;font-size:22px;line-height:1.1}.sl .b{font-size:14px;opacity:.85}
+video{width:100%;max-height:70vh;border-radius:14px;background:#000}
+textarea{width:100%;min-height:110px;border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit;background:var(--card);color:var(--ink)}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+button{font:inherit;font-weight:600;border:0;border-radius:999px;min-height:48px;padding:0 22px;cursor:pointer}
+.ok{background:#137a3a;color:#fff}.ch{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+button:disabled{opacity:.5;cursor:progress}
+.done{font-size:18px;font-weight:600}
+:focus-visible{outline:3px solid #ff6a13;outline-offset:2px}
+</style>
+<script src="config.js"></script>
+</head>
+<body>
+<main>
+  <div class="brand"><b>Atei Devops</b><i>We did it before</i></div>
+  <div id="m"><p class="mute">Loading…</p></div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+<script>
+{
+const m=document.getElementById('m');
+const el=(tag,props={},kids=[])=>{const e=document.createElement(tag);Object.assign(e,props);for(const k of [].concat(kids))if(k!=null)e.append(k);return e};
+const say=(t)=>{m.replaceChildren(el('div',{className:'card'},el('p',{textContent:t})))};
+const token=new URLSearchParams(location.search).get('t');
+const C=window.ATEI_CONFIG;
+if(!token||!C||!C.url||!window.supabase){say('This approval link is not valid. Please ask Atei Devops for a new one.')}
+else{
+ const sb=window.supabase.createClient(C.url,C.anonKey);
+ const show=a=>{
+  const p=a.payload||{};const kids=[];
+  kids.push(el('span',{className:'mute',textContent:(a.client||'')+' · for your approval'}));
+  kids.push(el('h1',{textContent:a.title||'Your content'}));
+  const card=el('div',{className:'card'});
+  if(p.type==='video'&&/^https:\/\//.test(p.videoUrl||'')){card.append(el('video',{src:p.videoUrl,controls:true,playsInline:true,preload:'metadata'}));if(p.version)card.append(el('p',{className:'mute',textContent:'Version '+p.version}))}
+  if(p.type==='carousel'){const w=el('div',{className:'slides'});(p.slides||[]).forEach(s=>{const d=el('div',{className:'sl'});d.style.background=p.bg||'#111';d.style.color=p.ink||'#fff';if(s.kicker){const k=el('span',{className:'k',textContent:s.kicker});k.style.color=p.acc||'#ffd84d';d.append(k)}d.append(el('span',{className:'h',textContent:s.headline||''}));if(s.body)d.append(el('span',{className:'b',textContent:s.body}));w.append(d)});card.append(w)}
+  if(p.type==='script'){if(p.hook){card.append(el('div',{className:'lbl',textContent:'Opening line'}),el('p',{className:'pre',textContent:p.hook}))}if(p.body){card.append(el('div',{className:'lbl',textContent:'Script'}),el('p',{className:'pre',textContent:p.body}))}if(p.cta){card.append(el('div',{className:'lbl',textContent:'Call to action'}),el('p',{className:'pre',textContent:p.cta}))}}
+  if(p.caption){card.append(el('div',{className:'lbl',textContent:'Caption'}),el('p',{className:'pre',textContent:p.caption}))}
+  kids.push(card);
+  const box=el('div',{className:'card'});
+  if(a.status==='pending'){
+   const ta=el('textarea',{placeholder:'Anything to change? (optional when approving)'});ta.setAttribute('aria-label','Your comments');
+   const b1=el('button',{className:'ok',textContent:'Approve',type:'button'});const b2=el('button',{className:'ch',textContent:'Request changes',type:'button'});
+   const go=async d=>{if(d==='changes'&&!ta.value.trim()){ta.focus();ta.placeholder='Tell us what to change';return}b1.disabled=b2.disabled=true;
+    const{data,error}=await sb.rpc('decide_approval',{t:token,d,c:ta.value});if(error||!data){b1.disabled=b2.disabled=false;alertBox(box,'Something went wrong. Please try again.');return}show(data)};
+   b1.onclick=()=>go('approved');b2.onclick=()=>go('changes');
+   box.append(el('div',{className:'lbl',textContent:'Your comments'}),ta,el('div',{className:'acts'},[b1,b2]));
+  }else{
+   box.append(el('p',{className:'done',textContent:a.status==='approved'?'Approved. Thank you!':'Thanks, we got your changes and will send a new version.'}));
+   if(a.comment)box.append(el('p',{className:'pre mute',textContent:'Your note: '+a.comment}));
+  }
+  kids.push(box);m.replaceChildren(...kids)};
+ const alertBox=(box,t)=>{box.append(el('p',{textContent:t}))};
+ sb.rpc('get_approval',{t:token}).then(({data,error})=>{if(error||!data)say('This approval link has expired or is not valid. Please ask Atei Devops for a new one.');else show(data)});
+}
+}
+</script>
+</body>
+</html>
