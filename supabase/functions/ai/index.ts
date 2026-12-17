@@ -1,5 +1,6 @@
 // Atei Devops OS — AI writer (Supabase Edge Function "ai")
-// Calls Claude with the ANTHROPIC_API_KEY secret. Only signed-in, linked team members can use it.
+// Uses GEMINI_API_KEY (free tier, Google) if set, otherwise ANTHROPIC_API_KEY (Claude, paid).
+// Only signed-in, linked team members can use it. Keys live in Supabase secrets, never in the website.
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 
 const cors = {
@@ -28,10 +29,44 @@ async function callClaude(body: Record<string, unknown>) {
   });
 }
 
+// ---------- Gemini (free tier) ----------
+const GEMINI_MODELS = [Deno.env.get("GEMINI_MODEL"), "gemini-flash-latest", "gemini-3.8-flash", "gemini-3.6-flash", "gemini-flash-lite-latest"].filter(Boolean) as string[];
+function toGemini(messages: Array<{ role: string; content: unknown }>) {
+  return messages.map((m) => ({
+    role: m.role === "assistant" ? "model" : "user",
+    parts: (typeof m.content === "string" ? [{ type: "text", text: m.content }] : (m.content as Array<Record<string, any>>)).map((b) =>
+      b.type === "image" ? { inline_data: { mime_type: b.source?.media_type ?? "image/jpeg", data: b.source?.data } } : { text: String(b.text ?? "") }),
+  }));
+}
+async function callGemini(messages: Array<{ role: string; content: unknown }>, webSearch: boolean, maxTokens: number) {
+  const key = Deno.env.get("GEMINI_API_KEY")!;
+  let last = "The free AI service didn't answer.";
+  for (const model of GEMINI_MODELS) {
+    for (const search of webSearch ? [true, false] : [false]) {
+      const body: Record<string, unknown> = { contents: toGemini(messages), generationConfig: { maxOutputTokens: maxTokens } };
+      if (search) body.tools = [{ google_search: {} }];
+      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+        method: "POST", headers: { "x-goog-api-key": key, "content-type": "application/json" }, body: JSON.stringify(body),
+      });
+      const d = await r.json().catch(() => ({}));
+      if (r.ok) {
+        const c = d.candidates?.[0] ?? {};
+        const text = (c.content?.parts ?? []).map((p: any) => p.text ?? "").join("");
+        const sources = (c.groundingMetadata?.groundingChunks ?? []).filter((g: any) => g.web?.uri).map((g: any) => ({ url: g.web.uri, title: g.web.title ?? g.web.uri }));
+        return { text, sources, truncated: c.finishReason === "MAX_TOKENS" };
+      }
+      last = d?.error?.message ?? last;
+      if (r.status === 429) return { error: "The free AI limit is used up for now. Wait a minute and try again (or a few hours if the daily limit is reached)." };
+      if (r.status !== 404 && r.status !== 400) return { error: last };
+    }
+  }
+  return { error: last };
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   try {
-    if (!Deno.env.get("ANTHROPIC_API_KEY")) return json({ error: "The ANTHROPIC_API_KEY secret isn't set in Supabase yet." }, 500);
+    if (!Deno.env.get("GEMINI_API_KEY") && !Deno.env.get("ANTHROPIC_API_KEY")) return json({ error: "No AI key is set in Supabase yet. Add GEMINI_API_KEY (free) or ANTHROPIC_API_KEY as a secret." }, 500);
 
     // Who is asking? Must be signed in and linked to the team (or the super admin).
     const token = (req.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "");
@@ -43,6 +78,11 @@ Deno.serve(async (req) => {
 
     const { messages, tier, webSearch, maxTokens } = await req.json();
     if (!Array.isArray(messages) || !messages.length) return json({ error: "Nothing to send." }, 400);
+
+    if (Deno.env.get("GEMINI_API_KEY")) {
+      const g = await callGemini(messages, !!webSearch, Math.min(Number(maxTokens) || 8000, 16000));
+      return "error" in g ? json({ error: g.error }, 502) : json(g);
+    }
 
     const body: Record<string, unknown> = {
       model: MODELS[tier] ?? MODELS.default,
