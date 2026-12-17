@@ -20,6 +20,12 @@ It combines an AI content team, which works per client, with the tools for runni
 - **Profit per client:** hours, freelancers, ad spend and tools against revenue, with a timer
 - **Client reports:** monthly branded report from logged results, downloaded as a PDF
 
+**Team**
+- **Roles:** Super admin (the owner) sees everything. Account executive, Social media manager, Content creator, Video editor and Developer each see only their own pages and the clients they're assigned.
+- **Team page (admin only):** add people, assign clients and tasks, see open, overdue and done tasks, hours and recent activity for everyone.
+- **My work:** each person's tasks, edits, clients, posts going out and a time tracker.
+- **Logins:** each person joins with an invite code from the admin, after the page is shared with them on claude.ai with edit-data access. Invoices, profit and settings can be read only by the owner; the database enforces this. Which clients a person sees is controlled by the app, not the database.
+
 ## Files
 
 | Path | What it is |
