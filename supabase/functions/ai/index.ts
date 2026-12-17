@@ -43,14 +43,21 @@ async function callGemini(messages: Array<{ role: string; content: unknown }>, w
   let last = "The free AI service didn't answer.";
   let limited = false;
   const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+  const deadline = Date.now() + 110_000; // stay inside Supabase's time limit
   for (const model of GEMINI_MODELS) {
+    if (Date.now() > deadline) break;
     for (const search of webSearch ? [true, false] : [false]) {
       for (let attempt = 0; attempt < 2; attempt++) {
+        if (Date.now() > deadline) break;
         const body: Record<string, unknown> = { contents: toGemini(messages), generationConfig: { maxOutputTokens: maxTokens } };
         if (search) body.tools = [{ google_search: {} }];
-        const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-          method: "POST", headers: { "x-goog-api-key": key, "content-type": "application/json" }, body: JSON.stringify(body),
-        });
+        let r: Response;
+        try {
+          r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+            method: "POST", headers: { "x-goog-api-key": key, "content-type": "application/json" }, body: JSON.stringify(body),
+            signal: AbortSignal.timeout(Math.max(5_000, Math.min(90_000, deadline - Date.now()))),
+          });
+        } catch (_) { last = "A free model took too long to answer."; break; }
         const d = await r.json().catch(() => ({}));
         if (r.ok) {
           const c = d.candidates?.[0] ?? {};
@@ -89,7 +96,7 @@ Deno.serve(async (req) => {
 
     if (Deno.env.get("GEMINI_API_KEY")) {
       const g = await callGemini(messages, !!webSearch, Math.min(Number(maxTokens) || 8000, 16000));
-      return "error" in g ? json({ error: g.error }, 502) : json(g);
+      return json("error" in g ? { error: g.error } : g); // always 200 so the app can show the real message
     }
 
     const body: Record<string, unknown> = {
@@ -102,7 +109,7 @@ Deno.serve(async (req) => {
     let r = await callClaude(body);
     if (!r.ok && webSearch) { delete body.tools; r = await callClaude(body); } // retry without search
     const d = await r.json();
-    if (!r.ok) return json({ error: d?.error?.message ?? "The AI service returned an error." }, 502);
+    if (!r.ok) return json({ error: d?.error?.message ?? "The AI service returned an error." });
 
     const blocks = (d.content ?? []) as Array<Record<string, any>>;
     const text = blocks.filter((b) => b.type === "text").map((b) => b.text).join("");
@@ -113,6 +120,6 @@ Deno.serve(async (req) => {
       .map((s: any) => ({ url: s.url, title: s.title ?? s.url }));
     return json({ text, sources, truncated: d.stop_reason === "max_tokens" });
   } catch (e) {
-    return json({ error: String((e as Error)?.message ?? e) }, 500);
+    return json({ error: String((e as Error)?.message ?? e) });
   }
 });
