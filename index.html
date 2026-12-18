@@ -602,7 +602,7 @@ V.calendar=()=>{const c=C();const base=new Date();base.setDate(1);base.setMonth(
  const cnt=s=>inM.filter(p=>pst(p.status)===s).length;
  const up=ps.filter(p=>p.date>=TODAY&&pst(p.status)!=='Posted').sort((a,b)=>a.date.localeCompare(b.date));
  const nb=up.find(p=>['Idea','Scripted'].includes(pst(p.status)));
- return head(`Calendar <span>${base.toLocaleDateString('en-GB',{month:'long'}).toLowerCase()}</span>`,`When each post goes out. Drag a post to another day to move it. Click a day to add one, or import your calendar from Excel or CSV.`,`<button class="btn ghost" data-a="calimp">Import Excel / CSV</button><button class="btn ghost" data-a="caltpl">Template</button><button class="btn" data-a="plan">✦ Plan my month</button>`)
+ return head(`Calendar <span>${base.toLocaleDateString('en-GB',{month:'long'}).toLowerCase()}</span>`,`When each post goes out. Drag a post to another day to move it. Click a day to add one, or import your calendar from Excel or CSV.`,`<button class="btn ghost" data-a="calimp">Import Excel / CSV</button><button class="btn ghost" data-a="caltpl">Template</button><button class="btn ghost" data-a="calreset">Reset month</button><button class="btn" data-a="plan">✦ Plan my month</button>`)
  +`<div class="tools"><button class="chip" data-a="mo:-1" aria-label="Previous month">‹</button><b style="min-width:130px;text-align:center">${base.toLocaleDateString('en-GB',{month:'long',year:'numeric'})}</b><button class="chip" data-a="mo:1" aria-label="Next month">›</button><button class="chip" data-a="mo:0">Today</button><span style="width:10px"></span><button class="chip ${!calAll?'on':''}" data-a="cal:0">${esc(c.name)}</button><button class="chip ${calAll?'on':''}" data-a="cal:1">All clients</button><span style="width:10px"></span><span class="tag TOFU" title="Top of funnel · ${esc(HHH_NOTE.Hero)}">TOF reach · Hero</span><span class="tag MOFU" title="Middle of funnel · ${esc(HHH_NOTE.Hub)}">MOF series · Hub</span><span class="tag BOFU" title="Bottom of funnel · ${esc(HHH_NOTE.Help)}">BOF converts · Help</span><span class="mute" style="font-size:12px">idea → scripted → ready → scheduled → posted</span></div>${busy('plan')}${busy('imp')}
  <div class="calw"><div class="scroll"><div class="mg">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<span class="dw">${d}</span>`).join('')}${days.map(d=>`<div class="dc ${d.startsWith(ym)?'':'out'} ${d===TODAY?'now':''}" data-day="${d}" data-a="newpost:${d}"><span>${+d.slice(8)}</span>${ps.filter(p=>p.date===d).map(p=>`<div class="pc ${esc(p.funnel)} ${esc(pst(p.status))}" draggable="true" data-id="${esc(p.id)}" data-a="edit:posts:${esc(p.id)}"><small><i class="hh ${hhhOf(p)}">${hhhOf(p)}</i> ${esc(p.format||'')} · ${esc(pst(p.status))}${calAll?' · '+esc(p.client||''):''}</small>${esc((p.title||p.caption||'').slice(0,60))}</div>`).join('')}</div>`).join('')}</div></div>
  <section class="card side"><span class="lbl">This month</span><h2 style="font-size:24px;margin:0">${(k=>k+(k===1?' post':' posts'))(inM.filter(p=>p.date>=TODAY&&pst(p.status)!=='Posted').length)} coming up</h2><div class="mini"><div><b>${cnt('Idea')}</b><span>ideas to script</span></div><div><b>${cnt('Scripted')}</b><span>scripted, to film</span></div><div><b>${cnt('Ready')+cnt('Scheduled')}</b><span>ready or scheduled</span></div><div><b>${cnt('Posted')}</b><span>posted</span></div></div>
@@ -1179,6 +1179,7 @@ document.addEventListener('click',async e=>{
  case 'plan':planMonth(c);break;
  case 'calimp':pickCalFile();break;
  case 'caltpl':calTemplate();break;
+ case 'calreset':resetMonth();break;
  }
 });
 function copy(t){navigator.clipboard.writeText(t).then(()=>toast('Copied'),()=>toast('Copy was blocked by the browser'))}
@@ -1276,6 +1277,21 @@ async function calTemplate(){const c=C();const rows=[['Date','Client','Platform'
  ['2027-01-07',c.name,'Instagram','Carousel','MOFU','Hub','Weekly tips #1: 5 things to check before you buy','Part of the weekly series','Scripted'],
  ['2027-01-09',c.name,'Facebook','Flyer','BOFU','Help','How to order in 3 steps','Answer the most asked question, end with WhatsApp CTA','Ready']];
  const csv=rows.map(r=>r.map(x=>/[",\n]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x).join(',')).join('\r\n');await saveFile('content-calendar-template.csv',new Blob(['\ufeff'+csv],{type:'text/csv'}))}
+
+
+/* ---------- reset a month ---------- */
+function resetMonth(){const c=C();const base=new Date();base.setDate(1);base.setMonth(base.getMonth()+mo);const ym=ymd(base).slice(0,7);const mname=base.toLocaleDateString('en-GB',{month:'long',year:'numeric'});
+ const inM=D.posts.filter(p=>(p.date||'').startsWith(ym)&&(calAll||p.client===c.name));if(!inM.length)return toast('Nothing on the calendar in '+mname);
+ const posted=inM.filter(p=>pst(p.status)==='Posted').length;const who=calAll?'all your clients':c.name;
+ dlg.innerHTML=`<form id="rsf"><h2>Reset ${esc(mname)}?</h2><p>This removes the posts planned for <b>${esc(who)}</b> in ${esc(mname)}, so you can plan or import the month again. Other months aren't touched.</p>
+ ${posted?`<label style="display:flex;gap:8px;align-items:center;font-size:14px;margin:8px 0"><input type="checkbox" name="kp" checked style="width:18px;min-height:18px"> Keep the ${posted} post${posted>1?'s':''} already marked Posted</label>`:''}
+ <p class="mute" id="rsn" style="font-size:13px"></p><div class="dft"><button type="button" class="btn ghost" id="cx">Cancel</button><button class="btn del" style="background:var(--red);color:#fff">Remove posts</button></div></form>`;dlg.showModal();
+ const kp=()=>{const k=dlg.querySelector('[name=kp]');return k?k.checked:false};const go=()=>inM.filter(p=>!(kp()&&pst(p.status)==='Posted'));
+ const upd=()=>{$('#rsn').textContent=`${go().length} post${go().length===1?'':'s'} will be removed. You can undo straight after.`};upd();if(dlg.querySelector('[name=kp]'))dlg.querySelector('[name=kp]').onchange=upd;
+ $('#cx').onclick=()=>dlg.close();
+ $('#rsf').onsubmit=async e=>{e.preventDefault();const list=go();dlg.close();
+  await run('imp',`Clearing ${mname}…`,async()=>{let n=0;for(const p of list){busyMsg.imp=`Removing ${++n} of ${list.length}…`;await del('posts',p.id,false)}});
+  toast(`Removed ${list.length} posts from ${mname}`,async()=>{await run('imp','Putting them back…',async()=>{for(const p of list)await save('posts',p)});toast('Restored')})}}
 
 /* ---------- calendar plan ---------- */
 function planMonth(c){const base=new Date();base.setDate(1);base.setMonth(base.getMonth()+mo);const ym=ymd(base).slice(0,7);
