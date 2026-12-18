@@ -92,7 +92,8 @@ language sql stable security definer set search_path = public as $$
   select case
     when public.is_admin() then true
     when public.my_team() is null then false
-    when col in ('invoices','costs','settings','team','rates','claims','clients') then false
+    when col in ('invoices','costs','settings','team','rates','claims') then false
+    when col = 'clients' then coalesce(public.my_team()->'clients', '[]'::jsonb) ? coalesce(cl, '')  -- edit their own clients only
     when col in ('proposals','time') then true
     when cl is null then true
     when coalesce(public.my_team()->'clients', '[]'::jsonb) ? cl then true
@@ -124,7 +125,7 @@ create policy records_update on public.records for update to authenticated
   using (public.can_see(collection, client, owner, updated_by))
   with check (public.can_write(collection, client, owner));
 create policy records_delete on public.records for delete to authenticated
-  using (public.can_write(collection, client, owner));
+  using (public.can_write(collection, client, owner) and (collection <> 'clients' or public.is_admin()));
 
 drop policy if exists members_select on public.members;
 drop policy if exists members_update on public.members;
