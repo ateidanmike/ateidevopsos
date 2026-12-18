@@ -45,6 +45,10 @@ aside a .dotg{margin-left:auto;width:7px;height:7px;border-radius:50%;background
 .bell{margin-left:auto;position:relative;background:none;border:1px solid var(--line);border-radius:10px;width:36px;height:36px;display:grid;place-items:center;color:var(--ink);cursor:pointer;flex:none}.bell:hover{background:var(--bg)}.bell i{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#ff3b30;color:#fff;font:700 11px/18px Inter,sans-serif;font-style:normal;text-align:center;display:none}.bell.has i{display:block}
 .ndlg{min-width:min(460px,86vw)}.nh{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin:16px 0 6px}.nh.late{color:var(--red)}.nrow{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:10px 4px;color:var(--ink);cursor:pointer;font:inherit}.nrow:hover{background:var(--bg)}.nrow b{display:block;font-size:14px;font-weight:500}.nrow.unread b{font-weight:700}.nrow.unread b::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--acc,#ff6a13);margin-right:7px;vertical-align:middle}.nrow span{font-size:12px;color:var(--mute)}
 .tmrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}.tmrow.tm3{grid-template-columns:88px minmax(0,1fr) auto}.tmrow>*{min-width:0;margin:0}.tmrow .btn{white-space:nowrap;justify-content:center;text-align:center;padding:0 18px}
+.hh{display:inline-block;font-style:normal;font-size:10px;font-weight:700;letter-spacing:.02em;padding:1px 6px;border-radius:999px;background:light-dark(#eef0f5,#2a2d38);color:var(--ink)}.hh.Hero{background:light-dark(#ffe9d6,#3d2614);color:light-dark(#b34a00,#ffad66)}.hh.Hub{background:light-dark(#e6ecff,#1e2547);color:light-dark(#3346b8,#9fb0ff)}.hh.Help{background:light-dark(#e3f5ea,#183224);color:light-dark(#1d7a42,#7fdca2)}
+.hhbar{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 14px}.hhbar>div{border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center}.hhbar b{display:block;font-size:20px}
+dialog:has(#impf){max-width:min(900px,94vw);width:min(900px,94vw)}#impf{min-width:0!important}
+table.imp{width:100%;border-collapse:collapse;font-size:13px}table.imp th{position:sticky;top:0;background:var(--card);text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);padding:8px}table.imp td{padding:7px 8px;border-top:1px solid var(--line);vertical-align:top}
 .sync{font-size:12px;color:var(--mute);padding:6px 10px 0}
 @media(max-width:860px){.app{grid-template-columns:1fr;padding:8px}aside{position:sticky;top:0;z-index:6;height:auto;flex-direction:row;overflow-x:auto;align-items:center;padding:8px;border-radius:14px}.logo{padding:0 6px;flex:none}.logo span,.grp,.sync,aside a svg{display:none}aside a{flex:none}.newb{margin:0;flex:none}.who{margin:0;border:0;padding:0 6px;width:auto;flex:none}.who div{display:none}}
 </style>
@@ -360,6 +364,7 @@ const LSRC_=['Referral','Instagram','Facebook','TikTok','LinkedIn','Website','Wh
 const STAGES=['Brief','In production','Review','Delivered'];
 const ADMIN_NAME='Danmike';
 const FUN=['TOFU','MOFU','BOFU'];
+const HHH=['Hero','Hub','Help'];
 const PST=['Idea','Scripted','Ready','Scheduled','Posted'];
 const FMT=['Reel','Carousel','Talking head','Flyer','Story','Text'];
 const PLAT=['Instagram','TikTok','Facebook','LinkedIn','X','WhatsApp'];
@@ -369,7 +374,7 @@ const S={
  clients:{label:'Client',f:[['name','Name'],['sector','Sector',['ISP','Fintech','Real estate','Healthcare','Commodities','Retail','Tech','Manufacturing','Media','Education','Nonprofit','Agency','Other']],['status','Status',['Active','Lead','Paused','Past']],['color','Brand colour','color'],['logo','Logo','logo'],['contact','Contact person'],['phone','Phone'],['email','Email'],['site','Website / handle'],['kra','KRA PIN'],['services','Services'],['fee','Monthly retainer (KSh)','num'],['notes','Notes','area']]},
  projects:{label:'Project',f:[['title','Project'],['client','Client','client'],['stage','Stage',STAGES],['due','Due','date'],['owner','Owner','team'],['value','Value (KSh)','num'],['notes','Notes','area']]},
  tasks:{label:'Task',f:[['title','Task'],['client','Client','client'],['due','Due','date'],['owner','Owner','team'],['prio','Priority',['Normal','High','Low']],['notes','Notes','area']]},
- posts:{label:'Post',f:[['title','Post'],['date','Date','date'],['client','Client','client'],['platform','Platform',PLAT],['format','Format',FMT],['funnel','Funnel',FUN],['status','Status',PST],['caption','Angle / caption','area']]},
+ posts:{label:'Post',f:[['title','Post'],['date','Date','date'],['client','Client','client'],['platform','Platform',PLAT],['format','Format',FMT],['funnel','Funnel',FUN],['hhh','Strategy (Hero, Hub, Help)',HHH],['status','Status',PST],['caption','Angle / caption','area']]},
  rates:{label:'Service',f:[['name','Service'],['group','Group',['Social media','Web & apps','Brand & design','Growth']],['unit','Unit',['per month','per project','per item','per hour']],['price','Price (KSh, blank = on quote)','num'],['desc','Includes','area']]},
  results:{label:'Post result',f:[['title','Post (hook or first line)'],['client','Client','client'],['date','Posted on','date'],['format','Format',FMT],['funnel','Funnel',FUN],['views','Views','num'],['followers','New followers','num'],['likes','Likes','num'],['comments','Comments','num'],['saves','Saves','num'],['shares','Shares','num'],['link','Link']]},
  reviews:{label:'Edit',f:[['title','What is being edited'],['client','Client','client'],['owner','Editor','team'],['due','Due','date']]},
@@ -597,10 +602,11 @@ V.calendar=()=>{const c=C();const base=new Date();base.setDate(1);base.setMonth(
  const cnt=s=>inM.filter(p=>pst(p.status)===s).length;
  const up=ps.filter(p=>p.date>=TODAY&&pst(p.status)!=='Posted').sort((a,b)=>a.date.localeCompare(b.date));
  const nb=up.find(p=>['Idea','Scripted'].includes(pst(p.status)));
- return head(`Calendar <span>${base.toLocaleDateString('en-GB',{month:'long'}).toLowerCase()}</span>`,`When each post goes out. Drag a post to another day to move it. Click a day to add one.`,`<button class="btn" data-a="plan">✦ Plan my month</button>`)
- +`<div class="tools"><button class="chip" data-a="mo:-1" aria-label="Previous month">‹</button><b style="min-width:130px;text-align:center">${base.toLocaleDateString('en-GB',{month:'long',year:'numeric'})}</b><button class="chip" data-a="mo:1" aria-label="Next month">›</button><button class="chip" data-a="mo:0">Today</button><span style="width:10px"></span><button class="chip ${!calAll?'on':''}" data-a="cal:0">${esc(c.name)}</button><button class="chip ${calAll?'on':''}" data-a="cal:1">All clients</button><span style="width:10px"></span><span class="tag TOFU">TOF reach</span><span class="tag MOFU">MOF series</span><span class="tag BOFU">BOF converts</span><span class="mute" style="font-size:12px">idea → scripted → ready → scheduled → posted</span></div>${busy('plan')}
- <div class="calw"><div class="scroll"><div class="mg">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<span class="dw">${d}</span>`).join('')}${days.map(d=>`<div class="dc ${d.startsWith(ym)?'':'out'} ${d===TODAY?'now':''}" data-day="${d}" data-a="newpost:${d}"><span>${+d.slice(8)}</span>${ps.filter(p=>p.date===d).map(p=>`<div class="pc ${esc(p.funnel)} ${esc(pst(p.status))}" draggable="true" data-id="${esc(p.id)}" data-a="edit:posts:${esc(p.id)}"><small>${esc(p.format||'')} · ${esc(pst(p.status))}${calAll?' · '+esc(p.client||''):''}</small>${esc((p.title||p.caption||'').slice(0,60))}</div>`).join('')}</div>`).join('')}</div></div>
+ return head(`Calendar <span>${base.toLocaleDateString('en-GB',{month:'long'}).toLowerCase()}</span>`,`When each post goes out. Drag a post to another day to move it. Click a day to add one, or import your calendar from Excel or CSV.`,`<button class="btn ghost" data-a="calimp">Import Excel / CSV</button><button class="btn ghost" data-a="caltpl">Template</button><button class="btn" data-a="plan">✦ Plan my month</button>`)
+ +`<div class="tools"><button class="chip" data-a="mo:-1" aria-label="Previous month">‹</button><b style="min-width:130px;text-align:center">${base.toLocaleDateString('en-GB',{month:'long',year:'numeric'})}</b><button class="chip" data-a="mo:1" aria-label="Next month">›</button><button class="chip" data-a="mo:0">Today</button><span style="width:10px"></span><button class="chip ${!calAll?'on':''}" data-a="cal:0">${esc(c.name)}</button><button class="chip ${calAll?'on':''}" data-a="cal:1">All clients</button><span style="width:10px"></span><span class="tag TOFU" title="Top of funnel · ${esc(HHH_NOTE.Hero)}">TOF reach · Hero</span><span class="tag MOFU" title="Middle of funnel · ${esc(HHH_NOTE.Hub)}">MOF series · Hub</span><span class="tag BOFU" title="Bottom of funnel · ${esc(HHH_NOTE.Help)}">BOF converts · Help</span><span class="mute" style="font-size:12px">idea → scripted → ready → scheduled → posted</span></div>${busy('plan')}${busy('imp')}
+ <div class="calw"><div class="scroll"><div class="mg">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<span class="dw">${d}</span>`).join('')}${days.map(d=>`<div class="dc ${d.startsWith(ym)?'':'out'} ${d===TODAY?'now':''}" data-day="${d}" data-a="newpost:${d}"><span>${+d.slice(8)}</span>${ps.filter(p=>p.date===d).map(p=>`<div class="pc ${esc(p.funnel)} ${esc(pst(p.status))}" draggable="true" data-id="${esc(p.id)}" data-a="edit:posts:${esc(p.id)}"><small><i class="hh ${hhhOf(p)}">${hhhOf(p)}</i> ${esc(p.format||'')} · ${esc(pst(p.status))}${calAll?' · '+esc(p.client||''):''}</small>${esc((p.title||p.caption||'').slice(0,60))}</div>`).join('')}</div>`).join('')}</div></div>
  <section class="card side"><span class="lbl">This month</span><h2 style="font-size:24px;margin:0">${(k=>k+(k===1?' post':' posts'))(inM.filter(p=>p.date>=TODAY&&pst(p.status)!=='Posted').length)} coming up</h2><div class="mini"><div><b>${cnt('Idea')}</b><span>ideas to script</span></div><div><b>${cnt('Scripted')}</b><span>scripted, to film</span></div><div><b>${cnt('Ready')+cnt('Scheduled')}</b><span>ready or scheduled</span></div><div><b>${cnt('Posted')}</b><span>posted</span></div></div>
+ <span class="lbl">Hero · Hub · Help this month</span><div class="hhbar">${HHH.map(h=>{const n=inM.filter(p=>hhhOf(p)===h).length;return`<div title="${esc(HHH_NOTE[h])}"><b>${n}</b><span class="hh ${h}">${h}</span></div>`}).join('')}</div>
  <div class="nbm"><b>Next best move</b><br>${nb?`${pst(nb.status)==='Idea'?'Script':'Film'} <b>${esc(nb.title||nb.caption)}</b> (${fd(nb.date)}).${pst(nb.status)==='Idea'?` <button class="lnk" data-a="pscript:${esc(nb.id)}">Script it now</button>`:''}`:'Nothing waiting. Plan the month.'}</div>
  <span class="lbl">Next 7 posts</span>${up.slice(0,7).map(p=>`<div class="row" data-a="edit:posts:${esc(p.id)}" style="cursor:pointer"><span class="tag ${esc(p.funnel)}">${esc((p.funnel||'').replace('U',''))}</span><div class="t"><b style="font-size:13px">${esc(p.title||p.caption)}</b>${calAll?`<em>${esc(p.client)}</em>`:''}</div><span class="due mute" style="font-weight:500">${fd(p.date)}</span></div>`).join('')||empty('None.')}</section></div>`};
 
@@ -1171,6 +1177,8 @@ document.addEventListener('click',async e=>{
  case 'mo':mo=b==='0'?0:mo+(+b);render();break;
  case 'cal':calAll=b==='1';render();break;
  case 'plan':planMonth(c);break;
+ case 'calimp':pickCalFile();break;
+ case 'caltpl':calTemplate();break;
  }
 });
 function copy(t){navigator.clipboard.writeText(t).then(()=>toast('Copied'),()=>toast('Copy was blocked by the browser'))}
@@ -1198,6 +1206,77 @@ async function findTrends(c){await run('trend',aiWeb?`Searching what's working i
 async function weeklyReview(c){weekly='';await run('weekly','Reviewing the week…',async()=>{const up=D.posts.filter(p=>p.client===c.name&&p.date>=TODAY&&p.date<=addD(TODAY,7)).map(p=>`- ${p.date} ${p.format} ${p.funnel} ${pst(p.status)}: ${p.title}`).join('\n');
  const r=await ait(`You are the strategist at Atei Devops writing the weekly review for one client. In under 180 words: what worked in the last 7 days (with numbers), what didn't, the one thing to double down on, and the 3 posts to make this week. Plain text, short lines, no markdown headings.\n\n${ctx(c)}\n\nPLANNED NEXT 7 DAYS:\n${up||'(nothing planned)'}`,{onText:({text})=>{weekly=text;const o=$('#wkOut');if(o)o.textContent=text}});weekly=r.text})}
 
+/* ---------- Hero / Hub / Help ---------- */
+const HHH_OF={TOFU:'Hero',MOFU:'Hub',BOFU:'Help'};
+const HHH_NOTE={Hero:'Big moments that reach new people: launches, campaigns, events',Hub:'Regular series people come back for: weekly shows, recurring formats',Help:'Answers to what customers ask or search: how-tos, FAQs, guides'};
+const hhhOf=p=>HHH.includes(p.hhh)?p.hhh:HHH_OF[p.funnel]||'Hub';
+
+/* ---------- import a content calendar (Excel or CSV) ---------- */
+let XLSXP=null;
+function loadXlsx(){if(window.XLSX)return Promise.resolve(window.XLSX);if(XLSXP)return XLSXP;XLSXP=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';sc.onload=()=>res(window.XLSX);sc.onerror=()=>{XLSXP=null;rej(new Error('Couldn\'t load the spreadsheet reader. Check your connection and try again.'))};document.head.appendChild(sc)});return XLSXP}
+const nk=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+const COLMAP={date:['date','day','postdate','postingdate','publishdate','publishdate','scheduled','scheduleddate','when','golive','postday','datetopost'],
+ title:['title','post','posttitle','topic','idea','contentidea','headline','theme','subject','hook','content','contenttitle','concept','postidea'],
+ caption:['caption','copy','angle','description','notes','text','body','captioncopy','message','details','brief'],
+ format:['format','type','contenttype','posttype','medium','contentformat','asset','creative'],
+ platform:['platform','platforms','channel','channels','network','social','socialmedia','page'],
+ funnel:['funnel','stage','funnelstage','tofmofbof','objective','goal'],
+ hhh:['strategy','hhh','herohubhelp','contentstrategy','contenttype3h','3h','category','bucket'],
+ status:['status','progress','state'],
+ client:['client','account','brand','company','business','customer']};
+function pickCols(headers){const hs=headers.map(h=>({h,k:nk(h)}));const out={};const used=new Set();
+ for(const[f,names]of Object.entries(COLMAP)){let m=null;for(const n of names){m=hs.find(x=>!used.has(x.h)&&x.k===n);if(m)break}if(!m)m=hs.find(x=>!used.has(x.h)&&names.some(n=>n.length>3&&x.k.includes(n)));if(m){out[f]=m.h;used.add(m.h)}}
+ if(!out.title&&out.caption){out.title=out.caption;delete out.caption}return out}
+const MON={jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,sept:8,oct:9,nov:10,dec:11};
+function toYmd(v,yearHint){const pad=n=>String(n).padStart(2,'0');const mk=(y,m,d)=>{const t=new Date(y,m,d);return t.getFullYear()===y&&t.getMonth()===m&&t.getDate()===d?`${y}-${pad(m+1)}-${pad(d)}`:''};
+ if(v instanceof Date&&!isNaN(v))return mk(v.getFullYear(),v.getMonth(),v.getDate());
+ if(typeof v==='number'&&v>20000&&v<80000){const t=new Date(Math.round((v-25569)*864e5));return mk(t.getUTCFullYear(),t.getUTCMonth(),t.getUTCDate())}
+ let s=String(v||'').trim().toLowerCase().replace(/(\d)(st|nd|rd|th)\b/g,'$1').replace(/\b(mon|tue|tues|wed|thu|thur|thurs|fri|sat|sun)[a-z]*,?\s*/g,'').trim();if(!s)return'';
+ let m=s.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/);if(m)return mk(+m[1],+m[2]-1,+m[3]);
+ m=s.match(/^(\d{1,2})[-/.](\d{1,2})(?:[-/.](\d{2,4}))?$/);if(m){let a=+m[1],b=+m[2],y=m[3]?(+m[3]<100?2000+ +m[3]:+m[3]):yearHint;return b>12&&a<=12?mk(y,a-1,b):mk(y,b-1,a)}
+ m=s.match(/^(\d{1,2})\s+([a-z]{3,9})\.?,?\s*(\d{4})?$/);if(m&&MON[m[2].slice(0,m[2]==='sept'?4:3)]!=null)return mk(m[3]?+m[3]:yearHint,MON[m[2].slice(0,3)],+m[1]);
+ m=s.match(/^([a-z]{3,9})\.?\s+(\d{1,2}),?\s*(\d{4})?$/);if(m&&MON[m[1].slice(0,3)]!=null)return mk(m[3]?+m[3]:yearHint,MON[m[1].slice(0,3)],+m[2]);
+ const t=new Date(s);return isNaN(t)?'':mk(t.getFullYear(),t.getMonth(),t.getDate())}
+const normFun=v=>{const s=nk(v);return /^tof|top|aware|reach|hero/.test(s)?'TOFU':/^mof|mid|consid|engage|nurtur|hub/.test(s)?'MOFU':/^bof|bottom|conver|decis|sale|help/.test(s)?'BOFU':''};
+const normHHH=v=>{const s=nk(v);return s.includes('hero')?'Hero':s.includes('hub')?'Hub':s.includes('help')||s.includes('hygiene')?'Help':''};
+const normFmt=v=>{const s=nk(v);return !s?'':s.includes('carousel')||s.includes('slide')?'Carousel':s.includes('talking')||s.includes('face')?'Talking head':s.includes('story')||s.includes('stories')?'Story':s.includes('reel')||s.includes('video')||s.includes('tiktok')||s.includes('short')?'Reel':s.includes('flyer')||s.includes('graphic')||s.includes('static')||s.includes('image')||s.includes('poster')||s.includes('photo')||s.includes('design')?'Flyer':s.includes('text')||s.includes('tweet')||s.includes('thread')||s.includes('article')?'Text':''};
+const normPlat=v=>{const s=String(v||'').toLowerCase();return /insta|\big\b/.test(s)?'Instagram':/tiktok|tik tok/.test(s)?'TikTok':/facebook|\bfb\b|meta/.test(s)?'Facebook':/linkedin/.test(s)?'LinkedIn':/twitter|\bx\b/.test(s)?'X':/whatsapp|\bwa\b/.test(s)?'WhatsApp':''};
+const normSt=v=>{const s=nk(v);return !s?'Idea':s.includes('post')||s.includes('live')||s.includes('publish')?'Posted':s.includes('sched')?'Scheduled':s.includes('ready')||s.includes('approv')||s.includes('done')?'Ready':s.includes('script')||s.includes('design')||s.includes('draft')||s.includes('progress')||s.includes('film')?'Scripted':'Idea'};
+function pickCalFile(){const i=document.createElement('input');i.type='file';i.accept='.xlsx,.xls,.csv,.ods,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel';i.onchange=()=>{if(i.files[0])readCal(i.files[0])};i.click()}
+async function readCal(file){await run('imp','Reading '+file.name+'…',async()=>{const X=await loadXlsx();const wb=X.read(await file.arrayBuffer(),{cellDates:true});
+ const base=new Date();base.setDate(1);base.setMonth(base.getMonth()+mo);let yh=base.getFullYear();const c=C();
+ let best=null;for(const n of wb.SheetNames){const rows=X.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:'',raw:true,blankrows:false});
+  // find the header row: the first of the top 15 rows that names a date and a post column
+  for(let h=0;h<Math.min(15,rows.length);h++){const hd=rows[h].map(x=>String(x).trim());const cols=pickCols(hd);if(cols.date&&(cols.title||cols.caption)){const data=rows.slice(h+1).map(r=>Object.fromEntries(hd.map((k,i)=>[k,r[i]])));if(!best||data.length>best.data.length)best={sheet:n,cols,data};break}}}
+ if(!best)return toast('Couldn\'t find a Date column and a Post or Topic column. Download the template to see the layout.');
+ {const yc={};best.data.forEach(r=>{const y=best.cols.date&&toYmd(r[best.cols.date],-1);if(y&&!y.startsWith('-'))yc[y.slice(0,4)]=(yc[y.slice(0,4)]||0)+1});const top=Object.entries(yc).sort((a,b)=>b[1]-a[1])[0];if(top)yh=+top[0]}
+ const names=new Map(D.clients.map(x=>[nk(x.name),x.name]));const out=[],skip=[];
+ best.data.forEach((r,i)=>{const g=f=>best.cols[f]?r[best.cols[f]]:'';const date=toYmd(g('date'),yh),title=String(g('title')||'').trim(),cap=String(g('caption')||'').trim();
+  if(!date&&!title&&!cap)return;if(!date){skip.push(`Row ${i+2}: no readable date`);return}if(!title&&!cap){skip.push(`Row ${i+2}: no post or topic`);return}
+  let cl=c.id==='none'?'':c.name;const cv=String(g('client')||'').trim();if(cv){const m=names.get(nk(cv));if(m)cl=m;else{skip.push(`Row ${i+2}: client "${cv}" isn't one of ${ME.admin?'your':'your assigned'} clients`);return}}
+  const fun=normFun(g('funnel'))||normFun(g('hhh'))||'TOFU';const hh=normHHH(g('hhh'))||normHHH(g('funnel'))||HHH_OF[fun];
+  out.push({date,client:cl,title:(title||cap).slice(0,140),caption:title?cap:'',format:normFmt(g('format'))||'Reel',platform:normPlat(g('platform'))||'Instagram',funnel:fun,hhh:hh,status:normSt(g('status'))})});
+ if(out.some(r=>!r.client))return toast('Add a client first, then import their calendar');
+ if(!out.length)return toast(skip[0]||'No posts found in that file');
+ showImport(file.name,best,out,skip)})}
+function showImport(fname,best,rows,skip){const have=new Set(D.posts.map(p=>p.client+'|'+p.date+'|'+nk(p.title)));const dup=rows.filter(r=>have.has(r.client+'|'+r.date+'|'+nk(r.title))).length;
+ const found=Object.entries(best.cols).map(([f,h])=>`<b>${esc(h)}</b> → ${({date:'date',title:'post',caption:'caption',format:'format',platform:'platform',funnel:'funnel',hhh:'Hero/Hub/Help',status:'status',client:'client'})[f]}`).join(' · ');
+ const cls=[...new Set(rows.map(r=>r.client))];
+ dlg.innerHTML=`<form id="impf" style="min-width:min(760px,90vw)"><h2>Import ${rows.length} posts</h2><p class="mute" style="margin:-6px 0 8px;font-size:13px">From ${esc(fname)}${best.sheet?' · sheet "'+esc(best.sheet)+'"':''} into ${esc(cls.join(', '))}. Columns matched: ${found}.</p>
+ <div style="max-height:46vh;overflow:auto;border:1px solid var(--line);border-radius:12px"><table class="imp"><thead><tr><th>Date</th><th>Post</th><th>Format</th><th>Platform</th><th>Funnel</th><th>Strategy</th><th>Status</th></tr></thead><tbody>${rows.slice(0,200).map(r=>`<tr><td>${fd(r.date)}</td><td><b>${esc(r.title)}</b>${cls.length>1?`<br><span class="mute">${esc(r.client)}</span>`:''}</td><td>${esc(r.format)}</td><td>${esc(r.platform)}</td><td><span class="tag ${r.funnel}">${r.funnel.replace('U','')}</span></td><td><span class="hh ${r.hhh}">${r.hhh}</span></td><td>${esc(r.status)}</td></tr>`).join('')}</tbody></table></div>
+ ${skip.length?`<details style="margin-top:8px;font-size:13px"><summary class="mute">${skip.length} row${skip.length>1?'s':''} skipped</summary>${skip.slice(0,30).map(x=>`<div class="mute">${esc(x)}</div>`).join('')}</details>`:''}
+ ${dup?`<label style="display:flex;gap:8px;align-items:center;margin-top:10px;font-size:14px"><input type="checkbox" name="dups" style="width:18px;min-height:18px"> Also add the ${dup} post${dup>1?'s':''} already on the calendar (otherwise they're skipped)</label>`:''}
+ <div class="dft"><button type="button" class="btn ghost" id="cx">Cancel</button><button class="btn">Add to calendar</button></div></form>`;dlg.showModal();$('#cx').onclick=()=>dlg.close();
+ $('#impf').onsubmit=async e=>{e.preventDefault();const all=!!new FormData(e.target).get('dups');dlg.close();const go=rows.filter(r=>all||!have.has(r.client+'|'+r.date+'|'+nk(r.title)));
+  await run('imp',`Adding ${go.length} posts…`,async()=>{let n=0;for(const r of go){busyMsg.imp=`Adding ${++n} of ${go.length}…`;await save('posts',r)}
+   const m=go.map(r=>r.date).sort()[0];if(m){const now=new Date();mo=(+m.slice(0,4)-now.getFullYear())*12+(+m.slice(5,7)-1-now.getMonth())}if(cls.length>1)calAll=true;if(cls.length===1){const cc=D.clients.find(x=>x.name===cls[0]);if(cc)cid=cc.id}
+   toast(`Added ${go.length} posts to the calendar`);render()})}}
+async function calTemplate(){const c=C();const rows=[['Date','Client','Platform','Format','Funnel','Strategy (Hero/Hub/Help)','Post / topic','Caption or angle','Status'],
+ ['2027-01-05',c.name,'Instagram','Reel','TOFU','Hero','New year launch: what is coming in 2027','Big reveal with the team on camera','Idea'],
+ ['2027-01-07',c.name,'Instagram','Carousel','MOFU','Hub','Weekly tips #1: 5 things to check before you buy','Part of the weekly series','Scripted'],
+ ['2027-01-09',c.name,'Facebook','Flyer','BOFU','Help','How to order in 3 steps','Answer the most asked question, end with WhatsApp CTA','Ready']];
+ const csv=rows.map(r=>r.map(x=>/[",\n]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x).join(',')).join('\r\n');await saveFile('content-calendar-template.csv',new Blob(['\ufeff'+csv],{type:'text/csv'}))}
+
 /* ---------- calendar plan ---------- */
 function planMonth(c){const base=new Date();base.setDate(1);base.setMonth(base.getMonth()+mo);const ym=ymd(base).slice(0,7);
  dlg.innerHTML=`<form id="plf"><h2>Plan ${base.toLocaleDateString('en-GB',{month:'long'})} for ${esc(c.name)}</h2><p class="mute" style="margin-top:-6px">Claude plans posts from ${esc(c.name)}'s pillars on the 50/40/10 funnel split, never the same angle twice, and skips days that already have a post. They land as ideas you can edit or drag.</p><div class="fg"><label><span>Posts a week</span><select name="n">${opt(['3','5','7'],'5')}</select></label><label><span>Main platform</span><select name="p">${opt(PLAT,'Instagram')}</select></label></div><div class="dft"><button type="button" class="btn ghost" id="cx">Cancel</button><button class="btn">Plan it</button></div></form>`;dlg.showModal();
@@ -1207,8 +1286,8 @@ function planMonth(c){const base=new Date();base.setDate(1);base.setMonth(base.g
   while(ymd(d).startsWith(ym)){const s=ymd(d);if(s>=start&&!taken.has(s)&&pick.includes((d.getDay()+6)%7))days.push(s);d.setDate(d.getDate()+1)}
   if(!days.length)return toast('No free days left this month');
   run('plan',`Planning ${days.length} posts…`,async()=>{const prev=D.posts.filter(p=>p.client===c.name).slice(-40).map(p=>p.title).join(' | ');
-   const r=await aij(`You are the social media manager at Atei Devops. Plan one post for each of these dates for the client: ${days.join(', ')}. Use their content pillars, roughly 50% TOFU / 40% MOFU / 10% BOFU, mix formats (Reel, Carousel, Talking head, Flyer), never repeat an angle, and avoid these existing posts: ${prev||'none'}. Tie posts to real dates in Kenya where natural (paydays, holidays, school calendar).\n\n${ctx(c)}\n\nReturn only JSON: {"posts":[{"date":"YYYY-MM-DD","title":"short post title","format":"","funnel":"TOFU|MOFU|BOFU","angle":"one line on the angle and hook"}]}`,{modelTier:'complex'});
-   const ps=((r&&r.posts)||[]).filter(p=>days.includes(p.date));for(const p of ps)await save('posts',{title:p.title,date:p.date,client:c.name,platform:plat,format:FMT.includes(p.format)?p.format:'Reel',funnel:FUN.includes(p.funnel)?p.funnel:'TOFU',status:'Idea',caption:p.angle||''});toast(`Planned ${ps.length} posts`)})}}
+   const r=await aij(`You are the social media manager at Atei Devops. Plan one post for each of these dates for the client: ${days.join(', ')}. Use their content pillars, roughly 50% TOFU / 40% MOFU / 10% BOFU, and the Hero, Hub, Help model: Hero = 1 or 2 big moments a month (launch, campaign, event), Hub = a recurring series people come back for, Help = answers to what customers ask or search. Usually TOFU is Hero, MOFU is Hub, BOFU is Help, but use judgement; mix formats (Reel, Carousel, Talking head, Flyer), never repeat an angle, and avoid these existing posts: ${prev||'none'}. Tie posts to real dates in Kenya where natural (paydays, holidays, school calendar).\n\n${ctx(c)}\n\nReturn only JSON: {"posts":[{"date":"YYYY-MM-DD","title":"short post title","format":"","funnel":"TOFU|MOFU|BOFU","strategy":"Hero|Hub|Help","angle":"one line on the angle and hook"}]}`,{modelTier:'complex'});
+   const ps=((r&&r.posts)||[]).filter(p=>days.includes(p.date));for(const p of ps)await save('posts',{title:p.title,date:p.date,client:c.name,platform:plat,format:FMT.includes(p.format)?p.format:'Reel',funnel:FUN.includes(p.funnel)?p.funnel:'TOFU',hhh:HHH.includes(p.strategy)?p.strategy:HHH_OF[p.funnel]||'Hub',status:'Idea',caption:p.angle||''});toast(`Planned ${ps.length} posts`)})}}
 
 /* ---------- uploads, b-roll, editor ---------- */
 let upFor='';
@@ -1310,7 +1389,7 @@ function fields(col,o){return S[col].f.map(([k,l,t])=>{const v=o[k]??'';let i;
  else if(t==='color')i=`<input name="${k}" type="color" value="${/^#[0-9a-f]{6}$/i.test(v)?esc(v):'#ff6a13'}">`;
  else i=`<input name="${k}" type="${t==='num'?'number':t==='date'?'date':'text'}" value="${esc(v)}" ${k==='name'||k==='title'?'required':''}>`;
  return`<label class="${t==='area'?'full':''}"><span>${esc(l)}</span>${i}</label>`}).join('')}
-function defaults(col){return({clients:{status:'Active',sector:'Other'},projects:{stage:'Brief',owner:'Danmike'},tasks:{owner:'Danmike',prio:'Normal',due:TODAY,done:false},posts:{date:TODAY,platform:'Instagram',format:'Reel',funnel:'TOFU',status:'Idea'},rates:{group:'Social media',unit:'per month'},results:{date:TODAY,format:'Reel',funnel:'TOFU'},reviews:{owner:'Danmike',status:'Editing',versions:[],notes:[]},costs:{date:TODAY,kind:'Hours'},leads:{stage:'New',source:'Referral',next:addD(TODAY,2)}})[col]||{}}
+function defaults(col){return({clients:{status:'Active',sector:'Other'},projects:{stage:'Brief',owner:'Danmike'},tasks:{owner:'Danmike',prio:'Normal',due:TODAY,done:false},posts:{date:TODAY,platform:'Instagram',format:'Reel',funnel:'TOFU',hhh:'Hero',status:'Idea'},rates:{group:'Social media',unit:'per month'},results:{date:TODAY,format:'Reel',funnel:'TOFU'},reviews:{owner:'Danmike',status:'Editing',versions:[],notes:[]},costs:{date:TODAY,kind:'Hours'},leads:{stage:'New',source:'Referral',next:addD(TODAY,2)}})[col]||{}}
 function openForm(col,id,preset={}){
  const o=id?D[col].find(x=>x.id===id):{...defaults(col),...preset};if(!o)return;
  if(col==='invoices')return invForm(o,!!id);
